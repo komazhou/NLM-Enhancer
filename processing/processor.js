@@ -239,15 +239,67 @@
   // === 辅助：获取视频元数据 ===
   async function getVideoInfo(data) {
     return new Promise((resolve) => {
+      let resolved = false;
+
+      // 设置 4 秒防卡死超时保护
+      const timer = setTimeout(() => {
+        if (!resolved) {
+          resolved = true;
+          console.warn(LOG, '获取视频元数据超时，将跳过或使用默认配置');
+          cleanup();
+          resolve(null);
+        }
+      }, 4000);
+
       const blob = new Blob([data], { type: 'video/mp4' });
       const url = URL.createObjectURL(blob);
       const video = document.createElement('video');
-      video.preload = 'metadata';
+
+      // 样式设置，使其完全隐形且不占空间
+      video.style.position = 'absolute';
+      video.style.width = '0';
+      video.style.height = '0';
+      video.style.opacity = '0';
+      video.style.pointerEvents = 'none';
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = 'auto'; // 确保浏览器主动去解析
+
+      function cleanup() {
+        clearTimeout(timer);
+        try {
+          URL.revokeObjectURL(url);
+          if (video.parentNode) {
+            video.parentNode.removeChild(video);
+          }
+        } catch (e) {
+          console.error(LOG, '清理临时视频元素失败:', e);
+        }
+      }
+
       video.onloadedmetadata = () => {
-        resolve({ width: video.videoWidth, height: video.videoHeight, duration: video.duration });
-        URL.revokeObjectURL(url);
+        if (!resolved) {
+          resolved = true;
+          resolve({
+            width: video.videoWidth,
+            height: video.videoHeight,
+            duration: video.duration
+          });
+          cleanup();
+        }
       };
-      video.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+
+      video.onerror = (e) => {
+        if (!resolved) {
+          resolved = true;
+          console.warn(LOG, '加载视频元数据出错:', video.error || e);
+          resolve(null);
+          cleanup();
+        }
+      };
+
+      // 必须挂载到 DOM 中，否则在 Chrome 扩展的独立标签页中部分浏览器不会加载 media 资源
+      document.body.appendChild(video);
       video.src = url;
     });
   }
@@ -258,11 +310,15 @@
     ui.setProgress(0);
 
     if (!options.videoWidth || !options.videoHeight || !options.duration) {
-      const info = await getVideoInfo(videoData);
-      if (info) {
-        options.videoWidth = info.width || options.videoWidth;
-        options.videoHeight = info.height || options.videoHeight;
-        options.duration = info.duration || options.duration;
+      try {
+        const info = await getVideoInfo(videoData);
+        if (info) {
+          options.videoWidth = info.width || options.videoWidth;
+          options.videoHeight = info.height || options.videoHeight;
+          options.duration = info.duration || options.duration;
+        }
+      } catch (err) {
+        console.error(LOG, '获取视频元数据时捕获到异常:', err);
       }
     }
 
