@@ -560,6 +560,7 @@ NLM.BatchDelete = (() => {
     dialogObserver.observe(document.body, { childList: true, subtree: true });
 
     try {
+      document.body.classList.add('nlm-bulk-deleting-in-progress');
       for (const titleToDelete of titles) {
         current++;
         onProgress(current, total, titleToDelete);
@@ -659,6 +660,7 @@ NLM.BatchDelete = (() => {
       }
     } finally {
       // 4. 无论如何都必须销毁监听器，防止内存泄漏和页面事件被劫持
+      document.body.classList.remove('nlm-bulk-deleting-in-progress');
       dialogObserver.disconnect();
       if (scrollContainer) {
         scrollContainer.style.scrollBehavior = originalScrollBehavior;

@@ -2301,4 +2301,12 @@ body.nlm-studio-expanded .nlm-timeline-search-panel {
   white-space: nowrap;
 }
 
-
+/* 11. 批量删除执行期间，静默隐藏 Google 原生 Dialog 与遮罩，避免弹窗频繁闪烁 */
+body.nlm-bulk-deleting-in-progress mat-dialog-container,
+body.nlm-bulk-deleting-in-progress .mat-mdc-dialog-container,
+body.nlm-bulk-deleting-in-progress .cdk-overlay-backdrop,
+body.nlm-bulk-deleting-in-progress .cdk-overlay-pane {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
