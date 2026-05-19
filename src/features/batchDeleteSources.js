@@ -322,11 +322,29 @@ NLM.BatchDelete = (() => {
   /**
    * 根据标题在当前可见 DOM 中匹配源资料卡片
    */
+  /**
+   * 异步轮询等待直到条件满足或超时
+   */
+  async function pollForCondition(conditionFn, timeout = 2500, interval = 50) {
+    const start = Date.now();
+    while (Date.now() - start < timeout) {
+      const res = await conditionFn();
+      if (res) return res;
+      await new Promise(r => setTimeout(r, interval));
+    }
+    return null;
+  }
+
+  /**
+   * 根据标题在当前可见 DOM 中匹配源资料卡片 (精确匹配)
+   */
   function findItemByTitle(panel, title) {
+    if (!title) return null;
+    const cleanTitle = title.trim();
     const items = findSourceItems(panel);
     for (const item of items) {
       const itemTitle = extractSourceTitle(item);
-      if (itemTitle && (itemTitle === title || title.includes(itemTitle) || itemTitle.includes(title))) {
+      if (itemTitle && itemTitle.trim() === cleanTitle) {
         return item;
       }
     }
@@ -396,32 +414,39 @@ NLM.BatchDelete = (() => {
         const moreBtn = targetItem.querySelector('.source-item-more-button, button[aria-haspopup="menu"], button[jslog*="more_vert"]');
         if (moreBtn) {
           moreBtn.click();
-          await new Promise(r => setTimeout(r, 200));
-
-          const activeMenu = document.querySelector('.mat-mdc-menu-panel, .cdk-overlay-pane .mat-mdc-menu-panel, .mat-menu-panel');
-          if (activeMenu) {
-            delBtn = findDeleteButton(activeMenu);
-          } else {
+          
+          // 轮询等待弹出菜单出现，获取删除按钮
+          delBtn = await pollForCondition(() => {
+            const activeMenu = document.querySelector('.mat-mdc-menu-panel, .cdk-overlay-pane .mat-mdc-menu-panel, .mat-menu-panel');
+            if (activeMenu) {
+              return findDeleteButton(activeMenu);
+            }
             const overlays = document.querySelectorAll('.cdk-overlay-container .mat-mdc-menu-panel, .cdk-overlay-pane');
             if (overlays.length > 0) {
-              delBtn = findDeleteButton(overlays[overlays.length - 1]);
+              return findDeleteButton(overlays[overlays.length - 1]);
             }
-          }
+            return null;
+          }, 2000);
         }
       }
 
       if (delBtn) {
         delBtn.click();
-        await new Promise(r => setTimeout(r, 350));
 
-        const confirmBtn = findConfirmButton();
+        // 轮询等待确认按钮出现
+        const confirmBtn = await pollForCondition(() => findConfirmButton(), 2000);
         if (confirmBtn) {
           confirmBtn.click();
-          await new Promise(r => setTimeout(r, 250)); // 等待物理删除
+          
+          // 轮询等待确认弹窗完全关闭
+          await pollForCondition(() => !findConfirmButton(), 2000);
+          
+          // 轮询等待该项卡片从侧边栏 DOM 树中被移除，防止后面的删除出现定位错乱
+          await pollForCondition(() => !findItemByTitle(panel, titleToDelete), 2000);
         } else {
-          console.warn(LOG, '未找到 Google 二次确认按钮，取消该项');
+          console.warn(LOG, '未找到 Google 二次确认按钮，尝试按 Escape 取消');
           document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
-          await new Promise(r => setTimeout(r, 150));
+          await new Promise(r => setTimeout(r, 200));
         }
       }
 
@@ -502,21 +527,21 @@ NLM.BatchDelete = (() => {
     }
 
     moreBtn.click();
-    await new Promise(r => setTimeout(r, 250));
 
-    // 在菜单中寻找“重命名”按钮
-    const activeMenu = document.querySelector('.mat-mdc-menu-panel, .cdk-overlay-pane .mat-mdc-menu-panel, .mat-menu-panel');
-    let renameBtn = null;
-    if (activeMenu) {
-      const buttons = activeMenu.querySelectorAll('button, [role="menuitem"]');
-      for (const btn of buttons) {
-        const text = (btn.textContent || btn.innerText || '').trim();
-        if (text.includes('重命名') || text.includes('Rename') || text.includes('Edit name')) {
-          renameBtn = btn;
-          break;
+    // 轮询等待“重命名”菜单项载入
+    const renameBtn = await pollForCondition(() => {
+      const activeMenu = document.querySelector('.mat-mdc-menu-panel, .cdk-overlay-pane .mat-mdc-menu-panel, .mat-menu-panel');
+      if (activeMenu) {
+        const buttons = activeMenu.querySelectorAll('button, [role="menuitem"]');
+        for (const btn of buttons) {
+          const text = (btn.textContent || btn.innerText || '').trim();
+          if (text.includes('重命名') || text.includes('Rename') || text.includes('Edit name')) {
+            return btn;
+          }
         }
       }
-    }
+      return null;
+    }, 2000);
 
     if (!renameBtn) {
       console.warn(LOG, '未找到菜单中的重命名选项');
@@ -527,37 +552,59 @@ NLM.BatchDelete = (() => {
     }
 
     renameBtn.click();
-    await new Promise(r => setTimeout(r, 450));
 
-    // 在弹出的重命名对话框中输入新名称
-    const dialog = document.querySelector('mat-dialog-container, [role="dialog"], .mat-mdc-dialog-container');
-    if (dialog) {
-      const input = dialog.querySelector('input[type="text"], input:not([type="checkbox"])');
-      if (input) {
-        input.value = newTitle;
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-        await new Promise(r => setTimeout(r, 150));
-
-        let confirmBtn = null;
-        const dialogButtons = dialog.querySelectorAll('button');
-        for (const btn of dialogButtons) {
-          const text = (btn.textContent || btn.innerText || '').trim();
-          if (text.includes('保存') || text.includes('确定') || text.includes('Save') || text.includes('OK') || text.includes('Confirm')) {
-            confirmBtn = btn;
-            break;
-          }
+    // 轮询等待重命名对话框和输入框渲染出来
+    const dialogElements = await pollForCondition(() => {
+      const dialog = document.querySelector('mat-dialog-container, [role="dialog"], .mat-mdc-dialog-container');
+      if (dialog) {
+        const input = dialog.querySelector('input[type="text"], input:not([type="checkbox"])');
+        if (input) {
+          return { dialog, input };
         }
+      }
+      return null;
+    }, 2000);
 
-        if (confirmBtn) {
-          confirmBtn.click();
-          await new Promise(r => setTimeout(r, 450));
-        } else {
-          input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
-          await new Promise(r => setTimeout(r, 400));
+    if (!dialogElements) {
+      console.warn(LOG, '重命名对话框或输入框未在指定时间内加载');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+      targetItem.classList.remove('nlm-item-deleting');
+      return false;
+    }
+
+    const { dialog, input } = dialogElements;
+    input.value = newTitle;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise(r => setTimeout(r, 100)); // 给输入事件框架一小段同步渲染时间
+
+    // 寻找保存按钮
+    let saveBtn = dialog.querySelector('button.confirm, button[color="primary"], button:last-child');
+    if (!saveBtn) {
+      const dialogButtons = dialog.querySelectorAll('button');
+      for (const btn of dialogButtons) {
+        const text = (btn.textContent || btn.innerText || '').trim();
+        if (text.includes('保存') || text.includes('确定') || text.includes('Save') || text.includes('OK') || text.includes('Confirm')) {
+          saveBtn = btn;
+          break;
         }
       }
     }
+
+    if (saveBtn) {
+      saveBtn.click();
+    } else {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+    }
+
+    // 轮询等待对话框关闭
+    await pollForCondition(() => !document.querySelector('mat-dialog-container, [role="dialog"], .mat-mdc-dialog-container'), 3000);
+    
+    // 轮询等待该项在 DOM 中的名称更新完毕，代表重命名生效
+    await pollForCondition(() => {
+      const updatedTitle = extractSourceTitle(targetItem);
+      return updatedTitle && updatedTitle.trim() === newTitle.trim();
+    }, 1500);
 
     targetItem.classList.remove('nlm-item-deleting');
     return true;
