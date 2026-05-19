@@ -11,6 +11,32 @@ NLM.BatchDelete = (() => {
   const LOG = '[NLM Enhancer BatchDelete]';
   let observer = null;
   let isInitialized = false;
+  let floatingProgressEl = null;
+
+  function showFloatingProgress(current, total, title) {
+    if (!floatingProgressEl) {
+      floatingProgressEl = document.createElement('div');
+      floatingProgressEl.className = 'nlm-floating-progress';
+      document.body.appendChild(floatingProgressEl);
+    }
+    floatingProgressEl.innerHTML = `
+      <div class="nlm-floating-progress-spinner"></div>
+      <span>${NLM.i18n.get('batchDeleteProgressText', [current.toString(), total.toString(), title])}</span>
+    `;
+  }
+
+  function hideFloatingProgress() {
+    if (floatingProgressEl) {
+      const el = floatingProgressEl;
+      floatingProgressEl = null;
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(12px) scale(0.95)';
+      el.style.transition = 'all 0.3s ease';
+      setTimeout(() => {
+        if (el) el.remove();
+      }, 300);
+    }
+  }
 
   // === 1. 类名混淆 (Class Obfuscation) 隔离保护 ===
   const NLM_SELECTORS = {
@@ -603,8 +629,6 @@ NLM.BatchDelete = (() => {
 
         // 3. 定位到目标卡片后，执行删除
         targetItem.scrollIntoView({ block: 'nearest', behavior: 'auto' });
-        targetItem.classList.add('nlm-item-deleting');
-        await new Promise(r => setTimeout(r, 40)); // 缩短过渡等待
 
         let delBtn = findDeleteButton(targetItem);
         if (!delBtn) {
@@ -652,10 +676,6 @@ NLM.BatchDelete = (() => {
             document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
             await new Promise(r => setTimeout(r, 100));
           }
-        }
-
-        if (targetItem) {
-          targetItem.classList.remove('nlm-item-deleting');
         }
       }
     } finally {
@@ -1149,22 +1169,20 @@ NLM.BatchDelete = (() => {
 
       if (!confirm(NLM.i18n.get('batchDeleteConfirm'))) return;
 
-      progressOverlay.style.display = 'flex';
-      searchInput.disabled = true;
-      selectAllCb.disabled = true;
-      listItems.forEach(item => item.querySelector('.nlm-item-cb').disabled = true);
-      confirmDeleteBtn.disabled = true;
-      closeBtn.disabled = true;
+      // 立即关闭二次整理控制台弹窗，返回 NotebookLM 主页面
+      closeModal();
 
       try {
         await executeBatchDeleteSequence(panel, selectedTitles, (current, total, title) => {
-          progressText.textContent = NLM.i18n.get('batchDeleteProgressText', [current.toString(), total.toString(), title]);
+          // 在左下角渲染转圈进度条
+          showFloatingProgress(current, total, title);
         });
-        closeModal();
       } catch (err) {
         console.error(LOG, '删除时遇到错误:', err);
         alert('部分删除失败，请刷新网页重试。');
-        closeModal();
+      } finally {
+        // 优雅销毁左下角进度条
+        hideFloatingProgress();
       }
     };
   }
