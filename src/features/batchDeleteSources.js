@@ -1665,13 +1665,28 @@ NLM.BatchDelete = (() => {
     if (panel.querySelector('.nlm-delete-sources-btn')) return;
 
     const headerContent = panel.querySelector('.panel-header-content, h2, h3, .sources-title, .title');
-    if (!headerContent) return;
-
-    let actionsContainer = headerContent.querySelector('.nlm-header-actions');
-    if (!actionsContainer) {
-      actionsContainer = document.createElement('span');
-      actionsContainer.className = 'nlm-header-actions';
-      headerContent.appendChild(actionsContainer);
+    let actionsContainer = null;
+    
+    if (headerContent) {
+      actionsContainer = headerContent.querySelector('.nlm-header-actions');
+      if (!actionsContainer) {
+        actionsContainer = document.createElement('span');
+        actionsContainer.className = 'nlm-header-actions';
+        headerContent.appendChild(actionsContainer);
+      }
+    } else {
+      // 强壮兜底：如果找不到官方 header，直接将动作容器绝对定位挂载到 panel 的右上角
+      actionsContainer = panel.querySelector('.nlm-header-actions');
+      if (!actionsContainer) {
+        actionsContainer = document.createElement('div');
+        actionsContainer.className = 'nlm-header-actions nlm-header-actions-fallback';
+        actionsContainer.style.cssText = 'position: absolute; top: 12px; right: 12px; z-index: 99; display: inline-flex; align-items: center; justify-content: center;';
+        if (panel.firstChild) {
+          panel.insertBefore(actionsContainer, panel.firstChild);
+        } else {
+          panel.appendChild(actionsContainer);
+        }
+      }
     }
 
     const deleteBtn = document.createElement('button');
