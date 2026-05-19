@@ -904,6 +904,98 @@ NLM.BatchDelete = (() => {
   }
 
   /**
+   * 计算两个标题的 Levenshtein 距离相似度
+   */
+  function getTitleSimilarity(s1, s2) {
+    if (!s1 || !s2) return 0;
+    s1 = s1.trim().toLowerCase();
+    s2 = s2.trim().toLowerCase();
+    if (s1 === s2) return 1.0;
+
+    const len1 = s1.length;
+    const len2 = s2.length;
+    const maxLen = Math.max(len1, len2);
+    if (maxLen === 0) return 1.0;
+
+    const dp = Array.from({ length: len1 + 1 }, () => new Array(len2 + 1).fill(0));
+    for (let i = 0; i <= len1; i++) dp[i][0] = i;
+    for (let j = 0; j <= len2; j++) dp[0][j] = j;
+
+    for (let i = 1; i <= len1; i++) {
+      for (let j = 1; j <= len2; j++) {
+        const cost = s1[i - 1] === s2[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(
+          dp[i - 1][j] + 1,
+          dp[i][j - 1] + 1,
+          dp[i - 1][j - 1] + cost
+        );
+      }
+    }
+    
+    const distance = dp[len1][len2];
+    return 1.0 - distance / maxLen;
+  }
+
+  /**
+   * 智能聚类重复文件组
+   * @param {Array} sources - 原始 sources 列表
+   * @param {number} threshold - 相似度阈值 (0 - 1.0)
+   */
+  function computeDuplicateGroups(sources, threshold) {
+    // 拷贝一份，包含它们的原始索引位置（原始索引位置前面的代表 newest，后面的代表 oldest）
+    const remaining = sources.map((s, idx) => ({ ...s, originalIndex: idx }));
+    const groups = [];
+
+    while (remaining.length > 0) {
+      const primary = remaining.shift();
+      const groupItems = [primary];
+
+      for (let i = remaining.length - 1; i >= 0; i--) {
+        const candidate = remaining[i];
+        const similarity = getTitleSimilarity(primary.title, candidate.title);
+        if (similarity >= threshold) {
+          remaining.splice(i, 1);
+          groupItems.push(candidate);
+        }
+      }
+
+      if (groupItems.length > 1) {
+        // 在该组中，计算每个 item 相对 primary 的相似度
+        // 并按原始索引升序排列 (最上面的 newest 在前，最老 oldest 在后)
+        groupItems.sort((a, b) => a.originalIndex - b.originalIndex);
+
+        const items = groupItems.map((item, idx) => {
+          const sim = getTitleSimilarity(primary.title, item.title);
+          return {
+            source: item,
+            similarity: sim,
+            isNewest: idx === 0,
+            isOldest: idx === groupItems.length - 1,
+            originalIndex: item.originalIndex,
+            action: 'keep' // 默认占位
+          };
+        });
+
+        // 组标题使用 primary.title
+        // 组的最大相似度（取非 primary 成员的最大相似度，如果是完全相同则是 1.0）
+        const secondarySimilarities = items
+          .filter(it => it.originalIndex !== primary.originalIndex)
+          .map(it => it.similarity);
+        const maxSim = secondarySimilarities.length > 0 ? Math.max(...secondarySimilarities) : 1.0;
+
+        groups.push({
+          id: `nlm-group-${groups.length}`,
+          title: primary.title,
+          maxSimilarity: maxSim,
+          items: items
+        });
+      }
+    }
+
+    return groups;
+  }
+
+  /**
    * 动态渲染多选批量删除/二次整理弹窗 (高级玻璃感质感)
    */
   function showDeleteSourcesModal(panel, sources) {
@@ -1049,31 +1141,302 @@ NLM.BatchDelete = (() => {
     overlay.onclick = (e) => { if (e.target === overlay) closeModal(); };
 
     // 1. 智能去重
-    dedupBtn.onclick = () => {
-      const seen = new Map();
-      let dupCount = 0;
-      selectedSet.clear();
+    let dupScanContainer = null;
 
-      sources.forEach((s, idx) => {
-        const norm = normalizeTitleForDeduplication(s.title);
-        const cb = overlay.querySelector(`#nlm-src-cb-${idx}`);
-        if (seen.has(norm)) {
-          cb.checked = true;
-          selectedSet.add(s.title);
-          dupCount++;
-        } else {
-          seen.set(norm, idx);
-          cb.checked = false;
-        }
-      });
+    function renderDupConfigView(mainBody, mainFooter) {
+      dupScanContainer.innerHTML = `
+        <div class="nlm-dup-config-view">
+          <div class="nlm-dup-view-title">${NLM.i18n.get('sourceOrganizerDeduplicate')}</div>
+          <p class="nlm-dup-view-subtitle">${NLM.i18n.get('dupScanSubtitle')}</p>
+          
+          <div class="nlm-dup-mode-card active" data-mode="fast">
+            <div class="nlm-dup-mode-radio">
+              <div class="nlm-radio-dot"></div>
+            </div>
+            <div class="nlm-dup-mode-info">
+              <div class="nlm-dup-mode-name">${NLM.i18n.get('dupScanFastMode')}</div>
+              <div class="nlm-dup-mode-desc">${NLM.i18n.get('dupScanFastDesc')}</div>
+            </div>
+          </div>
 
-      updateSelectAllState();
+          <div class="nlm-dup-mode-card disabled" data-mode="deep" title="${NLM.i18n.get('dupScanDeepDisabledTip')}">
+            <div class="nlm-dup-mode-radio">
+              <div class="nlm-radio-dot"></div>
+            </div>
+            <div class="nlm-dup-mode-info">
+              <div class="nlm-dup-mode-name">${NLM.i18n.get('dupScanDeepMode')}</div>
+              <div class="nlm-dup-mode-desc">${NLM.i18n.get('dupScanDeepDesc')}</div>
+            </div>
+          </div>
 
-      if (dupCount === 0) {
-        alert(NLM.i18n.get('sourceOrganizerNoDup'));
-      } else {
-        alert(NLM.i18n.get('sourceOrganizerDupFound', [dupCount.toString()]));
+          <div class="nlm-dup-slider-container">
+            <div class="nlm-dup-slider-label">
+              <span>${NLM.i18n.get('dupScanThresholdLabel')}</span>
+              <span class="nlm-slider-val">90%</span>
+            </div>
+            <input type="range" class="nlm-dup-similarity-slider" min="50" max="100" value="90">
+            <div class="nlm-dup-slider-tip">${NLM.i18n.get('dupScanThresholdTip')}</div>
+          </div>
+
+          <div style="flex: 1;"></div>
+
+          <div class="nlm-delete-sources-modal-footer" style="padding: 12px 0 0 0; border-top: 1px solid rgba(0,0,0,0.06); display: flex; justify-content: flex-end; gap: 12px;">
+            <button class="nlm-btn-secondary nlm-dup-back-btn" type="button">${NLM.i18n.get('dupScanBtnBack')}</button>
+            <button class="nlm-btn-primary nlm-dup-start-btn" type="button">${NLM.i18n.get('dupScanBtnStart')}</button>
+          </div>
+        </div>
+      `;
+
+      const backBtn = dupScanContainer.querySelector('.nlm-dup-back-btn');
+      const startBtn = dupScanContainer.querySelector('.nlm-dup-start-btn');
+      const slider = dupScanContainer.querySelector('.nlm-dup-similarity-slider');
+      const sliderVal = dupScanContainer.querySelector('.nlm-slider-val');
+
+      slider.oninput = () => {
+        sliderVal.textContent = `${slider.value}%`;
+      };
+
+      backBtn.onclick = () => {
+        dupScanContainer.remove();
+        mainBody.style.display = '';
+        mainFooter.style.display = '';
+      };
+
+      startBtn.onclick = () => {
+        const threshold = parseInt(slider.value, 10) / 100;
+        const groups = computeDuplicateGroups(sources, threshold);
+        renderDupResultsView(groups, threshold, mainBody, mainFooter);
+      };
+    }
+
+    function renderDupResultsView(groups, threshold, mainBody, mainFooter) {
+      let currentStrategy = 'oldest';
+
+      function applyStrategyToGroups(strat) {
+        groups.forEach(g => {
+          g.items.forEach(it => {
+            if (strat === 'oldest') {
+              it.action = it.isOldest ? 'keep' : 'remove';
+            } else {
+              it.action = it.isNewest ? 'keep' : 'remove';
+            }
+          });
+        });
       }
+
+      applyStrategyToGroups(currentStrategy);
+
+      function getRemovableCount() {
+        let count = 0;
+        groups.forEach(g => {
+          g.items.forEach(it => {
+            if (it.action === 'remove') count++;
+          });
+        });
+        return count;
+      }
+
+      function updateResultsHTML() {
+        const removableCount = getRemovableCount();
+        
+        dupScanContainer.innerHTML = `
+          <div class="nlm-dup-results-view">
+            <div class="nlm-dup-results-summary">
+              <div class="nlm-dup-summary-pill">${NLM.i18n.get('dupScanFastMode')}</div>
+              <div class="nlm-dup-summary-text">
+                ${NLM.i18n.get('dupScanResultsSummary').replace('{0}', groups.length.toString()).replace('{1}', removableCount.toString())}
+              </div>
+            </div>
+
+            <div class="nlm-dup-strategy-selector">
+              <div class="strategy-label">${NLM.i18n.get('dupScanStrategyLabel')}</div>
+              <div class="strategy-buttons">
+                <button class="nlm-strat-btn ${currentStrategy === 'oldest' ? 'active' : ''}" data-strategy="oldest">
+                  ${NLM.i18n.get('dupScanStratOldest')}
+                </button>
+                <button class="nlm-strat-btn ${currentStrategy === 'newest' ? 'active' : ''}" data-strategy="newest">
+                  ${NLM.i18n.get('dupScanStratNewest')}
+                </button>
+              </div>
+            </div>
+
+            <div class="nlm-dup-groups-list">
+              ${groups.map(g => {
+                const percentage = Math.round(g.maxSimilarity * 100);
+                return `
+                  <div class="nlm-dup-group-item expanded" id="${g.id}">
+                    <div class="nlm-dup-group-header">
+                      <svg class="nlm-dup-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                      </svg>
+                      <span class="nlm-dup-group-title-text" title="${g.title.replace(/"/g, '&quot;')}">${g.title}</span>
+                      <span class="nlm-dup-group-badge similarity-badge">${percentage}% ${NLM.i18n.get('dupSimilarity')}</span>
+                      <span class="nlm-dup-group-badge">${g.items.length} ${NLM.i18n.get('dupSourcesCount')}</span>
+                    </div>
+                    <div class="nlm-dup-group-details">
+                      ${g.items.map(it => {
+                        const isKeep = it.action === 'keep';
+                        const tagHtml = it.isNewest 
+                          ? `<span class="nlm-dup-sub-tag tag-newest">${NLM.i18n.get('dupTagNewest')}</span>`
+                          : (it.isOldest ? `<span class="nlm-dup-sub-tag tag-oldest">${NLM.i18n.get('dupTagOldest')}</span>` : '');
+                        const simPercentage = Math.round(it.similarity * 100);
+                        const simHtml = it.similarity < 1.0 
+                          ? `<span class="nlm-dup-sub-similarity">(${simPercentage}% ${NLM.i18n.get('dupSimilarity')})</span>` 
+                          : '';
+                        
+                        return `
+                          <div class="nlm-dup-sub-item ${isKeep ? 'action-keep' : 'action-remove'}" data-index="${it.originalIndex}">
+                            <div class="nlm-dup-sub-radio">
+                              <div class="nlm-dup-sub-dot"></div>
+                            </div>
+                            <span class="nlm-dup-sub-title" title="${it.source.title.replace(/"/g, '&quot;')}">${it.source.title}</span>
+                            ${tagHtml}
+                            ${simHtml}
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="nlm-delete-sources-modal-footer" style="padding: 12px 0 0 0; border-top: 1px solid rgba(0,0,0,0.06); display: flex; justify-content: space-between; gap: 12px; flex-shrink: 0; box-sizing: border-box;">
+              <button class="nlm-btn-secondary nlm-dup-rescan-btn" type="button">${NLM.i18n.get('dupScanBtnRescan')}</button>
+              <div style="flex: 1;"></div>
+              <button class="nlm-btn-secondary nlm-dup-back-to-main-btn" type="button">${NLM.i18n.get('dupScanBtnBackToMain')}</button>
+              <button class="nlm-btn-destructive nlm-dup-clean-selected-btn" type="button">
+                ${NLM.i18n.get('dupScanBtnClean').replace('{0}', removableCount.toString())}
+              </button>
+            </div>
+          </div>
+        `;
+
+        bindResultsEvents();
+      }
+
+      function bindResultsEvents() {
+        const headers = dupScanContainer.querySelectorAll('.nlm-dup-group-header');
+        headers.forEach(h => {
+          h.onclick = () => {
+            const item = h.closest('.nlm-dup-group-item');
+            item.classList.toggle('expanded');
+          };
+        });
+
+        const stratBtns = dupScanContainer.querySelectorAll('.nlm-strat-btn');
+        stratBtns.forEach(btn => {
+          btn.onclick = () => {
+            currentStrategy = btn.dataset.strategy;
+            applyStrategyToGroups(currentStrategy);
+            updateResultsHTML();
+          };
+        });
+
+        const subItems = dupScanContainer.querySelectorAll('.nlm-dup-sub-item');
+        subItems.forEach(sub => {
+          sub.onclick = () => {
+            const originalIndex = parseInt(sub.dataset.index, 10);
+            const groupItem = sub.closest('.nlm-dup-group-item');
+            const groupObj = groups.find(g => g.id === groupItem.id);
+            if (!groupObj) return;
+
+            groupObj.items.forEach(it => {
+              if (it.originalIndex === originalIndex) {
+                it.action = 'keep';
+              } else {
+                it.action = 'remove';
+              }
+            });
+
+            updateResultsHTML();
+          };
+        });
+
+        const rescanBtn = dupScanContainer.querySelector('.nlm-dup-rescan-btn');
+        rescanBtn.onclick = () => {
+          renderDupConfigView(mainBody, mainFooter);
+        };
+
+        const backToMainBtn = dupScanContainer.querySelector('.nlm-dup-back-to-main-btn');
+        backToMainBtn.onclick = () => {
+          groups.forEach(g => {
+            g.items.forEach(it => {
+              const title = it.source.title;
+              const cb = overlay.querySelector(`#nlm-src-cb-${it.originalIndex}`);
+              if (it.action === 'remove') {
+                selectedSet.add(title);
+                if (cb) cb.checked = true;
+              } else {
+                selectedSet.delete(title);
+                if (cb) cb.checked = false;
+              }
+            });
+          });
+
+          dupScanContainer.remove();
+          mainBody.style.display = '';
+          mainFooter.style.display = '';
+          updateSelectAllState();
+        };
+
+        const cleanSelectedBtn = dupScanContainer.querySelector('.nlm-dup-clean-selected-btn');
+        cleanSelectedBtn.onclick = async () => {
+          const titlesToDelete = [];
+          groups.forEach(g => {
+            g.items.forEach(it => {
+              if (it.action === 'remove') {
+                titlesToDelete.push(it.source.title);
+              }
+            });
+          });
+
+          if (titlesToDelete.length === 0) {
+            alert(NLM.i18n.get('dupNoDuplicatesFound'));
+            return;
+          }
+
+          if (!confirm(NLM.i18n.get('dupCleanConfirm').replace('{0}', titlesToDelete.length.toString()))) {
+            return;
+          }
+
+          closeModal();
+
+          try {
+            await executeBatchDeleteSequence(panel, titlesToDelete, (current, total, title) => {
+              showFloatingProgress(current, total, title);
+            });
+          } catch (err) {
+            console.error(LOG, '直接清理重复文件出错:', err);
+            alert('部分删除失败，请刷新网页重试。');
+          }
+        };
+      }
+
+      updateResultsHTML();
+    }
+
+    dedupBtn.onclick = () => {
+      const mainBody = overlay.querySelector('.nlm-delete-sources-modal-body');
+      const mainFooter = overlay.querySelector('.nlm-delete-sources-modal-footer');
+      mainBody.style.display = 'none';
+      mainFooter.style.display = 'none';
+
+      if (dupScanContainer) dupScanContainer.remove();
+      dupScanContainer = document.createElement('div');
+      dupScanContainer.className = 'nlm-dup-scan-container';
+      
+      dupScanContainer.style.cssText = `
+        display: flex;
+        flex-direction: column;
+        height: 520px;
+        padding: 20px 24px;
+        box-sizing: border-box;
+      `;
+
+      overlay.querySelector('.nlm-delete-sources-modal').appendChild(dupScanContainer);
+
+      renderDupConfigView(mainBody, mainFooter);
     };
 
     // 2. 同步 Drive
