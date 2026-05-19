@@ -100,6 +100,11 @@ NLM.BatchDelete = (() => {
     for (const btn of buttons) {
       // 必须是物理可见的按钮
       if (btn.offsetWidth === 0 && btn.offsetHeight === 0) continue;
+
+      // 绝对不能是我们插件自身的按钮，防止误匹配引起无限循环弹出 confirm() 弹窗
+      if (btn.classList.contains('nlm-confirm-delete-btn') || btn.closest('.nlm-delete-sources-modal')) {
+        continue;
+      }
       
       const text = (btn.textContent || btn.innerText || '').trim();
       
