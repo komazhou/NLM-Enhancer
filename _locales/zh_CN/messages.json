@@ -589,5 +589,12 @@
     "placeholders": { "COUNT": { "content": "$1" } }
   },
   "sourceOrganizerSyncStarted": { "message": "已触发 Google Drive 来源同步，正在后台处理..." },
-  "sourceOrganizerSyncNoDrive": { "message": "未检测到可同步的 Google Drive 来源。" }
+  "sourceOrganizerSyncNoDrive": { "message": "未检测到可同步的 Google Drive 来源。" },
+  "batchDeleteFilterTitle": { "message": "过滤文件类型" },
+  "batchDeleteFilterAll": { "message": "全部类型" },
+  "batchDeleteFilterPDF": { "message": "PDF 文档" },
+  "batchDeleteFilterDrive": { "message": "Google 云端硬盘" },
+  "batchDeleteFilterLink": { "message": "网页与链接" },
+  "batchDeleteFilterYoutube": { "message": "YouTube 视频" },
+  "batchDeleteFilterText": { "message": "文本及其他" }
 }

@@ -863,6 +863,47 @@ NLM.BatchDelete = (() => {
   }
 
   /**
+   * 智能识别源资料的文件类型
+   */
+  function getSourceType(s) {
+    if (!s) return 'text';
+    const title = (s.title || '').toLowerCase();
+    const icon = (s.icon || '').toLowerCase();
+
+    // 1. PDF
+    if (title.endsWith('.pdf') || icon.includes('pdf')) {
+      return 'pdf';
+    }
+    
+    // 2. YouTube 视频
+    if (icon.includes('youtube') || icon === 'youtube') {
+      return 'youtube';
+    }
+
+    // 3. Google 云端硬盘 (doc, spreadsheet, slide 等)
+    if (
+      icon.includes('ssl.gstatic.com/docs/') || 
+      icon.includes('doclist') || 
+      icon.includes('drive') || 
+      icon.includes('google.com')
+    ) {
+      return 'drive';
+    }
+
+    // 4. 网页链接
+    if (
+      icon === 'link' || 
+      icon.includes('link') || 
+      (icon.startsWith('http') && !icon.includes('gstatic.com') && !icon.includes('google.com'))
+    ) {
+      return 'link';
+    }
+
+    // 5. 文本及其他
+    return 'text';
+  }
+
+  /**
    * 动态渲染多选批量删除/二次整理弹窗 (高级玻璃感质感)
    */
   function showDeleteSourcesModal(panel, sources) {
@@ -893,6 +934,19 @@ NLM.BatchDelete = (() => {
           <div class="nlm-search-container">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             <input type="search" class="nlm-search-input" placeholder="${NLM.i18n.get('batchDeleteSearchPlaceholder')}">
+            <button class="nlm-filter-btn" type="button" title="${NLM.i18n.get('batchDeleteFilterTitle')}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="filter-icon">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+              </svg>
+            </button>
+            <div class="nlm-filter-dropdown nlm-hidden">
+              <div class="nlm-filter-option active" data-type="all">${NLM.i18n.get('batchDeleteFilterAll')}</div>
+              <div class="nlm-filter-option" data-type="pdf">${NLM.i18n.get('batchDeleteFilterPDF')}</div>
+              <div class="nlm-filter-option" data-type="drive">${NLM.i18n.get('batchDeleteFilterDrive')}</div>
+              <div class="nlm-filter-option" data-type="link">${NLM.i18n.get('batchDeleteFilterLink')}</div>
+              <div class="nlm-filter-option" data-type="youtube">${NLM.i18n.get('batchDeleteFilterYoutube')}</div>
+              <div class="nlm-filter-option" data-type="text">${NLM.i18n.get('batchDeleteFilterText')}</div>
+            </div>
           </div>
           
           <!-- 二次整理快捷动作栏 -->
@@ -977,6 +1031,12 @@ NLM.BatchDelete = (() => {
     const confirmDeleteBtn = overlay.querySelector('.nlm-confirm-delete-btn');
     const progressOverlay = overlay.querySelector('.nlm-progress-overlay');
     const progressText = overlay.querySelector('.nlm-progress-text');
+
+    // 过滤按钮与下拉菜单
+    const filterBtn = overlay.querySelector('.nlm-filter-btn');
+    const filterDropdown = overlay.querySelector('.nlm-filter-dropdown');
+    const filterOptions = Array.from(overlay.querySelectorAll('.nlm-filter-option'));
+    let activeFilterType = 'all';
 
     // 绑定二次整理动作按钮
     const dedupBtn = overlay.querySelector('.nlm-org-btn-dedup');
@@ -1086,19 +1146,67 @@ NLM.BatchDelete = (() => {
       });
     };
 
-    // 搜索匹配
-    searchInput.oninput = () => {
+    // 组合搜索和文件类型过滤
+    function applyFilters() {
       const q = searchInput.value.trim().toLowerCase();
-      listItems.forEach(item => {
+      listItems.forEach((item, idx) => {
         const title = item.dataset.title.toLowerCase();
-        if (title.includes(q)) {
+        const source = sources[idx];
+        const type = getSourceType(source);
+
+        const matchesQuery = title.includes(q);
+        const matchesType = activeFilterType === 'all' || type === activeFilterType;
+
+        if (matchesQuery && matchesType) {
           item.style.display = '';
         } else {
           item.style.display = 'none';
         }
       });
       updateSelectAllState();
+    }
+
+    // 搜索匹配
+    searchInput.oninput = () => {
+      applyFilters();
     };
+
+    // 过滤按钮点击事件 (切换下拉菜单显隐)
+    filterBtn.onclick = (e) => {
+      e.stopPropagation();
+      filterDropdown.classList.toggle('nlm-hidden');
+    };
+
+    // 点击弹窗其他区域时隐藏过滤菜单
+    overlay.addEventListener('click', (e) => {
+      if (!filterBtn.contains(e.target) && !filterDropdown.contains(e.target)) {
+        filterDropdown.classList.add('nlm-hidden');
+      }
+    });
+
+    // 过滤选项选择事件
+    filterOptions.forEach(opt => {
+      opt.onclick = (e) => {
+        e.stopPropagation();
+        
+        // 切换激活状态样式
+        filterOptions.forEach(o => o.classList.remove('active'));
+        opt.classList.add('active');
+        
+        activeFilterType = opt.dataset.type;
+        
+        // 如果选中了非“全部”的过滤类型，给过滤按钮添加高亮状态
+        if (activeFilterType !== 'all') {
+          filterBtn.classList.add('active');
+        } else {
+          filterBtn.classList.remove('active');
+        }
+        
+        // 应用过滤器并隐藏下拉框
+        applyFilters();
+        filterDropdown.classList.add('nlm-hidden');
+      };
+    });
 
     // 多选框绑定
     listItems.forEach(item => {

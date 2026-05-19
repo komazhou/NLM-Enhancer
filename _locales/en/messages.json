@@ -594,5 +594,12 @@
     "placeholders": { "COUNT": { "content": "$1" } }
   },
   "sourceOrganizerSyncStarted": { "message": "Google Drive sync triggered. Processing in background..." },
-  "sourceOrganizerSyncNoDrive": { "message": "No syncable Google Drive sources found." }
+  "sourceOrganizerSyncNoDrive": { "message": "No syncable Google Drive sources found." },
+  "batchDeleteFilterTitle": { "message": "Filter file types" },
+  "batchDeleteFilterAll": { "message": "All types" },
+  "batchDeleteFilterPDF": { "message": "PDF Documents" },
+  "batchDeleteFilterDrive": { "message": "Google Drive" },
+  "batchDeleteFilterLink": { "message": "Websites & Links" },
+  "batchDeleteFilterYoutube": { "message": "YouTube Videos" },
+  "batchDeleteFilterText": { "message": "Texts & Others" }
 }
