@@ -71,38 +71,76 @@ NLM.BatchDelete = (() => {
   /**
    * 智能多级回退匹配算法：寻找 Google 原生确认删除弹窗中的“确认/删除”按钮
    */
+  /**
+   * 强力模拟点击：分发完整的 mousedown/mouseup/click 事件，确保 100% 触发 Angular/React 的事件处理器
+   */
+  function simulateClick(element) {
+    if (!element) return;
+    element.click();
+    
+    const events = ['mousedown', 'mouseup', 'click'];
+    events.forEach(eventType => {
+      const ev = new MouseEvent(eventType, {
+        bubbles: true,
+        cancelable: true,
+        view: window
+      });
+      element.dispatchEvent(ev);
+    });
+  }
+
+  /**
+   * 智能多级回退匹配算法：寻找 Google 原生确认删除弹窗中的“确认/删除”按钮（增强的宽松匹配版）
+   */
   function findConfirmButton() {
-    // 策略 A: 尝试直接使用预设的 CSS 选择器获取
-    const selectorButton = document.querySelector(NLM_SELECTORS.confirmButton);
-    if (selectorButton) return selectorButton;
-
-    // 策略 B: 遍历弹窗容器中的所有按钮，根据文本内容进行特征智能匹配
-    const dialogs = document.querySelectorAll('mat-dialog-container, [role="dialog"], .mat-mdc-dialog-container, .confirm-dialog, .mat-dialog-surface');
-    for (const dialog of dialogs) {
-      const buttons = dialog.querySelectorAll('button');
-      for (const btn of buttons) {
-        const text = (btn.textContent || btn.innerText || '').trim();
-        if (
-          (text.includes('删除') || text.includes('确定') || text.includes('Delete') || text.includes('Confirm') || text.includes('Remove') || text.includes('OK') || text.includes('Yes')) &&
-          !(text.includes('取消') || text.includes('Cancel') || text.includes('No') || text.includes('Close'))
-        ) {
-          return btn;
-        }
-      }
-      if (buttons.length > 0) {
-        return buttons[buttons.length - 1];
-      }
-    }
-
-    // 策略 C: 全局扫描符合强文本特征的孤立按钮
-    const allButtons = document.querySelectorAll('button');
-    for (const btn of allButtons) {
+    // 1. 全局扫描所有可见的 button 元素
+    const buttons = document.querySelectorAll('button');
+    const candidates = [];
+    
+    for (const btn of buttons) {
+      // 必须是物理可见的按钮
+      if (btn.offsetWidth === 0 && btn.offsetHeight === 0) continue;
+      
       const text = (btn.textContent || btn.innerText || '').trim();
-      if (text === '删除' || text === 'Delete' || text === '确定' || text === 'Confirm') {
-        return btn;
+      
+      // 精准提取删除和确认的相关文本特征，同时屏蔽取消、关闭等按钮
+      const isConfirmText = 
+        text === '删除' || text === '确定' || text === 'Delete' || text === 'Confirm' || text === 'Remove' || text === 'OK' || text === 'Yes' ||
+        (text.includes('删除') && !text.includes('取消')) ||
+        (text.includes('Delete') && !text.includes('Cancel')) ||
+        (text.includes('Confirm') && !text.includes('Cancel'));
+        
+      if (isConfirmText) {
+        candidates.push(btn);
       }
     }
-
+    
+    if (candidates.length > 0) {
+      // 优先选择在各类弹窗容器（Dialog/Overlay）内部的按钮，防止误伤页面其它普通按钮
+      const dialogBtn = candidates.find(btn => {
+        let parent = btn.parentElement;
+        while (parent) {
+          if (
+            parent.tagName === 'MAT-DIALOG-CONTAINER' ||
+            parent.classList.contains('mat-mdc-dialog-container') ||
+            parent.classList.contains('cdk-overlay-pane') ||
+            parent.classList.contains('confirm-dialog') ||
+            parent.getAttribute('role') === 'dialog' ||
+            parent.classList.contains('mat-dialog-surface')
+          ) {
+            return true;
+          }
+          parent = parent.parentElement;
+        }
+        return false;
+      });
+      
+      if (dialogBtn) return dialogBtn;
+      
+      // 兜底：直接返回第一个文字匹配成功的候选按钮
+      return candidates[0];
+    }
+    
     return null;
   }
 
@@ -490,128 +528,8 @@ NLM.BatchDelete = (() => {
    */
   async function executeBatchDeleteSequence(panel, titles, onProgress) {
     const total = titles.length;
-    const titlesSet = new Set(titles);
+    console.log(LOG, '开始执行批量删除，使用全自动模拟点击通道...');
 
-    // === 优先通道：尝试利用 Google 原生的批量删除弹窗进行一次性全自动勾选与一键删除 ===
-    const nativeTrigger = findNativeBatchDeleteTrigger(panel);
-    if (nativeTrigger) {
-      console.log(LOG, '检测到 Google 官方批量删除接口，尝试开启一键快速删除通道...');
-      nativeTrigger.click();
-
-      const dialog = await pollForCondition(() => findNativeBatchDeleteDialog(), 2500);
-      if (dialog) {
-        console.log(LOG, '成功呼出官方 Delete Sources 批量删除弹窗');
-        
-        // 寻找弹窗内的滚动列表容器
-        const dialogScroll = dialog.querySelector('.overflow-y-auto, [class*="overflow-y"], .flex-1.overflow-y-auto');
-        let current = 0;
-        
-        if (dialogScroll) {
-          let isAtBottom = false;
-          let lastTop = -1;
-          dialogScroll.scrollTop = 0;
-          await new Promise(r => setTimeout(r, 120));
-
-          const processedTitles = new Set();
-
-          while (!isAtBottom) {
-            const currentTop = dialogScroll.scrollTop;
-            const items = findDialogSourceItems(dialog);
-            
-            for (const item of items) {
-              const shouldDelete = titlesSet.has(item.title);
-              const isChecked = item.checkbox.getAttribute('aria-checked') === 'true';
-              
-              if (shouldDelete) {
-                if (!isChecked) {
-                  item.checkbox.click();
-                  await new Promise(r => setTimeout(r, 30));
-                }
-                if (!processedTitles.has(item.title)) {
-                  processedTitles.add(item.title);
-                  current = Math.min(processedTitles.size, total);
-                  onProgress(current, total, item.title);
-                }
-              } else {
-                if (isChecked) {
-                  item.checkbox.click();
-                  await new Promise(r => setTimeout(r, 30));
-                }
-              }
-            }
-
-            if (currentTop + dialogScroll.clientHeight >= dialogScroll.scrollHeight || currentTop === lastTop) {
-              await new Promise(r => setTimeout(r, 100));
-              if (dialogScroll.scrollTop === currentTop) {
-                isAtBottom = true;
-                break;
-              }
-            }
-
-            lastTop = currentTop;
-            dialogScroll.scrollTop += dialogScroll.clientHeight / 2;
-            await new Promise(r => setTimeout(r, 150));
-          }
-        } else {
-          // 如果列表没有滚动条，一次性直接匹配勾选
-          const items = findDialogSourceItems(dialog);
-          for (const item of items) {
-            const shouldDelete = titlesSet.has(item.title);
-            const isChecked = item.checkbox.getAttribute('aria-checked') === 'true';
-            
-            if (shouldDelete) {
-              if (!isChecked) {
-                item.checkbox.click();
-                await new Promise(r => setTimeout(r, 30));
-              }
-              current++;
-              onProgress(current, total, item.title);
-            } else {
-              if (isChecked) {
-                item.checkbox.click();
-                await new Promise(r => setTimeout(r, 30));
-              }
-            }
-          }
-        }
-
-        // 确保进度反馈到最大，进入最终删除提交
-        onProgress(total, total, '正在提交官方批量删除确认...');
-
-        // 触发一键删除按钮
-        const deleteBtn = findDialogDeleteButton(dialog);
-        if (deleteBtn) {
-          deleteBtn.click();
-          
-          // 等待 Google 可能会弹出的二次确认对话框 (若有则自动确认)
-          const confirmBtn = await pollForCondition(() => findConfirmButton(), 2000);
-          if (confirmBtn) {
-            confirmBtn.click();
-            await pollForCondition(() => !findConfirmButton(), 2000);
-          }
-          
-          // 等待批量删除弹窗彻底关闭
-          await pollForCondition(() => !findNativeBatchDeleteDialog(), 3000);
-          
-          // 轮询等待侧边栏中的这些卡片被物理移除
-          await pollForCondition(() => {
-            return titles.every(t => !findItemByTitle(panel, t));
-          }, 3000);
-          
-          console.log(LOG, '官方一键批量删除流程成功结束');
-          return;
-        } else {
-          console.warn(LOG, '未找到原生弹窗底部的批量删除按钮，尝试取消并降级为循环删除...');
-          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
-          await new Promise(r => setTimeout(r, 300));
-        }
-      } else {
-        console.warn(LOG, '官方批量删除弹窗加载超时，降级为循环模拟删除');
-      }
-    }
-
-    // === 兜底通道：当没有或无法调出官方批量删除弹窗时，逐一模拟点击卡片删除 ===
-    console.log(LOG, '使用模拟循环逐一删除通道作为安全兜底...');
     const scrollContainer = findScrollContainer(panel);
     let current = 0;
 
@@ -669,7 +587,7 @@ NLM.BatchDelete = (() => {
       if (!delBtn) {
         const moreBtn = targetItem.querySelector('.source-item-more-button, button[aria-haspopup="menu"], button[jslog*="more_vert"]');
         if (moreBtn) {
-          moreBtn.click();
+          simulateClick(moreBtn);
           
           // 轮询等待弹出菜单出现，获取删除按钮
           delBtn = await pollForCondition(() => {
@@ -687,20 +605,20 @@ NLM.BatchDelete = (() => {
       }
 
       if (delBtn) {
-        delBtn.click();
+        simulateClick(delBtn);
 
-        // 轮询等待确认按钮出现
-        const confirmBtn = await pollForCondition(() => findConfirmButton(), 2000);
+        // 轮询等待确认按钮出现并自动点击确认，彻底免除手动确认
+        const confirmBtn = await pollForCondition(() => findConfirmButton(), 2500);
         if (confirmBtn) {
-          confirmBtn.click();
+          simulateClick(confirmBtn);
           
           // 轮询等待确认弹窗完全关闭
-          await pollForCondition(() => !findConfirmButton(), 2000);
+          await pollForCondition(() => !findConfirmButton(), 2500);
           
           // 轮询等待该项卡片从侧边栏 DOM 树中被移除，防止后面的删除出现定位错乱
-          await pollForCondition(() => !findItemByTitle(panel, titleToDelete), 2000);
+          await pollForCondition(() => !findItemByTitle(panel, titleToDelete), 2500);
         } else {
-          console.warn(LOG, '未找到 Google 二次确认按钮，尝试按 Escape 取消');
+          console.warn(LOG, '未找到 Google 二次确认按钮，尝试按 Escape 取消以恢复状态');
           document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
           await new Promise(r => setTimeout(r, 200));
         }
@@ -807,7 +725,7 @@ NLM.BatchDelete = (() => {
       return false;
     }
 
-    renameBtn.click();
+    simulateClick(renameBtn);
 
     // 轮询等待重命名对话框和输入框渲染出来
     const dialogElements = await pollForCondition(() => {
@@ -848,7 +766,7 @@ NLM.BatchDelete = (() => {
     }
 
     if (saveBtn) {
-      saveBtn.click();
+      simulateClick(saveBtn);
     } else {
       input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
     }
@@ -886,7 +804,7 @@ NLM.BatchDelete = (() => {
       return;
     }
 
-    syncButtons.forEach(btn => btn.click());
+    syncButtons.forEach(btn => simulateClick(btn));
     alert(NLM.i18n.get('sourceOrganizerSyncStarted'));
   }
 
