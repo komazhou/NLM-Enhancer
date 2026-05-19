@@ -537,5 +537,57 @@
   "procError": { "message": "処理エラー" },
   "footerText": { "message": "NotebookLM のために ❤️ を込めて" },
   "btnMermaidDiagram": { "message": "図を表示" },
-  "btnMermaidCode": { "message": "ソースを表示" }
+  "btnMermaidCode": { "message": "ソースを表示" },
+  "featureBatchDelete": { "message": "ソース整理ツール" },
+  "featureBatchDeleteDesc": { "message": "サイドバーのソースパネルに整理ボタンを追加します。一括削除、検索、重複削除、一括リネーム、リスト出力、Drive同期をサポートします。" },
+  "batchDeleteBtnText": { "message": "ソース整理" },
+  "batchDeleteSelectAll": { "message": "すべて選択" },
+  "batchDeleteConfirm": { "message": "選択したソースを一括削除してもよろしいですか？この操作は取り消せません。" },
+  "batchDeleteSuccess": { "message": "$COUNT$ 個のソースを正常に削除しました", "placeholders": { "COUNT": { "content": "$1" } } },
+  "batchDeleteProgress": { "message": "削除中 ($CURRENT$/$TOTAL$)...", "placeholders": { "CURRENT": { "content": "$1" }, "TOTAL": { "content": "$2" } } },
+  "batchDeletePreloading": { "message": "リストを読み込んでスキャン中..." },
+  "batchDeleteSearchPlaceholder": { "message": "ソースを検索..." },
+  "batchDeleteSelectedCount": { 
+    "message": "$SELECTED$ / $TOTAL$ 選択済み", 
+    "placeholders": { 
+      "SELECTED": { "content": "$1" }, 
+      "TOTAL": { "content": "$2" } 
+    } 
+  },
+  "batchDeleteConfirmBtn": { 
+    "message": "選択した $COUNT$ 個のソースを削除", 
+    "placeholders": { 
+      "COUNT": { "content": "$1" } 
+    } 
+  },
+  "batchDeleteProgressText": { 
+    "message": "削除中 ($CURRENT$/$TOTAL$): $TITLE$", 
+    "placeholders": { 
+      "CURRENT": { "content": "$1" }, 
+      "TOTAL": { "content": "$2" }, 
+      "TITLE": { "content": "$3" } 
+    } 
+  },
+  "sourceOrganizerTooltip": { "message": "ソースの管理と整理" },
+  "sourceOrganizerDeduplicate": { "message": "重複削除" },
+  "sourceOrganizerSync": { "message": "Drive同期" },
+  "sourceOrganizerRename": { "message": "一括リネーム" },
+  "sourceOrganizerExport": { "message": "リスト出力" },
+  "sourceOrganizerNoDup": { "message": "重複するソースは見つかりませんでした。" },
+  "sourceOrganizerDupFound": { 
+    "message": "$COUNT$ 個の重複ソースを見つけ、選択しました。",
+    "placeholders": { "COUNT": { "content": "$1" } }
+  },
+  "sourceOrganizerRenamePrefixPrompt": { "message": "リネーム接頭辞（プレフィックス）を入力してください（不要な場合は空欄のまま）：" },
+  "sourceOrganizerRenameSuffixPrompt": { "message": "リネーム接尾辞（サフィックス）を入力してください（不要な場合は空欄のまま）：" },
+  "sourceOrganizerExportSuccess": { 
+    "message": "$COUNT$ 個のソースの Markdown リストをクリップボードにコピーしました！",
+    "placeholders": { "COUNT": { "content": "$1" } }
+  },
+  "sourceOrganizerRenameSuccess": { 
+    "message": "$COUNT$ 個のソースの一括リネームに成功しました！",
+    "placeholders": { "COUNT": { "content": "$1" } }
+  },
+  "sourceOrganizerSyncStarted": { "message": "Google Drive の同期を開始しました。バックグラウンドで処理中です..." },
+  "sourceOrganizerSyncNoDrive": { "message": "同期可能な Google Drive のソースが見つかりませんでした。" }
 }

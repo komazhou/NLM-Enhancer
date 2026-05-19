@@ -539,5 +539,60 @@
   "procError": { "message": "Processing Error" },
   "footerText": { "message": "Made with ❤️ for NotebookLM" },
   "btnMermaidDiagram": { "message": "View Diagram" },
-  "btnMermaidCode": { "message": "View Code" }
+  "btnMermaidCode": { "message": "View Code" },
+  "featureBatchDelete": { "message": "Source Organizer", "description": "Feature name" },
+  "featureBatchDeleteDesc": { "message": "Add a Source Organizer button in the sidebar sources panel. Supports batch deletion, search, de-duplication, batch renaming, exporting lists, and Google Drive syncing.", "description": "Feature description" },
+  "batchDeleteBtnText": { "message": "Source Organizer", "description": "Delete button text" },
+  "batchDeleteSelectAll": { "message": "Select All", "description": "Select all checkbox label" },
+  "batchDeleteConfirm": { "message": "Are you sure you want to batch delete the selected sources? This action cannot be undone.", "description": "Confirmation prompt" },
+  "batchDeleteSuccess": { "message": "Successfully deleted $COUNT$ sources", "placeholders": { "COUNT": { "content": "$1" } }, "description": "Success message" },
+  "batchDeleteProgress": { "message": "Deleting ($CURRENT$/$TOTAL$)...", "placeholders": { "CURRENT": { "content": "$1" }, "TOTAL": { "content": "$2" } }, "description": "Progress message" },
+  "batchDeletePreloading": { "message": "Preloading and scanning list...", "description": "Preload message" },
+  "batchDeleteSearchPlaceholder": { "message": "Search sources...", "description": "Search input placeholder" },
+  "batchDeleteSelectedCount": { 
+    "message": "$SELECTED$ of $TOTAL$ selected", 
+    "placeholders": { 
+      "SELECTED": { "content": "$1" }, 
+      "TOTAL": { "content": "$2" } 
+    },
+    "description": "Selected indicator text"
+  },
+  "batchDeleteConfirmBtn": { 
+    "message": "Delete $COUNT$ source(s)", 
+    "placeholders": { 
+      "COUNT": { "content": "$1" } 
+    },
+    "description": "Confirm deletion button text"
+  },
+  "batchDeleteProgressText": { 
+    "message": "Deleting ($CURRENT$/$TOTAL$): $TITLE$", 
+    "placeholders": { 
+      "CURRENT": { "content": "$1" }, 
+      "TOTAL": { "content": "$2" }, 
+      "TITLE": { "content": "$3" } 
+    },
+    "description": "Progress description text"
+  },
+  "sourceOrganizerTooltip": { "message": "Manage and Organize Sources" },
+  "sourceOrganizerDeduplicate": { "message": "De-duplicate" },
+  "sourceOrganizerSync": { "message": "Sync Drive" },
+  "sourceOrganizerRename": { "message": "Rename" },
+  "sourceOrganizerExport": { "message": "Export List" },
+  "sourceOrganizerNoDup": { "message": "No duplicate sources found." },
+  "sourceOrganizerDupFound": { 
+    "message": "Found and selected $COUNT$ duplicate sources.",
+    "placeholders": { "COUNT": { "content": "$1" } }
+  },
+  "sourceOrganizerRenamePrefixPrompt": { "message": "Please enter a rename prefix (leave blank if none):" },
+  "sourceOrganizerRenameSuffixPrompt": { "message": "Please enter a rename suffix (leave blank if none):" },
+  "sourceOrganizerExportSuccess": { 
+    "message": "Successfully copied Markdown list of $COUNT$ sources to clipboard!",
+    "placeholders": { "COUNT": { "content": "$1" } }
+  },
+  "sourceOrganizerRenameSuccess": { 
+    "message": "Successfully renamed $COUNT$ sources!",
+    "placeholders": { "COUNT": { "content": "$1" } }
+  },
+  "sourceOrganizerSyncStarted": { "message": "Google Drive sync triggered. Processing in background..." },
+  "sourceOrganizerSyncNoDrive": { "message": "No syncable Google Drive sources found." }
 }

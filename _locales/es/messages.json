@@ -537,5 +537,57 @@
   "procError": { "message": "Error de procesamiento" },
   "footerText": { "message": "Hecho con ❤️ para NotebookLM" },
   "btnMermaidDiagram": { "message": "Ver diagrama" },
-  "btnMermaidCode": { "message": "Ver código" }
+  "btnMermaidCode": { "message": "Ver código" },
+  "featureBatchDelete": { "message": "Organizador de Fuentes" },
+  "featureBatchDeleteDesc": { "message": "Agrega un botón del Organizador de Fuentes en el panel lateral. Permite eliminación por lotes, búsqueda, deduplicación, renombrado, exportación de listas y sincronización de Drive." },
+  "batchDeleteBtnText": { "message": "Organizador" },
+  "batchDeleteSelectAll": { "message": "Seleccionar todo" },
+  "batchDeleteConfirm": { "message": "¿Está seguro de que desea eliminar por lotes las fuentes seleccionadas? Esta acción no se puede deshacer." },
+  "batchDeleteSuccess": { "message": "Se eliminaron con éxito $COUNT$ fuentes", "placeholders": { "COUNT": { "content": "$1" } } },
+  "batchDeleteProgress": { "message": "Eliminando ($CURRENT$/$TOTAL$)...", "placeholders": { "CURRENT": { "content": "$1" }, "TOTAL": { "content": "$2" } } },
+  "batchDeletePreloading": { "message": "Precargando y escaneando lista..." },
+  "batchDeleteSearchPlaceholder": { "message": "Buscar fuentes..." },
+  "batchDeleteSelectedCount": { 
+    "message": "$SELECTED$ de $TOTAL$ seleccionadas", 
+    "placeholders": { 
+      "SELECTED": { "content": "$1" }, 
+      "TOTAL": { "content": "$2" } 
+    } 
+  },
+  "batchDeleteConfirmBtn": { 
+    "message": "Eliminar $COUNT$ fuente(s)", 
+    "placeholders": { 
+      "COUNT": { "content": "$1" } 
+    } 
+  },
+  "batchDeleteProgressText": { 
+    "message": "Eliminando ($CURRENT$/$TOTAL$): $TITLE$", 
+    "placeholders": { 
+      "CURRENT": { "content": "$1" }, 
+      "TOTAL": { "content": "$2" }, 
+      "TITLE": { "content": "$3" } 
+    } 
+  },
+  "sourceOrganizerTooltip": { "message": "Administrar y organizar fuentes" },
+  "sourceOrganizerDeduplicate": { "message": "Deduplicar" },
+  "sourceOrganizerSync": { "message": "Sincronizar Drive" },
+  "sourceOrganizerRename": { "message": "Renombrar" },
+  "sourceOrganizerExport": { "message": "Exportar Lista" },
+  "sourceOrganizerNoDup": { "message": "No se encontraron fuentes duplicadas." },
+  "sourceOrganizerDupFound": { 
+    "message": "Se encontraron y seleccionaron $COUNT$ fuentes duplicadas.",
+    "placeholders": { "COUNT": { "content": "$1" } }
+  },
+  "sourceOrganizerRenamePrefixPrompt": { "message": "Ingrese el prefijo de renombrado (deje en blanco si no lo desea):" },
+  "sourceOrganizerRenameSuffixPrompt": { "message": "Ingrese el sufijo de renombrado (deje en blanco si no lo desea):" },
+  "sourceOrganizerExportSuccess": { 
+    "message": "¡Se copió con éxito la lista Markdown de $COUNT$ fuentes al portapapeles!",
+    "placeholders": { "COUNT": { "content": "$1" } }
+  },
+  "sourceOrganizerRenameSuccess": { 
+    "message": "¡Se renombraron con éxito $COUNT$ fuentes!",
+    "placeholders": { "COUNT": { "content": "$1" } }
+  },
+  "sourceOrganizerSyncStarted": { "message": "Sincronización de Google Drive iniciada en segundo plano..." },
+  "sourceOrganizerSyncNoDrive": { "message": "No se encontraron fuentes de Google Drive sincronizables." }
 }

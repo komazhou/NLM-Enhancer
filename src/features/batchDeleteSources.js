@@ -1,0 +1,1035 @@
+/**
+ * NLM Enhancer 源资料一键批量删除模块
+ * 提供在 Google NotebookLM “源资料（Sources）”面板中的独立多选批量删除弹窗。
+ * 纯靠前端 UI 模拟 + 异步步进引擎，天然防御 Google 后端接口变动，且免敏感受权。
+ */
+
+var NLM = window.NLM || {};
+window.NLM = NLM;
+
+NLM.BatchDelete = (() => {
+  const LOG = '[NLM Enhancer BatchDelete]';
+  let observer = null;
+  let isInitialized = false;
+
+  // === 1. 类名混淆 (Class Obfuscation) 隔离保护 ===
+  const NLM_SELECTORS = {
+    // 整个源资料面板容器选择器
+    panelContainer: '.source-panel, .sources-list-container, .sources-panel, [role="navigation"] .sources-list, aside .sources-list, aside',
+    
+    // 面板内部实际发生滚动、容纳文件列表的滚动容器选择器
+    scrollContainer: '.scroll-area-desktop, .sources-list-container, .sources-panel, aside .sources-list, .scrollable-container, aside [role="navigation"]',
+    
+    // 单个源资料文件条目/卡片的选择器
+    sourceItem: 'single-source-container, .single-source-container, mat-list-item, .mat-mdc-list-item, .source-card, .source-item, [role="listitem"]',
+    
+    // 源资料条目中的原生删除按钮（垃圾桶图标）标准选择器
+    deleteButton: 'button[aria-label*="Delete"], button[aria-label*="删除"], button[title*="Delete"], button[title*="删除"], .delete-button, .btn-delete, button.delete-btn, button[aria-label*="trash"]',
+    
+    // Google 原生确认删除弹窗中的“确认”按钮选择器
+    confirmButton: 'mat-dialog-container button.confirm, mat-dialog-container button[color="primary"], .confirm-dialog button[aria-label*="Confirm"], .confirm-dialog button[aria-label*="确认"], button[data-testid*="confirm"], mat-dialog-actions button:last-child'
+  };
+
+  /**
+   * 智能定位单项原生删除按钮（垃圾桶图标）
+   */
+  function findDeleteButton(item) {
+    if (!item) return null;
+
+    // 1. 尝试直接使用 CSS 标准选择器获取
+    const selectorBtn = item.querySelector(NLM_SELECTORS.deleteButton);
+    if (selectorBtn) return selectorBtn;
+
+    // 2. 遍历所有按钮，根据属性与文本特征进行匹配
+    const buttons = item.querySelectorAll('button, [role="menuitem"]');
+    for (const btn of buttons) {
+      const aria = (btn.getAttribute('aria-label') || '').toLowerCase();
+      const title = (btn.getAttribute('title') || '').toLowerCase();
+      const text = (btn.textContent || btn.innerText || '').trim().toLowerCase();
+
+      if (
+        aria.includes('delete') || aria.includes('删除') || aria.includes('remove') || aria.includes('trash') ||
+        title.includes('delete') || title.includes('删除') || title.includes('remove') || title.includes('trash') ||
+        text === 'delete' || text === '删除' || text === 'remove'
+      ) {
+        return btn;
+      }
+
+      // 检查按钮内是否包含垃圾桶图标或 SVG / mat-icon
+      const icon = btn.querySelector('mat-icon, .material-icons, .material-symbols-outlined, svg');
+      if (icon) {
+        const iconText = icon.textContent.trim().toLowerCase();
+        if (iconText.includes('delete') || iconText.includes('trash') || iconText.includes('remove')) {
+          return btn;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * 智能多级回退匹配算法：寻找 Google 原生确认删除弹窗中的“确认/删除”按钮
+   */
+  function findConfirmButton() {
+    // 策略 A: 尝试直接使用预设的 CSS 选择器获取
+    const selectorButton = document.querySelector(NLM_SELECTORS.confirmButton);
+    if (selectorButton) return selectorButton;
+
+    // 策略 B: 遍历弹窗容器中的所有按钮，根据文本内容进行特征智能匹配
+    const dialogs = document.querySelectorAll('mat-dialog-container, [role="dialog"], .mat-mdc-dialog-container, .confirm-dialog, .mat-dialog-surface');
+    for (const dialog of dialogs) {
+      const buttons = dialog.querySelectorAll('button');
+      for (const btn of buttons) {
+        const text = (btn.textContent || btn.innerText || '').trim();
+        if (
+          (text.includes('删除') || text.includes('确定') || text.includes('Delete') || text.includes('Confirm') || text.includes('Remove') || text.includes('OK') || text.includes('Yes')) &&
+          !(text.includes('取消') || text.includes('Cancel') || text.includes('No') || text.includes('Close'))
+        ) {
+          return btn;
+        }
+      }
+      if (buttons.length > 0) {
+        return buttons[buttons.length - 1];
+      }
+    }
+
+    // 策略 C: 全局扫描符合强文本特征的孤立按钮
+    const allButtons = document.querySelectorAll('button');
+    for (const btn of allButtons) {
+      const text = (btn.textContent || btn.innerText || '').trim();
+      if (text === '删除' || text === 'Delete' || text === '确定' || text === 'Confirm') {
+        return btn;
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * 启发式定位：寻找源资料面板容器
+   */
+  function findPanelContainer() {
+    // 1. 优先使用特异性极高的标准类名匹配
+    const el = document.querySelector('.source-panel, .sources-list-container, .sources-panel');
+    if (el) return el;
+
+    // 2. 备选：寻找 aside 等侧边栏元素，并通过其内部是否包含典型标题来验证
+    const aside = document.querySelector('aside, [role="navigation"] .sources-list, aside .sources-list, [role="complementary"]');
+    if (aside) {
+      const header = aside.querySelector('h2, h3, .sources-title, .title, .panel-header-content, [class*="title"], [class*="header"]');
+      if (header) {
+        const text = (header.textContent || header.innerText || '').trim();
+        if (
+          text.includes('Source') || text.includes('源') || text.includes('来源') || 
+          text.includes('來源') || text.includes('ソース') || text.includes('소스') || 
+          text.includes('Fuente')
+        ) {
+          return aside;
+        }
+      }
+      return aside;
+    }
+
+    // 3. 终极兜底
+    return document.querySelector(NLM_SELECTORS.panelContainer);
+  }
+
+  /**
+   * 启发式定位：寻找滚动容器
+   */
+  function findScrollContainer(panel) {
+    if (!panel) return null;
+    
+    // 1. 匹配选择器
+    const el = panel.querySelector(NLM_SELECTORS.scrollContainer);
+    if (el && el.scrollHeight > el.clientHeight) return el;
+    
+    // 2. 遍历子元素寻找含有滚动条的容器
+    const children = panel.querySelectorAll('*');
+    for (const child of children) {
+      if (child.scrollHeight > child.clientHeight && (window.getComputedStyle(child).overflowY === 'auto' || window.getComputedStyle(child).overflowY === 'scroll')) {
+        return child;
+      }
+    }
+
+    return panel;
+  }
+
+  /**
+   * 寻找当前面板内渲染出来的所有源资料项
+   */
+  function findSourceItems(panel) {
+    if (!panel) return [];
+
+    // 1. 尝试使用选择器
+    let items = Array.from(panel.querySelectorAll(NLM_SELECTORS.sourceItem));
+    if (items.length > 0) return items;
+
+    // 2. 启发式：寻找含有垃圾桶按钮或 more_vert 菜单的卡片行
+    const buttons = Array.from(panel.querySelectorAll('button'));
+    const foundItems = new Set();
+    buttons.forEach(btn => {
+      const hasMoreVert = Array.from(btn.querySelectorAll('mat-icon, .material-symbols-outlined')).some(i => (i.textContent || '').includes('more_vert'));
+      const isDel = findDeleteButton(btn.parentElement) || hasMoreVert;
+      if (isDel) {
+        const item = btn.closest('single-source-container, .single-source-container, mat-list-item, .mat-mdc-list-item, .source-card, .source-item, [role="listitem"]') || btn.parentElement;
+        if (item && item !== panel) {
+          foundItems.add(item);
+        }
+      }
+    });
+
+    if (foundItems.size > 0) {
+      return Array.from(foundItems);
+    }
+
+    return Array.from(panel.querySelectorAll('single-source-container, .single-source-container, mat-list-item, .mat-mdc-list-item, .source-card, .source-item'));
+  }
+
+  function isGenericActionText(text) {
+    if (!text) return false;
+    const t = text.trim().toLowerCase();
+    return (
+      t === '更多' || t === 'more' || t === 'more_vert' || 
+      t === 'delete' || t === '删除' || t === 'remove' || 
+      t === 'cancel' || t === '取消' || t === 'check' || 
+      t === 'checkbox' || t === 'allsources' || t === '全选'
+    );
+  }
+
+  function extractSourceTitle(item) {
+    if (!item) return '';
+
+    // 1. 优先寻找 .source-title 或 .gemini-chat-group-title 等直接标题类
+    const titleEl = item.querySelector('.source-title, .gemini-chat-group-title, [class*="source-title"], [class*="group-title"]');
+    let title = '';
+    
+    if (titleEl) {
+      title = titleEl.getAttribute('aria-label') || titleEl.getAttribute('title') || titleEl.textContent || '';
+    }
+
+    // 2. 备选：寻找包含 tooltip 的其它可疑标题容器，但必须排除“更多”/“More”/“删除”等功能性按钮
+    if (!title.trim() || isGenericActionText(title)) {
+      const tooltipEls = item.querySelectorAll('[matTooltip], [data-tooltip], [title], [aria-label]');
+      for (const el of tooltipEls) {
+        const val = el.getAttribute('aria-label') || el.getAttribute('title') || el.getAttribute('data-tooltip') || el.getAttribute('matTooltip') || '';
+        if (val.trim() && !isGenericActionText(val)) {
+          title = val;
+          break;
+        }
+      }
+    }
+
+    // 3. 最终兜底：使用去除了控制项的最长文本
+    if (!title.trim() || isGenericActionText(title)) {
+      const textNodes = Array.from(item.querySelectorAll('span, div'))
+        .map(el => (el.textContent || '').trim())
+        .filter(t => t.length > 0 && !isGenericActionText(t));
+      textNodes.sort((a, b) => b.length - a.length);
+      title = textNodes[0] || '';
+    }
+
+    title = title.trim();
+
+    // 4. 对 URL 编码的文件名进行解码以显示美观的中文
+    if (title.includes('%')) {
+      try {
+        title = decodeURIComponent(title);
+      } catch (e) {
+        console.warn(LOG, '解码文件名失败:', title, e);
+      }
+    }
+
+    return title || '未命名来源';
+  }
+
+  /**
+   * 获取当前可见范围内的源资料信息 (含标题和图标)
+   */
+  function getVisibleSources(panel) {
+    const items = findSourceItems(panel);
+    return items.map(item => {
+      const title = extractSourceTitle(item);
+
+      let icon = 'description';
+      const imgEl = item.querySelector('img');
+      if (imgEl && imgEl.getAttribute('src')) {
+        icon = imgEl.getAttribute('src');
+      } else {
+        const iconEl = item.querySelector('mat-icon, .google-symbols, .material-symbols-outlined');
+        if (iconEl) {
+          icon = (iconEl.textContent || 'description').trim();
+        }
+      }
+
+      return {
+        element: item,
+        title: title,
+        icon: icon
+      };
+    });
+  }
+
+  /**
+   * 核心后台扫描算法：利用快速滚动搜集所有虚拟滚动的源资料，搜集完毕后回弹复位
+   */
+  async function getAllSources(panel) {
+    const scrollContainer = findScrollContainer(panel);
+    if (!scrollContainer) {
+      return getVisibleSources(panel);
+    }
+
+    const originalScrollTop = scrollContainer.scrollTop;
+    const sourcesMap = new Map();
+
+    let lastScrollTop = -1;
+    let isAtBottom = false;
+
+    // 禁用平滑滚动以加快搜集速度
+    const originalScrollBehavior = scrollContainer.style.scrollBehavior;
+    scrollContainer.style.scrollBehavior = 'auto';
+
+    while (!isAtBottom) {
+      const currentTop = scrollContainer.scrollTop;
+      const visible = getVisibleSources(panel);
+      visible.forEach(item => {
+        if (item.title) {
+          sourcesMap.set(item.title, item.icon);
+        }
+      });
+
+      if (currentTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight || currentTop === lastScrollTop) {
+        await new Promise(r => setTimeout(r, 60));
+        if (scrollContainer.scrollTop === currentTop) {
+          isAtBottom = true;
+          break;
+        }
+      }
+
+      lastScrollTop = currentTop;
+      scrollContainer.scrollTop += scrollContainer.clientHeight / 2;
+      await new Promise(r => setTimeout(r, 50));
+    }
+
+    // 恢复滚动状态
+    scrollContainer.scrollTop = originalScrollTop;
+    scrollContainer.style.scrollBehavior = originalScrollBehavior;
+
+    return Array.from(sourcesMap.entries()).map(([title, icon]) => ({ title, icon }));
+  }
+
+  /**
+   * 根据标题在当前可见 DOM 中匹配源资料卡片
+   */
+  function findItemByTitle(panel, title) {
+    const items = findSourceItems(panel);
+    for (const item of items) {
+      const itemTitle = extractSourceTitle(item);
+      if (itemTitle && (itemTitle === title || title.includes(itemTitle) || itemTitle.includes(title))) {
+        return item;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * 顺序自动步进删除序列：针对勾选的文件标题列表执行滚动定位、菜单触发、Google确认
+   */
+  async function executeBatchDeleteSequence(panel, titles, onProgress) {
+    const scrollContainer = findScrollContainer(panel);
+    let current = 0;
+    const total = titles.length;
+
+    const originalScrollBehavior = scrollContainer ? scrollContainer.style.scrollBehavior : 'auto';
+    if (scrollContainer) {
+      scrollContainer.style.scrollBehavior = 'auto';
+    }
+
+    for (const titleToDelete of titles) {
+      current++;
+      onProgress(current, total, titleToDelete);
+      console.log(LOG, `正在定位并删除: "${titleToDelete}"`);
+
+      let targetItem = null;
+      
+      // 1. 如果当前可见区域没有该项，则滚动向下查找
+      if (scrollContainer) {
+        let isAtBottom = false;
+        let lastTop = -1;
+        scrollContainer.scrollTop = 0; // 从头部开始往下滚动搜索
+        await new Promise(r => setTimeout(r, 100));
+
+        while (!targetItem && !isAtBottom) {
+          const currentTop = scrollContainer.scrollTop;
+          targetItem = findItemByTitle(panel, titleToDelete);
+          if (targetItem) break;
+
+          if (currentTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight || currentTop === lastTop) {
+            await new Promise(r => setTimeout(r, 80));
+            if (scrollContainer.scrollTop === currentTop) {
+              isAtBottom = true;
+              break;
+            }
+          }
+
+          lastTop = currentTop;
+          scrollContainer.scrollTop += scrollContainer.clientHeight / 2;
+          await new Promise(r => setTimeout(r, 120));
+        }
+      } else {
+        targetItem = findItemByTitle(panel, titleToDelete);
+      }
+
+      if (!targetItem) {
+        console.warn(LOG, `未找到目标卡片: "${titleToDelete}"，可能已被删除，跳过`);
+        continue;
+      }
+
+      // 2. 定位到目标卡片后，执行删除
+      targetItem.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+      targetItem.classList.add('nlm-item-deleting');
+      await new Promise(r => setTimeout(r, 80));
+
+      let delBtn = findDeleteButton(targetItem);
+      if (!delBtn) {
+        const moreBtn = targetItem.querySelector('.source-item-more-button, button[aria-haspopup="menu"], button[jslog*="more_vert"]');
+        if (moreBtn) {
+          moreBtn.click();
+          await new Promise(r => setTimeout(r, 200));
+
+          const activeMenu = document.querySelector('.mat-mdc-menu-panel, .cdk-overlay-pane .mat-mdc-menu-panel, .mat-menu-panel');
+          if (activeMenu) {
+            delBtn = findDeleteButton(activeMenu);
+          } else {
+            const overlays = document.querySelectorAll('.cdk-overlay-container .mat-mdc-menu-panel, .cdk-overlay-pane');
+            if (overlays.length > 0) {
+              delBtn = findDeleteButton(overlays[overlays.length - 1]);
+            }
+          }
+        }
+      }
+
+      if (delBtn) {
+        delBtn.click();
+        await new Promise(r => setTimeout(r, 350));
+
+        const confirmBtn = findConfirmButton();
+        if (confirmBtn) {
+          confirmBtn.click();
+          await new Promise(r => setTimeout(r, 250)); // 等待物理删除
+        } else {
+          console.warn(LOG, '未找到 Google 二次确认按钮，取消该项');
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+          await new Promise(r => setTimeout(r, 150));
+        }
+      }
+
+      if (targetItem) {
+        targetItem.classList.remove('nlm-item-deleting');
+      }
+    }
+
+    if (scrollContainer) {
+      scrollContainer.style.scrollBehavior = originalScrollBehavior;
+    }
+  }
+
+  /**
+   * 去重辅助函数：去除后缀与末尾数字副本标记，使同名对比更智能
+   */
+  function normalizeTitleForDeduplication(title) {
+    if (!title) return '';
+    let t = title.trim().toLowerCase();
+    t = t.replace(/\.(pdf|docx|doc|txt|epub|m4a|mp3|wav|mp4|md|xls|xlsx|csv)$/i, '');
+    t = t.replace(/\s*[\(\（]\d+[\)\）]$/, '');
+    t = t.replace(/\s*-\s*(副本|copy)$/i, '');
+    t = t.replace(/\s*[\(\（](副本|copy)[\)\）]$/i, '');
+    return t.trim();
+  }
+
+  /**
+   * 原生模拟重命名单个来源
+   */
+  async function renameSource(panel, originalTitle, newTitle) {
+    if (originalTitle === newTitle) return true;
+
+    const scrollContainer = findScrollContainer(panel);
+    let targetItem = null;
+
+    if (scrollContainer) {
+      let isAtBottom = false;
+      let lastTop = -1;
+      scrollContainer.scrollTop = 0;
+      await new Promise(r => setTimeout(r, 100));
+
+      while (!targetItem && !isAtBottom) {
+        const currentTop = scrollContainer.scrollTop;
+        targetItem = findItemByTitle(panel, originalTitle);
+        if (targetItem) break;
+
+        if (currentTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight || currentTop === lastTop) {
+          await new Promise(r => setTimeout(r, 80));
+          if (scrollContainer.scrollTop === currentTop) {
+            isAtBottom = true;
+            break;
+          }
+        }
+
+        lastTop = currentTop;
+        scrollContainer.scrollTop += scrollContainer.clientHeight / 2;
+        await new Promise(r => setTimeout(r, 120));
+      }
+    } else {
+      targetItem = findItemByTitle(panel, originalTitle);
+    }
+
+    if (!targetItem) {
+      console.warn(LOG, `重命名定位失败: "${originalTitle}"`);
+      return false;
+    }
+
+    targetItem.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+    targetItem.classList.add('nlm-item-deleting');
+    await new Promise(r => setTimeout(r, 100));
+
+    // 点击“更多”按钮打开菜单
+    const moreBtn = targetItem.querySelector('.source-item-more-button, button[aria-haspopup="menu"], button[jslog*="more_vert"], button[aria-label*="更多"], button[aria-label*="More"]');
+    if (!moreBtn) {
+      console.warn(LOG, '未找到更多按钮');
+      targetItem.classList.remove('nlm-item-deleting');
+      return false;
+    }
+
+    moreBtn.click();
+    await new Promise(r => setTimeout(r, 250));
+
+    // 在菜单中寻找“重命名”按钮
+    const activeMenu = document.querySelector('.mat-mdc-menu-panel, .cdk-overlay-pane .mat-mdc-menu-panel, .mat-menu-panel');
+    let renameBtn = null;
+    if (activeMenu) {
+      const buttons = activeMenu.querySelectorAll('button, [role="menuitem"]');
+      for (const btn of buttons) {
+        const text = (btn.textContent || btn.innerText || '').trim();
+        if (text.includes('重命名') || text.includes('Rename') || text.includes('Edit name')) {
+          renameBtn = btn;
+          break;
+        }
+      }
+    }
+
+    if (!renameBtn) {
+      console.warn(LOG, '未找到菜单中的重命名选项');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+      targetItem.classList.remove('nlm-item-deleting');
+      await new Promise(r => setTimeout(r, 150));
+      return false;
+    }
+
+    renameBtn.click();
+    await new Promise(r => setTimeout(r, 450));
+
+    // 在弹出的重命名对话框中输入新名称
+    const dialog = document.querySelector('mat-dialog-container, [role="dialog"], .mat-mdc-dialog-container');
+    if (dialog) {
+      const input = dialog.querySelector('input[type="text"], input:not([type="checkbox"])');
+      if (input) {
+        input.value = newTitle;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        await new Promise(r => setTimeout(r, 150));
+
+        let confirmBtn = null;
+        const dialogButtons = dialog.querySelectorAll('button');
+        for (const btn of dialogButtons) {
+          const text = (btn.textContent || btn.innerText || '').trim();
+          if (text.includes('保存') || text.includes('确定') || text.includes('Save') || text.includes('OK') || text.includes('Confirm')) {
+            confirmBtn = btn;
+            break;
+          }
+        }
+
+        if (confirmBtn) {
+          confirmBtn.click();
+          await new Promise(r => setTimeout(r, 450));
+        } else {
+          input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+          await new Promise(r => setTimeout(r, 400));
+        }
+      }
+    }
+
+    targetItem.classList.remove('nlm-item-deleting');
+    return true;
+  }
+
+  /**
+   * 触发 Google Drive 原生同步刷新
+   */
+  async function batchSyncDriveSources(panel) {
+    const syncButtons = Array.from(panel.querySelectorAll('button')).filter(btn => {
+      const tooltip = (btn.getAttribute('mattooltip') || btn.getAttribute('data-tooltip') || btn.getAttribute('aria-label') || '').toLowerCase();
+      const icon = btn.querySelector('mat-icon, .google-symbols, .material-symbols-outlined, svg');
+      const iconText = icon ? (icon.textContent || '').trim().toLowerCase() : '';
+      return (
+        tooltip.includes('sync') || tooltip.includes('同步') || tooltip.includes('refresh') || 
+        iconText.includes('sync') || iconText.includes('refresh') || 
+        btn.classList.contains('webclipper-auto-sync-status__sync-btn')
+      );
+    });
+
+    if (syncButtons.length === 0) {
+      alert(NLM.i18n.get('sourceOrganizerSyncNoDrive'));
+      return;
+    }
+
+    syncButtons.forEach(btn => btn.click());
+    alert(NLM.i18n.get('sourceOrganizerSyncStarted'));
+  }
+
+  /**
+   * 动态渲染多选批量删除/二次整理弹窗 (高级玻璃感质感)
+   */
+  function showDeleteSourcesModal(panel, sources) {
+    const existing = document.querySelector('.nlm-delete-sources-modal-overlay');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.className = 'nlm-delete-sources-modal-overlay';
+    
+    let selectedSet = new Set(sources.map(s => s.title));
+
+    overlay.innerHTML = `
+      <div class="nlm-delete-sources-modal">
+        <div class="nlm-delete-sources-modal-header">
+          <div class="nlm-delete-sources-modal-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="title-icon">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              <path d="M12 11v6"></path>
+              <path d="M9 14h6"></path>
+            </svg>
+            <span>${NLM.i18n.get('featureBatchDelete')}</span>
+          </div>
+          <button class="nlm-delete-sources-modal-close" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="nlm-delete-sources-modal-body">
+          <div class="nlm-search-container">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="search" class="nlm-search-input" placeholder="${NLM.i18n.get('batchDeleteSearchPlaceholder')}">
+          </div>
+          
+          <!-- 二次整理快捷动作栏 -->
+          <div class="nlm-organizer-actions-bar">
+            <button class="nlm-org-btn nlm-org-btn-dedup" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span>${NLM.i18n.get('sourceOrganizerDeduplicate')}</span>
+            </button>
+            <button class="nlm-org-btn nlm-org-btn-sync" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+              </svg>
+              <span>${NLM.i18n.get('sourceOrganizerSync')}</span>
+            </button>
+            <button class="nlm-org-btn nlm-org-btn-rename" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
+                <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+              </svg>
+              <span>${NLM.i18n.get('sourceOrganizerRename')}</span>
+            </button>
+            <button class="nlm-org-btn nlm-org-btn-export" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
+                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/>
+              </svg>
+              <span>${NLM.i18n.get('sourceOrganizerExport')}</span>
+            </button>
+          </div>
+
+          <div class="nlm-select-all-container">
+            <input type="checkbox" id="nlm-select-all-sources" class="nlm-modal-checkbox nlm-select-all-cb" checked>
+            <label for="nlm-select-all-sources" class="nlm-select-all-label">${NLM.i18n.get('batchDeleteSelectedCount', [sources.length.toString(), sources.length.toString()])}</label>
+          </div>
+          <div class="nlm-sources-list">
+            ${sources.map((s, idx) => {
+              const isImg = s.icon.startsWith('http');
+              const iconHtml = isImg 
+                ? `<img class="source-item-img-icon" src="${s.icon}" alt="">`
+                : `<span class="google-symbols source-item-icon">${s.icon}</span>`;
+              return `
+                <div class="nlm-source-list-item" data-title="${s.title.replace(/"/g, '&quot;')}">
+                  <input type="checkbox" id="nlm-src-cb-${idx}" class="nlm-modal-checkbox nlm-item-cb" checked>
+                  <label for="nlm-src-cb-${idx}" class="nlm-source-item-label">
+                    ${iconHtml}
+                    <div class="source-item-info">
+                      <span class="source-item-title" title="${s.title.replace(/"/g, '&quot;')}">${s.title}</span>
+                    </div>
+                  </label>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+        <div class="nlm-delete-sources-modal-footer">
+          <button class="nlm-btn-destructive nlm-confirm-delete-btn" type="button">
+            ${NLM.i18n.get('batchDeleteConfirmBtn', [sources.length.toString()])}
+          </button>
+        </div>
+        
+        <!-- 进度指示遮罩 -->
+        <div class="nlm-progress-overlay" style="display: none;">
+          <div class="nlm-progress-content">
+            <div class="nlm-spinner"></div>
+            <div class="nlm-progress-text"></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    // 获取相关 DOM
+    const closeBtn = overlay.querySelector('.nlm-delete-sources-modal-close');
+    const searchInput = overlay.querySelector('.nlm-search-input');
+    const selectAllCb = overlay.querySelector('.nlm-select-all-cb');
+    const selectAllLabel = overlay.querySelector('.nlm-select-all-label');
+    const listItems = Array.from(overlay.querySelectorAll('.nlm-source-list-item'));
+    const confirmDeleteBtn = overlay.querySelector('.nlm-confirm-delete-btn');
+    const progressOverlay = overlay.querySelector('.nlm-progress-overlay');
+    const progressText = overlay.querySelector('.nlm-progress-text');
+
+    // 绑定二次整理动作按钮
+    const dedupBtn = overlay.querySelector('.nlm-org-btn-dedup');
+    const syncBtn = overlay.querySelector('.nlm-org-btn-sync');
+    const renameBtn = overlay.querySelector('.nlm-org-btn-rename');
+    const exportBtn = overlay.querySelector('.nlm-org-btn-export');
+
+    const closeModal = () => overlay.remove();
+    closeBtn.onclick = closeModal;
+    overlay.onclick = (e) => { if (e.target === overlay) closeModal(); };
+
+    // 1. 智能去重
+    dedupBtn.onclick = () => {
+      const seen = new Map();
+      let dupCount = 0;
+      selectedSet.clear();
+
+      sources.forEach((s, idx) => {
+        const norm = normalizeTitleForDeduplication(s.title);
+        const cb = overlay.querySelector(`#nlm-src-cb-${idx}`);
+        if (seen.has(norm)) {
+          cb.checked = true;
+          selectedSet.add(s.title);
+          dupCount++;
+        } else {
+          seen.set(norm, idx);
+          cb.checked = false;
+        }
+      });
+
+      updateSelectAllState();
+
+      if (dupCount === 0) {
+        alert(NLM.i18n.get('sourceOrganizerNoDup'));
+      } else {
+        alert(NLM.i18n.get('sourceOrganizerDupFound', [dupCount.toString()]));
+      }
+    };
+
+    // 2. 同步 Drive
+    syncBtn.onclick = async () => {
+      await batchSyncDriveSources(panel);
+    };
+
+    // 3. 批量命名
+    renameBtn.onclick = async () => {
+      const selectedTitles = Array.from(selectedSet);
+      if (selectedTitles.length === 0) {
+        alert('请先勾选需要重命名的来源。');
+        return;
+      }
+
+      const prefix = prompt(NLM.i18n.get('sourceOrganizerRenamePrefixPrompt')) || '';
+      const suffix = prompt(NLM.i18n.get('sourceOrganizerRenameSuffixPrompt')) || '';
+
+      if (prefix === '' && suffix === '') {
+        return;
+      }
+
+      progressOverlay.style.display = 'flex';
+      searchInput.disabled = true;
+      selectAllCb.disabled = true;
+      listItems.forEach(item => item.querySelector('.nlm-item-cb').disabled = true);
+      confirmDeleteBtn.disabled = true;
+      closeBtn.disabled = true;
+
+      try {
+        let successCount = 0;
+        for (let i = 0; i < selectedTitles.length; i++) {
+          const oldTitle = selectedTitles[i];
+          const newTitle = prefix + oldTitle + suffix;
+          progressText.textContent = `Renaming (${i + 1}/${selectedTitles.length}): ${oldTitle} -> ${newTitle}`;
+
+          const ok = await renameSource(panel, oldTitle, newTitle);
+          if (ok) successCount++;
+        }
+        alert(NLM.i18n.get('sourceOrganizerRenameSuccess', [successCount.toString()]));
+        closeModal();
+      } catch (err) {
+        console.error(LOG, '重命名出错:', err);
+        alert('部分重命名失败，请刷新网页重试。');
+        closeModal();
+      }
+    };
+
+    // 4. 导出清单
+    exportBtn.onclick = () => {
+      const selectedTitles = Array.from(selectedSet);
+      if (selectedTitles.length === 0) {
+        alert('请先勾选需要导出的来源。');
+        return;
+      }
+
+      const selectedSources = sources.filter(s => selectedSet.has(s.title));
+      
+      let md = `# NotebookLM Sources Export\n\n`;
+      selectedSources.forEach((s, idx) => {
+        md += `${idx + 1}. [${s.title}] (${s.icon})\n`;
+      });
+
+      navigator.clipboard.writeText(md).then(() => {
+        alert(NLM.i18n.get('sourceOrganizerExportSuccess', [selectedSources.length.toString()]));
+      }).catch(err => {
+        console.error(LOG, '复制到剪贴板失败:', err);
+        alert('复制失败，请在控制台查看输出。');
+        console.log(md);
+      });
+    };
+
+    // 搜索匹配
+    searchInput.oninput = () => {
+      const q = searchInput.value.trim().toLowerCase();
+      listItems.forEach(item => {
+        const title = item.dataset.title.toLowerCase();
+        if (title.includes(q)) {
+          item.style.display = '';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+      updateSelectAllState();
+    };
+
+    // 多选框绑定
+    listItems.forEach(item => {
+      const cb = item.querySelector('.nlm-item-cb');
+      const title = item.dataset.title;
+      cb.onchange = () => {
+        if (cb.checked) {
+          selectedSet.add(title);
+        } else {
+          selectedSet.delete(title);
+        }
+        updateSelectAllState();
+      };
+    });
+
+    // 全选/反选
+    selectAllCb.onchange = () => {
+      const checked = selectAllCb.checked;
+      listItems.forEach(item => {
+        if (item.style.display !== 'none') {
+          const cb = item.querySelector('.nlm-item-cb');
+          cb.checked = checked;
+          const title = item.dataset.title;
+          if (checked) {
+            selectedSet.add(title);
+          } else {
+            selectedSet.delete(title);
+          }
+        }
+      });
+      updateSelectAllState();
+    };
+
+    function updateSelectAllState() {
+      const visibleItems = listItems.filter(item => item.style.display !== 'none');
+      const visibleCbs = visibleItems.map(item => item.querySelector('.nlm-item-cb'));
+      const visibleCheckedCount = visibleCbs.filter(cb => cb.checked).length;
+
+      if (visibleItems.length === 0) {
+        selectAllCb.checked = false;
+        selectAllCb.indeterminate = false;
+      } else if (visibleCheckedCount === 0) {
+        selectAllCb.checked = false;
+        selectAllCb.indeterminate = false;
+      } else if (visibleCheckedCount === visibleItems.length) {
+        selectAllCb.checked = true;
+        selectAllCb.indeterminate = false;
+      } else {
+        selectAllCb.checked = false;
+        selectAllCb.indeterminate = true;
+      }
+
+      const totalSelected = selectedSet.size;
+      selectAllLabel.textContent = NLM.i18n.get('batchDeleteSelectedCount', [totalSelected.toString(), sources.length.toString()]);
+      confirmDeleteBtn.textContent = NLM.i18n.get('batchDeleteConfirmBtn', [totalSelected.toString()]);
+      
+      if (totalSelected > 0) {
+        confirmDeleteBtn.removeAttribute('disabled');
+      } else {
+        confirmDeleteBtn.setAttribute('disabled', 'true');
+      }
+    }
+
+    // 确认物理删除
+    confirmDeleteBtn.onclick = async () => {
+      const selectedTitles = Array.from(selectedSet);
+      if (selectedTitles.length === 0) return;
+
+      if (!confirm(NLM.i18n.get('batchDeleteConfirm'))) return;
+
+      progressOverlay.style.display = 'flex';
+      searchInput.disabled = true;
+      selectAllCb.disabled = true;
+      listItems.forEach(item => item.querySelector('.nlm-item-cb').disabled = true);
+      confirmDeleteBtn.disabled = true;
+      closeBtn.disabled = true;
+
+      try {
+        await executeBatchDeleteSequence(panel, selectedTitles, (current, total, title) => {
+          progressText.textContent = NLM.i18n.get('batchDeleteProgressText', [current.toString(), total.toString(), title]);
+        });
+        closeModal();
+      } catch (err) {
+        console.error(LOG, '删除时遇到错误:', err);
+        alert('部分删除失败，请刷新网页重试。');
+        closeModal();
+      }
+    };
+  }
+
+  /**
+   * 将垃圾桶按钮注入到侧边栏头部区域
+   */
+  function injectDeleteButton(panel) {
+    if (panel.querySelector('.nlm-delete-sources-btn')) return;
+
+    const headerContent = panel.querySelector('.panel-header-content, h2, h3, .sources-title, .title');
+    if (!headerContent) return;
+
+    let actionsContainer = headerContent.querySelector('.nlm-header-actions');
+    if (!actionsContainer) {
+      actionsContainer = document.createElement('span');
+      actionsContainer.className = 'nlm-header-actions';
+      headerContent.appendChild(actionsContainer);
+    }
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.className = 'nlm-delete-sources-btn';
+    deleteBtn.type = 'button';
+    deleteBtn.title = NLM.i18n.get('featureBatchDelete');
+    deleteBtn.innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+        <path d="M12 11v6"></path>
+        <path d="M9 14h6"></path>
+      </svg>
+    `;
+
+    deleteBtn.onclick = async (e) => {
+      e.stopPropagation();
+      
+      const loadingOverlay = document.createElement('div');
+      loadingOverlay.className = 'nlm-delete-sources-modal-overlay';
+      loadingOverlay.innerHTML = `
+        <div class="nlm-delete-sources-modal nlm-loading-modal">
+          <div class="nlm-progress-content">
+            <div class="nlm-spinner"></div>
+            <div class="nlm-progress-text">${NLM.i18n.get('batchDeletePreloading')}</div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(loadingOverlay);
+
+      try {
+        const sources = await getAllSources(panel);
+        loadingOverlay.remove();
+
+        if (sources.length === 0) {
+          alert('未扫描到任何源资料，请先添加源资料。');
+          return;
+        }
+
+        showDeleteSourcesModal(panel, sources);
+      } catch (err) {
+        console.error(LOG, '扫描列表出错:', err);
+        loadingOverlay.remove();
+        alert('扫描源资料列表失败，请刷新重试。');
+      }
+    };
+
+    actionsContainer.appendChild(deleteBtn);
+    console.log(LOG, '已成功注入批量删除按钮');
+  }
+
+  /**
+   * 扫描并执行挂载注入
+   */
+  function scanAndInject() {
+    const panel = findPanelContainer();
+    if (!panel) return;
+
+    injectDeleteButton(panel);
+  }
+
+  /**
+   * 初始化入口
+   */
+  function init() {
+    if (isInitialized) return;
+
+    // 首次挂载扫描
+    scanAndInject();
+
+    // 建立 MutationObserver 监听
+    let debounceTimer;
+    observer = new MutationObserver(() => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        if (isInitialized) {
+          scanAndInject();
+        }
+      }, 300);
+    });
+
+    const targetNode = document.body || document.documentElement;
+    observer.observe(targetNode, { childList: true, subtree: true });
+    
+    isInitialized = true;
+    console.log(LOG, '✅ 模块已成功启动');
+  }
+
+  /**
+   * 销毁与注销支持
+   */
+  function destroy() {
+    if (observer) {
+      observer.disconnect();
+      observer = null;
+    }
+
+    document.querySelectorAll('.nlm-header-actions').forEach(el => el.remove());
+    document.querySelectorAll('.nlm-delete-sources-modal-overlay').forEach(el => el.remove());
+
+    isInitialized = false;
+    console.log(LOG, '❌ 模块已成功注销');
+  }
+
+  return { init, destroy };
+})();

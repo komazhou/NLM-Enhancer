@@ -537,5 +537,57 @@
   "procError": { "message": "처리 오류" },
   "footerText": { "message": "NotebookLM을 위해 ❤️로 제작됨" },
   "btnMermaidDiagram": { "message": "다이어그램 보기" },
-  "btnMermaidCode": { "message": "코드 보기" }
+  "btnMermaidCode": { "message": "코드 보기" },
+  "featureBatchDelete": { "message": "소스 정리 도구" },
+  "featureBatchDeleteDesc": { "message": "사이드바 소스 패널에 소스 정리 버튼을 추가합니다. 일괄 삭제, 검색, 중복 제거, 일괄 이름 변경, 목록 내보내기, Drive 동기화를 지원합니다." },
+  "batchDeleteBtnText": { "message": "소스 정리" },
+  "batchDeleteSelectAll": { "message": "전체 선택" },
+  "batchDeleteConfirm": { "message": "선택한 소스를 일괄 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다." },
+  "batchDeleteSuccess": { "message": "소스 $COUNT$개 삭제 성공", "placeholders": { "COUNT": { "content": "$1" } } },
+  "batchDeleteProgress": { "message": "삭제 중 ($CURRENT$/$TOTAL$)...", "placeholders": { "CURRENT": { "content": "$1" }, "TOTAL": { "content": "$2" } } },
+  "batchDeletePreloading": { "message": "목록을 사전 로드하고 스캔하는 중..." },
+  "batchDeleteSearchPlaceholder": { "message": "소스 검색..." },
+  "batchDeleteSelectedCount": { 
+    "message": "$SELECTED$ / $TOTAL$ 선택됨", 
+    "placeholders": { 
+      "SELECTED": { "content": "$1" }, 
+      "TOTAL": { "content": "$2" } 
+    } 
+  },
+  "batchDeleteConfirmBtn": { 
+    "message": "선택한 소스 $COUNT$개 삭제", 
+    "placeholders": { 
+      "COUNT": { "content": "$1" } 
+    } 
+  },
+  "batchDeleteProgressText": { 
+    "message": "삭제 중 ($CURRENT$/$TOTAL$): $TITLE$", 
+    "placeholders": { 
+      "CURRENT": { "content": "$1" }, 
+      "TOTAL": { "content": "$2" }, 
+      "TITLE": { "content": "$3" } 
+    } 
+  },
+  "sourceOrganizerTooltip": { "message": "소스 관리 및 정리" },
+  "sourceOrganizerDeduplicate": { "message": "중복 제거" },
+  "sourceOrganizerSync": { "message": "Drive 동기화" },
+  "sourceOrganizerRename": { "message": "이름 변경" },
+  "sourceOrganizerExport": { "message": "목록 내보내기" },
+  "sourceOrganizerNoDup": { "message": "중복된 소스를 찾을 수 없습니다." },
+  "sourceOrganizerDupFound": { 
+    "message": "$COUNT$ 개의 중복 소스를 찾아서 선택했습니다.",
+    "placeholders": { "COUNT": { "content": "$1" } }
+  },
+  "sourceOrganizerRenamePrefixPrompt": { "message": "이름 앞에 추가할 접두사를 입력하세요 (필요 없으면 비워둠):" },
+  "sourceOrganizerRenameSuffixPrompt": { "message": "이름 뒤에 추가할 접미사를 입력하세요 (필요 없으면 비워둠):" },
+  "sourceOrganizerExportSuccess": { 
+    "message": "$COUNT$ 개의 소스 Markdown 목록을 클립보드에 복사했습니다!",
+    "placeholders": { "COUNT": { "content": "$1" } }
+  },
+  "sourceOrganizerRenameSuccess": { 
+    "message": "$COUNT$ 개의 소스 이름을 성공적으로 변경했습니다!",
+    "placeholders": { "COUNT": { "content": "$1" } }
+  },
+  "sourceOrganizerSyncStarted": { "message": "Google Drive 동기화를 시작했습니다. 백그라운드에서 진행 중..." },
+  "sourceOrganizerSyncNoDrive": { "message": "동기화할 수 있는 Google Drive 소스를 찾지 못했습니다." }
 }

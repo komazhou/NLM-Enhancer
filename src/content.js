@@ -48,6 +48,10 @@
       NLM.VideoWatermark.init();
     }
 
+    if (settings.batchDeleteEnabled !== false) {
+      NLM.BatchDelete.init();
+    }
+
     // 以下模块自行管理 enabled 状态
     await NLM.DraftSave.init();
     await NLM.SendBehavior.init();
@@ -101,6 +105,11 @@
       if (changes.videoWatermarkEnabled) {
         if (changes.videoWatermarkEnabled.newValue) NLM.VideoWatermark.init();
         else NLM.VideoWatermark.destroy();
+      }
+
+      if (changes.batchDeleteEnabled) {
+        if (changes.batchDeleteEnabled.newValue !== false) NLM.BatchDelete.init();
+        else NLM.BatchDelete.destroy();
       }
     });
 

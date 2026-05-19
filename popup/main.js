@@ -103,6 +103,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     preventScrollEnabled: false,
     stashCartEnabled: true,
     questionHistoryEnabled: true,
+    videoWatermarkEnabled: true,
+    batchDeleteEnabled: true,
     formulaCopyFormat: 'latex',
     chatWidthPercent: 70,
     fontSizePercent: 100,

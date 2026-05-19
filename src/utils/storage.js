@@ -22,6 +22,7 @@ NLM.Storage = (() => {
     stashCartEnabled: true,
     questionHistoryEnabled: true,
     videoWatermarkEnabled: true,
+    batchDeleteEnabled: true,
 
     // 公式复制格式: 'latex' | 'mathml' | 'no-dollar' | 'notion'
     formulaCopyFormat: 'latex',

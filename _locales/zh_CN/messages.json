@@ -537,5 +537,57 @@
   "procError": { "message": "处理出错" },
   "footerText": { "message": "为 NotebookLM 精心打造 ❤️" },
   "btnMermaidDiagram": { "message": "查看图表" },
-  "btnMermaidCode": { "message": "查看源码" }
+  "btnMermaidCode": { "message": "查看源码" },
+  "featureBatchDelete": { "message": "来源二次整理" },
+  "featureBatchDeleteDesc": { "message": "在侧边栏源资料面板中添加来源整理入口，支持批量删除、搜索、智能去重、批量重命名、导出清单和同步 Drive。" },
+  "batchDeleteBtnText": { "message": "来源整理" },
+  "batchDeleteSelectAll": { "message": "全选" },
+  "batchDeleteConfirm": { "message": "确定要批量删除选中的源资料吗？此操作不可撤销。" },
+  "batchDeleteSuccess": { "message": "成功删除 $COUNT$ 个源资料", "placeholders": { "COUNT": { "content": "$1" } } },
+  "batchDeleteProgress": { "message": "正在删除 ($CURRENT$/$TOTAL$)...", "placeholders": { "CURRENT": { "content": "$1" }, "TOTAL": { "content": "$2" } } },
+  "batchDeletePreloading": { "message": "正在预加载并扫描列表..." },
+  "batchDeleteSearchPlaceholder": { "message": "搜索源资料..." },
+  "batchDeleteSelectedCount": { 
+    "message": "已选中 $SELECTED$ / $TOTAL$ 个来源", 
+    "placeholders": { 
+      "SELECTED": { "content": "$1" }, 
+      "TOTAL": { "content": "$2" } 
+    } 
+  },
+  "batchDeleteConfirmBtn": { 
+    "message": "确认删除 $COUNT$ 个源资料", 
+    "placeholders": { 
+      "COUNT": { "content": "$1" } 
+    } 
+  },
+  "batchDeleteProgressText": { 
+    "message": "正在删除 ($CURRENT$/$TOTAL$): $TITLE$", 
+    "placeholders": { 
+      "CURRENT": { "content": "$1" }, 
+      "TOTAL": { "content": "$2" }, 
+      "TITLE": { "content": "$3" } 
+    } 
+  },
+  "sourceOrganizerTooltip": { "message": "管理与整理来源" },
+  "sourceOrganizerDeduplicate": { "message": "智能去重" },
+  "sourceOrganizerSync": { "message": "同步 Drive" },
+  "sourceOrganizerRename": { "message": "批量命名" },
+  "sourceOrganizerExport": { "message": "导出清单" },
+  "sourceOrganizerNoDup": { "message": "未发现同名重复的来源。" },
+  "sourceOrganizerDupFound": { 
+    "message": "已发现并勾选 $COUNT$ 个重复来源。",
+    "placeholders": { "COUNT": { "content": "$1" } }
+  },
+  "sourceOrganizerRenamePrefixPrompt": { "message": "请输入重命名前缀（如不需要请留空）：" },
+  "sourceOrganizerRenameSuffixPrompt": { "message": "请输入重命名后缀（如不需要请留空）：" },
+  "sourceOrganizerExportSuccess": { 
+    "message": "已成功将 $COUNT$ 个来源的 Markdown 清单复制到剪贴板！",
+    "placeholders": { "COUNT": { "content": "$1" } }
+  },
+  "sourceOrganizerRenameSuccess": { 
+    "message": "已成功批量重命名 $COUNT$ 个来源！",
+    "placeholders": { "COUNT": { "content": "$1" } }
+  },
+  "sourceOrganizerSyncStarted": { "message": "已触发 Google Drive 来源同步，正在后台处理..." },
+  "sourceOrganizerSyncNoDrive": { "message": "未检测到可同步的 Google Drive 来源。" }
 }
