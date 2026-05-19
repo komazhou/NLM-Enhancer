@@ -336,6 +336,140 @@ NLM.BatchDelete = (() => {
   }
 
   /**
+   * 寻找 Google 原生批量删除触发按钮
+   */
+  function findNativeBatchDeleteTrigger(panel) {
+    if (!panel) return null;
+    
+    // 1. 特异性很强的 aria-label 或 title
+    const specificSelectors = [
+      'button[aria-label*="Delete sources"]',
+      'button[aria-label*="删除来源"]',
+      'button[aria-label*="批量删除"]',
+      'button[title*="Delete sources"]',
+      'button[title*="删除来源"]',
+      'button[title*="批量删除"]',
+      'button[jslog*="delete_sources"]'
+    ];
+    for (const sel of specificSelectors) {
+      const btn = panel.querySelector(sel);
+      if (btn) return btn;
+    }
+
+    // 2. 寻找 Sources 面板控制栏内的删除按钮（通常在头部，且排除插件注入的按钮）
+    const header = panel.querySelector('.panel-header-content, [class*="header"], [class*="title"]');
+    if (header) {
+      const headerArea = header.parentElement || header;
+      const buttons = headerArea.querySelectorAll('button');
+      for (const btn of buttons) {
+        if (btn.classList.contains('nlm-delete-sources-btn')) continue;
+        
+        const aria = (btn.getAttribute('aria-label') || '').toLowerCase();
+        const title = (btn.getAttribute('title') || '').toLowerCase();
+        const text = (btn.textContent || btn.innerText || '').trim().toLowerCase();
+        
+        if (
+          aria.includes('delete') || aria.includes('trash') || aria.includes('remove') || aria.includes('删除') ||
+          title.includes('delete') || title.includes('trash') || title.includes('remove') || title.includes('删除') ||
+          text.includes('delete') || text.includes('删除')
+        ) {
+          return btn;
+        }
+      }
+    }
+    
+    // 3. 广度搜索：Sources 面板内所有不属于单项卡片（sourceItem）的删除/垃圾桶按钮
+    const allButtons = panel.querySelectorAll('button');
+    for (const btn of allButtons) {
+      if (btn.classList.contains('nlm-delete-sources-btn')) continue;
+      
+      let insideItem = false;
+      let parent = btn.parentElement;
+      while (parent && parent !== panel) {
+        if (
+          parent.tagName === 'MAT-LIST-ITEM' || 
+          parent.classList.contains('single-source-container') || 
+          parent.classList.contains('mat-mdc-list-item') ||
+          parent.classList.contains('source-card') ||
+          parent.classList.contains('source-item') ||
+          parent.getAttribute('role') === 'listitem'
+        ) {
+          insideItem = true;
+          break;
+        }
+        parent = parent.parentElement;
+      }
+      
+      if (!insideItem) {
+        const aria = (btn.getAttribute('aria-label') || '').toLowerCase();
+        const title = (btn.getAttribute('title') || '').toLowerCase();
+        if (
+          aria.includes('delete') || aria.includes('trash') || aria.includes('删除') ||
+          title.includes('delete') || title.includes('trash') || title.includes('删除')
+        ) {
+          return btn;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * 寻找 Google 原生批量删除弹窗
+   */
+  function findNativeBatchDeleteDialog() {
+    const dialogs = document.querySelectorAll('mat-dialog-container, [role="dialog"], .mat-mdc-dialog-container, .cdk-overlay-pane');
+    for (const d of dialogs) {
+      const titleEl = d.querySelector('h3');
+      if (titleEl) {
+        const text = titleEl.textContent.trim();
+        if (text === 'Delete Sources' || text === '删除来源' || text === '删除源' || text.includes('Delete Sources')) {
+          return d;
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * 寻找弹窗内的来源条目
+   */
+  function findDialogSourceItems(dialog) {
+    const buttons = dialog.querySelectorAll('button.flex.w-full.items-center, button[type="button"].flex.items-center');
+    const items = [];
+    for (const btn of buttons) {
+      const checkbox = btn.querySelector('[role="checkbox"], input[type="checkbox"]');
+      const titleEl = btn.querySelector('.truncate, [class*="title"], [class*="name"]');
+      if (checkbox && titleEl) {
+        items.push({
+          element: btn,
+          checkbox,
+          title: titleEl.textContent.trim()
+        });
+      }
+    }
+    return items;
+  }
+
+  /**
+   * 寻找弹窗底部的批量删除确认按钮
+   */
+  function findDialogDeleteButton(dialog) {
+    const btn = dialog.querySelector('button.bg-destructive, button[class*="bg-destructive"]');
+    if (btn) return btn;
+    
+    const buttons = dialog.querySelectorAll('button');
+    for (const b of buttons) {
+      const text = b.textContent.trim();
+      if ((text.includes('Delete') && text.includes('source')) || (text.includes('删除') && text.includes('源')) || (text.includes('Delete') && text.includes('s)'))) {
+        return b;
+      }
+    }
+    return null;
+  }
+
+  /**
    * 根据标题在当前可见 DOM 中匹配源资料卡片 (精确匹配)
    */
   function findItemByTitle(panel, title) {
@@ -355,9 +489,131 @@ NLM.BatchDelete = (() => {
    * 顺序自动步进删除序列：针对勾选的文件标题列表执行滚动定位、菜单触发、Google确认
    */
   async function executeBatchDeleteSequence(panel, titles, onProgress) {
+    const total = titles.length;
+    const titlesSet = new Set(titles);
+
+    // === 优先通道：尝试利用 Google 原生的批量删除弹窗进行一次性全自动勾选与一键删除 ===
+    const nativeTrigger = findNativeBatchDeleteTrigger(panel);
+    if (nativeTrigger) {
+      console.log(LOG, '检测到 Google 官方批量删除接口，尝试开启一键快速删除通道...');
+      nativeTrigger.click();
+
+      const dialog = await pollForCondition(() => findNativeBatchDeleteDialog(), 2500);
+      if (dialog) {
+        console.log(LOG, '成功呼出官方 Delete Sources 批量删除弹窗');
+        
+        // 寻找弹窗内的滚动列表容器
+        const dialogScroll = dialog.querySelector('.overflow-y-auto, [class*="overflow-y"], .flex-1.overflow-y-auto');
+        let current = 0;
+        
+        if (dialogScroll) {
+          let isAtBottom = false;
+          let lastTop = -1;
+          dialogScroll.scrollTop = 0;
+          await new Promise(r => setTimeout(r, 120));
+
+          const processedTitles = new Set();
+
+          while (!isAtBottom) {
+            const currentTop = dialogScroll.scrollTop;
+            const items = findDialogSourceItems(dialog);
+            
+            for (const item of items) {
+              const shouldDelete = titlesSet.has(item.title);
+              const isChecked = item.checkbox.getAttribute('aria-checked') === 'true';
+              
+              if (shouldDelete) {
+                if (!isChecked) {
+                  item.checkbox.click();
+                  await new Promise(r => setTimeout(r, 30));
+                }
+                if (!processedTitles.has(item.title)) {
+                  processedTitles.add(item.title);
+                  current = Math.min(processedTitles.size, total);
+                  onProgress(current, total, item.title);
+                }
+              } else {
+                if (isChecked) {
+                  item.checkbox.click();
+                  await new Promise(r => setTimeout(r, 30));
+                }
+              }
+            }
+
+            if (currentTop + dialogScroll.clientHeight >= dialogScroll.scrollHeight || currentTop === lastTop) {
+              await new Promise(r => setTimeout(r, 100));
+              if (dialogScroll.scrollTop === currentTop) {
+                isAtBottom = true;
+                break;
+              }
+            }
+
+            lastTop = currentTop;
+            dialogScroll.scrollTop += dialogScroll.clientHeight / 2;
+            await new Promise(r => setTimeout(r, 150));
+          }
+        } else {
+          // 如果列表没有滚动条，一次性直接匹配勾选
+          const items = findDialogSourceItems(dialog);
+          for (const item of items) {
+            const shouldDelete = titlesSet.has(item.title);
+            const isChecked = item.checkbox.getAttribute('aria-checked') === 'true';
+            
+            if (shouldDelete) {
+              if (!isChecked) {
+                item.checkbox.click();
+                await new Promise(r => setTimeout(r, 30));
+              }
+              current++;
+              onProgress(current, total, item.title);
+            } else {
+              if (isChecked) {
+                item.checkbox.click();
+                await new Promise(r => setTimeout(r, 30));
+              }
+            }
+          }
+        }
+
+        // 确保进度反馈到最大，进入最终删除提交
+        onProgress(total, total, '正在提交官方批量删除确认...');
+
+        // 触发一键删除按钮
+        const deleteBtn = findDialogDeleteButton(dialog);
+        if (deleteBtn) {
+          deleteBtn.click();
+          
+          // 等待 Google 可能会弹出的二次确认对话框 (若有则自动确认)
+          const confirmBtn = await pollForCondition(() => findConfirmButton(), 2000);
+          if (confirmBtn) {
+            confirmBtn.click();
+            await pollForCondition(() => !findConfirmButton(), 2000);
+          }
+          
+          // 等待批量删除弹窗彻底关闭
+          await pollForCondition(() => !findNativeBatchDeleteDialog(), 3000);
+          
+          // 轮询等待侧边栏中的这些卡片被物理移除
+          await pollForCondition(() => {
+            return titles.every(t => !findItemByTitle(panel, t));
+          }, 3000);
+          
+          console.log(LOG, '官方一键批量删除流程成功结束');
+          return;
+        } else {
+          console.warn(LOG, '未找到原生弹窗底部的批量删除按钮，尝试取消并降级为循环删除...');
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+          await new Promise(r => setTimeout(r, 300));
+        }
+      } else {
+        console.warn(LOG, '官方批量删除弹窗加载超时，降级为循环模拟删除');
+      }
+    }
+
+    // === 兜底通道：当没有或无法调出官方批量删除弹窗时，逐一模拟点击卡片删除 ===
+    console.log(LOG, '使用模拟循环逐一删除通道作为安全兜底...');
     const scrollContainer = findScrollContainer(panel);
     let current = 0;
-    const total = titles.length;
 
     const originalScrollBehavior = scrollContainer ? scrollContainer.style.scrollBehavior : 'auto';
     if (scrollContainer) {
