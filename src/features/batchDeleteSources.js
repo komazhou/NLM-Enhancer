@@ -528,7 +528,7 @@ NLM.BatchDelete = (() => {
    */
   async function executeBatchDeleteSequence(panel, titles, onProgress) {
     const total = titles.length;
-    console.log(LOG, '开始执行批量删除，使用全自动模拟点击通道...');
+    console.log(LOG, '开始执行闪电批量删除，使用 MutationObserver 微任务级监听全自动确认通道...');
 
     const scrollContainer = findScrollContainer(panel);
     let current = 0;
@@ -538,99 +538,126 @@ NLM.BatchDelete = (() => {
       scrollContainer.style.scrollBehavior = 'auto';
     }
 
-    for (const titleToDelete of titles) {
-      current++;
-      onProgress(current, total, titleToDelete);
-      console.log(LOG, `正在定位并删除: "${titleToDelete}"`);
+    // 1. 建立微任务级的全局 DOM 监听器，一旦 Dialog 弹出便立即实现零延迟自动确认
+    let currentConfirmResolve = null;
+    const dialogObserver = new MutationObserver(() => {
+      const confirmBtn = findConfirmButton();
+      if (confirmBtn) {
+        simulateClick(confirmBtn);
+        if (currentConfirmResolve) {
+          const resolve = currentConfirmResolve;
+          currentConfirmResolve = null;
+          resolve(true);
+        }
+      }
+    });
 
-      let targetItem = null;
-      
-      // 1. 如果当前可见区域没有该项，则滚动向下查找
-      if (scrollContainer) {
-        let isAtBottom = false;
-        let lastTop = -1;
-        scrollContainer.scrollTop = 0; // 从头部开始往下滚动搜索
-        await new Promise(r => setTimeout(r, 100));
+    dialogObserver.observe(document.body, { childList: true, subtree: true });
 
-        while (!targetItem && !isAtBottom) {
-          const currentTop = scrollContainer.scrollTop;
-          targetItem = findItemByTitle(panel, titleToDelete);
-          if (targetItem) break;
+    try {
+      for (const titleToDelete of titles) {
+        current++;
+        onProgress(current, total, titleToDelete);
+        console.log(LOG, `正在定位并删除: "${titleToDelete}"`);
 
-          if (currentTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight || currentTop === lastTop) {
-            await new Promise(r => setTimeout(r, 80));
-            if (scrollContainer.scrollTop === currentTop) {
-              isAtBottom = true;
-              break;
+        let targetItem = null;
+        
+        // 2. 如果当前可见区域没有该项，则滚动向下查找
+        if (scrollContainer) {
+          let isAtBottom = false;
+          let lastTop = -1;
+          scrollContainer.scrollTop = 0; // 从头部开始往下滚动搜索
+          await new Promise(r => setTimeout(r, 60)); // 缩短初始等待
+
+          while (!targetItem && !isAtBottom) {
+            const currentTop = scrollContainer.scrollTop;
+            targetItem = findItemByTitle(panel, titleToDelete);
+            if (targetItem) break;
+
+            if (currentTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight || currentTop === lastTop) {
+              await new Promise(r => setTimeout(r, 50));
+              if (scrollContainer.scrollTop === currentTop) {
+                isAtBottom = true;
+                break;
+              }
             }
+
+            lastTop = currentTop;
+            scrollContainer.scrollTop += scrollContainer.clientHeight / 2;
+            await new Promise(r => setTimeout(r, 80)); // 缩短滚动间隔
           }
-
-          lastTop = currentTop;
-          scrollContainer.scrollTop += scrollContainer.clientHeight / 2;
-          await new Promise(r => setTimeout(r, 120));
-        }
-      } else {
-        targetItem = findItemByTitle(panel, titleToDelete);
-      }
-
-      if (!targetItem) {
-        console.warn(LOG, `未找到目标卡片: "${titleToDelete}"，可能已被删除，跳过`);
-        continue;
-      }
-
-      // 2. 定位到目标卡片后，执行删除
-      targetItem.scrollIntoView({ block: 'nearest', behavior: 'auto' });
-      targetItem.classList.add('nlm-item-deleting');
-      await new Promise(r => setTimeout(r, 80));
-
-      let delBtn = findDeleteButton(targetItem);
-      if (!delBtn) {
-        const moreBtn = targetItem.querySelector('.source-item-more-button, button[aria-haspopup="menu"], button[jslog*="more_vert"]');
-        if (moreBtn) {
-          simulateClick(moreBtn);
-          
-          // 轮询等待弹出菜单出现，获取删除按钮
-          delBtn = await pollForCondition(() => {
-            const activeMenu = document.querySelector('.mat-mdc-menu-panel, .cdk-overlay-pane .mat-mdc-menu-panel, .mat-menu-panel');
-            if (activeMenu) {
-              return findDeleteButton(activeMenu);
-            }
-            const overlays = document.querySelectorAll('.cdk-overlay-container .mat-mdc-menu-panel, .cdk-overlay-pane');
-            if (overlays.length > 0) {
-              return findDeleteButton(overlays[overlays.length - 1]);
-            }
-            return null;
-          }, 2000);
-        }
-      }
-
-      if (delBtn) {
-        simulateClick(delBtn);
-
-        // 轮询等待确认按钮出现并自动点击确认，彻底免除手动确认
-        const confirmBtn = await pollForCondition(() => findConfirmButton(), 2500);
-        if (confirmBtn) {
-          simulateClick(confirmBtn);
-          
-          // 轮询等待确认弹窗完全关闭
-          await pollForCondition(() => !findConfirmButton(), 2500);
-          
-          // 轮询等待该项卡片从侧边栏 DOM 树中被移除，防止后面的删除出现定位错乱
-          await pollForCondition(() => !findItemByTitle(panel, titleToDelete), 2500);
         } else {
-          console.warn(LOG, '未找到 Google 二次确认按钮，尝试按 Escape 取消以恢复状态');
-          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
-          await new Promise(r => setTimeout(r, 200));
+          targetItem = findItemByTitle(panel, titleToDelete);
+        }
+
+        if (!targetItem) {
+          console.warn(LOG, `未找到目标卡片: "${titleToDelete}"，可能已被删除，跳过`);
+          continue;
+        }
+
+        // 3. 定位到目标卡片后，执行删除
+        targetItem.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+        targetItem.classList.add('nlm-item-deleting');
+        await new Promise(r => setTimeout(r, 40)); // 缩短过渡等待
+
+        let delBtn = findDeleteButton(targetItem);
+        if (!delBtn) {
+          const moreBtn = targetItem.querySelector('.source-item-more-button, button[aria-haspopup="menu"], button[jslog*="more_vert"]');
+          if (moreBtn) {
+            simulateClick(moreBtn);
+            
+            // 轮询等待弹出菜单出现，获取删除按钮
+            delBtn = await pollForCondition(() => {
+              const activeMenu = document.querySelector('.mat-mdc-menu-panel, .cdk-overlay-pane .mat-mdc-menu-panel, .mat-menu-panel');
+              if (activeMenu) {
+                return findDeleteButton(activeMenu);
+              }
+              const overlays = document.querySelectorAll('.cdk-overlay-container .mat-mdc-menu-panel, .cdk-overlay-pane');
+              if (overlays.length > 0) {
+                return findDeleteButton(overlays[overlays.length - 1]);
+              }
+              return null;
+            }, 600); // 缩短等待上限到 600ms
+          }
+        }
+
+        if (delBtn) {
+          // 创建微任务级等待二次确认被点击的 Promise
+          const confirmedPromise = new Promise((resolve) => {
+            currentConfirmResolve = resolve;
+            // 设置 1 秒安全超时防死锁
+            setTimeout(() => {
+              if (currentConfirmResolve === resolve) {
+                currentConfirmResolve = null;
+                resolve(false);
+              }
+            }, 1000);
+          });
+
+          simulateClick(delBtn);
+
+          // 等待 MutationObserver 的快速触发完成
+          const success = await confirmedPromise;
+          if (success) {
+            // 给网络请求和 DOM 开始销毁动作留一小段极短的冷却时间
+            await new Promise(r => setTimeout(r, 60));
+          } else {
+            console.warn(LOG, '未找到 Google 二次确认按钮，尝试按 Escape 取消以恢复状态');
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+            await new Promise(r => setTimeout(r, 100));
+          }
+        }
+
+        if (targetItem) {
+          targetItem.classList.remove('nlm-item-deleting');
         }
       }
-
-      if (targetItem) {
-        targetItem.classList.remove('nlm-item-deleting');
+    } finally {
+      // 4. 无论如何都必须销毁监听器，防止内存泄漏和页面事件被劫持
+      dialogObserver.disconnect();
+      if (scrollContainer) {
+        scrollContainer.style.scrollBehavior = originalScrollBehavior;
       }
-    }
-
-    if (scrollContainer) {
-      scrollContainer.style.scrollBehavior = originalScrollBehavior;
     }
   }
 
