@@ -3109,3 +3109,431 @@ body.nlm-bulk-deleting-in-progress .cdk-overlay-pane {
 }
 
 
+/* ========================================================
+   APPLE DESIGN SYSTEM UNIFICATION & BEAUTIFICATION (v1.8.3.19)
+   ======================================================== */
+
+/* 1. 窗口及遮罩层统一毛玻璃质感 */
+.nlm-modal-overlay,
+.nlm-delete-sources-modal-overlay,
+.nlm-prompt-dialog {
+  background: rgba(0, 0, 0, 0.3) !important;
+  backdrop-filter: blur(15px) !important;
+  -webkit-backdrop-filter: blur(15px) !important;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+}
+
+.nlm-modal,
+.nlm-delete-sources-modal,
+.nlm-prompt-panel,
+.nlm-prompt-dialog-content {
+  background: rgba(255, 255, 255, 0.82) !important;
+  backdrop-filter: blur(30px) !important;
+  -webkit-backdrop-filter: blur(30px) !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.02) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, sans-serif !important;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+}
+
+/* 暗色模式自适应适配 */
+@media (prefers-color-scheme: dark) {
+  .nlm-modal,
+  .nlm-delete-sources-modal,
+  .nlm-prompt-panel,
+  .nlm-prompt-dialog-content {
+    background: rgba(30, 30, 30, 0.82) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25) !important;
+    color: #f5f5f7 !important;
+  }
+}
+
+/* 2. 统一头部样式与关闭按钮 */
+.nlm-modal-header,
+.nlm-delete-sources-modal-header,
+.nlm-prompt-header {
+  padding: 16px 20px !important;
+  background: transparent !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-modal-header,
+  .nlm-delete-sources-modal-header,
+  .nlm-prompt-header {
+    border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+  }
+}
+
+.nlm-modal-title,
+.nlm-delete-sources-modal-title,
+.nlm-prompt-header h3 {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  color: #1d1d1f !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-modal-title,
+  .nlm-delete-sources-modal-title,
+  .nlm-prompt-header h3 {
+    color: #f5f5f7 !important;
+  }
+}
+
+/* 统一右上角关闭按钮为 Apple 灰底圆形按钮 */
+.nlm-modal-close,
+.nlm-delete-sources-modal-close {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  border: none !important;
+  border-radius: 50% !important;
+  background: rgba(0, 0, 0, 0.05) !important;
+  color: #86868b !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  padding: 0 !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.nlm-modal-close:hover,
+.nlm-delete-sources-modal-close:hover {
+  background: rgba(0, 0, 0, 0.1) !important;
+  color: #1d1d1f !important;
+  transform: none !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-modal-close,
+  .nlm-delete-sources-modal-close {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #aeaeae !important;
+  }
+  .nlm-modal-close:hover,
+  .nlm-delete-sources-modal-close:hover {
+    background: rgba(255, 255, 255, 0.15) !important;
+    color: #ffffff !important;
+  }
+}
+
+/* 3. 统一按钮风格（Apple 蓝 / 灰底蓝字 / Apple 红） */
+.nlm-btn-primary,
+.nlm-btn-save,
+#nlmStartProcess {
+  background: #0071e3 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  padding: 10px 18px !important;
+  box-shadow: none !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  cursor: pointer !important;
+  transform: none !important;
+}
+
+.nlm-btn-primary:hover,
+.nlm-btn-save:hover,
+#nlmStartProcess:hover {
+  background: #0077ed !important;
+  opacity: 1 !important;
+  box-shadow: 0 4px 12px rgba(0, 113, 227, 0.3) !important;
+  transform: none !important;
+}
+
+.nlm-btn-primary:active,
+.nlm-btn-save:active,
+#nlmStartProcess:active {
+  transform: scale(0.98) !important;
+}
+
+.nlm-btn-secondary,
+.nlm-btn-cancel,
+#nlmPickFile {
+  background: rgba(0, 0, 0, 0.04) !important;
+  color: #0071e3 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  font-weight: 500 !important;
+  font-size: 13px !important;
+  padding: 10px 18px !important;
+  box-shadow: none !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  cursor: pointer !important;
+  transform: none !important;
+}
+
+.nlm-btn-secondary:hover,
+.nlm-btn-cancel:hover,
+#nlmPickFile:hover {
+  background: rgba(0, 0, 0, 0.08) !important;
+  border: none !important;
+  transform: none !important;
+}
+
+.nlm-btn-secondary:active,
+.nlm-btn-cancel:active,
+#nlmPickFile:active {
+  transform: scale(0.98) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-btn-secondary,
+  .nlm-btn-cancel,
+  #nlmPickFile {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #2997ff !important;
+  }
+  .nlm-btn-secondary:hover,
+  .nlm-btn-cancel:hover,
+  #nlmPickFile:hover {
+    background: rgba(255, 255, 255, 0.15) !important;
+  }
+}
+
+/* 破坏性按钮：如直接清理或删除 */
+.nlm-btn-destructive {
+  background: #ff3b30 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.nlm-btn-destructive:hover:not(:disabled) {
+  background: #ff453a !important;
+  box-shadow: 0 4px 12px rgba(255, 59, 48, 0.3) !important;
+  transform: none !important;
+}
+
+.nlm-btn-destructive:active:not(:disabled) {
+  transform: scale(0.98) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-btn-destructive {
+    background: #ff453a !important;
+  }
+  .nlm-btn-destructive:hover:not(:disabled) {
+    background: #ff5252 !important;
+  }
+}
+
+/* 4. 统一复选框 (Checkbox) 样式 */
+.nlm-modal-checkbox {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  width: 18px !important;
+  height: 18px !important;
+  border: 1px solid rgba(0, 0, 0, 0.25) !important;
+  border-radius: 5px !important;
+  outline: none !important;
+  cursor: pointer !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  background: #ffffff !important;
+  position: relative !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-modal-checkbox {
+    border-color: rgba(255, 255, 255, 0.35) !important;
+    background: #1c1c1e !important;
+  }
+}
+
+.nlm-modal-checkbox:hover {
+  border-color: #0071e3 !important;
+  background: rgba(0, 113, 227, 0.05) !important;
+}
+
+.nlm-modal-checkbox:checked,
+.nlm-modal-checkbox:indeterminate {
+  background-color: #0071e3 !important;
+  border-color: #0071e3 !important;
+}
+
+.nlm-modal-checkbox:checked::after {
+  content: "" !important;
+  position: absolute !important;
+  width: 4px !important;
+  height: 8px !important;
+  border: solid #ffffff !important;
+  border-width: 0 2px 2px 0 !important;
+  transform: rotate(45deg) !important;
+  left: 5px !important;
+  top: 1px !important;
+}
+
+.nlm-modal-checkbox:indeterminate::after {
+  content: "" !important;
+  position: absolute !important;
+  width: 8px !important;
+  height: 2px !important;
+  background: #ffffff !important;
+  left: 4px !important;
+  top: 7px !important;
+  transform: none !important;
+  border: none !important;
+}
+
+/* 5. 统一样式化 Toggle 开关 (iOS 经典绿色) */
+.nlm-media-toggle {
+  width: 44px !important;
+  height: 24px !important;
+  position: relative !important;
+}
+
+.nlm-media-toggle-slider {
+  background: rgba(120, 120, 128, 0.2) !important;
+  border-radius: 12px !important;
+  position: absolute !important;
+  inset: 0 !important;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.nlm-media-toggle-slider::after {
+  width: 20px !important;
+  height: 20px !important;
+  left: 2px !important;
+  top: 2px !important;
+  background: #ffffff !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15) !important;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.nlm-media-toggle input:checked + .nlm-media-toggle-slider {
+  background: #34c759 !important;
+}
+
+.nlm-media-toggle input:checked + .nlm-media-toggle-slider::after {
+  transform: translateX(20px) !important;
+}
+
+/* 6. 统一输入框与下拉选择框 */
+.nlm-prompt-search-input,
+.nlm-media-mode-select,
+.nlm-prompt-dialog-content input,
+.nlm-prompt-dialog-content textarea {
+  width: 100% !important;
+  background: rgba(0, 0, 0, 0.04) !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  color: #1d1d1f !important;
+  padding: 8px 12px !important;
+  outline: none !important;
+  font-size: 13px !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-sizing: border-box !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-prompt-search-input,
+  .nlm-media-mode-select,
+  .nlm-prompt-dialog-content input,
+  .nlm-prompt-dialog-content textarea {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #f5f5f7 !important;
+  }
+}
+
+.nlm-prompt-search-input:focus,
+.nlm-media-mode-select:focus,
+.nlm-prompt-dialog-content input:focus,
+.nlm-prompt-dialog-content textarea:focus {
+  background: #ffffff !important;
+  border-color: #0071e3 !important;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.15) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-prompt-search-input:focus,
+  .nlm-media-mode-select:focus,
+  .nlm-prompt-dialog-content input:focus,
+  .nlm-prompt-dialog-content textarea:focus {
+    background: #1c1c1e !important;
+    border-color: #2997ff !important;
+    box-shadow: 0 0 0 3px rgba(41, 151, 255, 0.2) !important;
+  }
+}
+
+/* 7. 细节卡片微调 (提示词卡片与查重卡片) */
+.nlm-prompt-item,
+.nlm-dup-group-item {
+  border-radius: 12px !important;
+  transition: all 0.2s ease !important;
+  border: 1px solid rgba(0, 0, 0, 0.04) !important;
+  background: rgba(255, 255, 255, 0.4) !important;
+  margin-bottom: 8px !important;
+}
+
+.nlm-prompt-item:hover,
+.nlm-dup-group-item:hover {
+  background: rgba(255, 255, 255, 0.8) !important;
+  border-color: rgba(0, 113, 227, 0.1) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-prompt-item,
+  .nlm-dup-group-item {
+    border-color: rgba(255, 255, 255, 0.04) !important;
+    background: rgba(255, 255, 255, 0.02) !important;
+  }
+  .nlm-prompt-item:hover,
+  .nlm-dup-group-item:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(41, 151, 255, 0.15) !important;
+  }
+}
+
+/* 标签样式统一 */
+.nlm-tag,
+.nlm-tag-suggest {
+  background: rgba(0, 113, 227, 0.06) !important;
+  color: #0071e3 !important;
+  border: 1px solid rgba(0, 113, 227, 0.12) !important;
+  border-radius: 6px !important;
+  padding: 3px 8px !important;
+  font-size: 11px !important;
+  transition: all 0.2s !important;
+}
+
+.nlm-tag-suggest:hover {
+  background: #0071e3 !important;
+  color: #ffffff !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-tag,
+  .nlm-tag-suggest {
+    background: rgba(41, 151, 255, 0.12) !important;
+    color: #2997ff !important;
+    border-color: rgba(41, 151, 255, 0.2) !important;
+  }
+  .nlm-tag-suggest:hover {
+    background: #2997ff !important;
+    color: #1c1c1e !important;
+  }
+}
+
+/* 去重子级卡片选择高亮 */
+.nlm-dup-sub-item.nlm-dup-action-remove {
+  background: rgba(255, 59, 48, 0.05) !important;
+  border: 1px solid rgba(255, 59, 48, 0.1) !important;
+}
+.nlm-dup-sub-item.nlm-dup-action-keep {
+  background: rgba(52, 199, 89, 0.05) !important;
+  border: 1px solid rgba(52, 199, 89, 0.1) !important;
+}
+
+
+
