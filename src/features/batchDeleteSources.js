@@ -1181,6 +1181,17 @@ NLM.BatchDelete = (() => {
               </svg>
               <span>${NLM.i18n.get('sourceOrganizerExport')}</span>
             </button>
+            <button class="nlm-org-btn nlm-org-btn-merge" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
+                <path d="M8 6L12 2L16 6"/>
+                <path d="M12 2V8"/>
+                <path d="M4 14C4 14 4 10 8 10"/>
+                <path d="M20 14C20 14 20 10 16 10"/>
+                <path d="M8 10H16"/>
+                <path d="M4 14V20C4 21 5 22 6 22H18C19 22 20 21 20 20V14"/>
+              </svg>
+              <span>${NLM.i18n.get('sourceOrganizerMerge')}</span>
+            </button>
           </div>
 
           <div class="nlm-select-all-container">
@@ -1246,6 +1257,7 @@ NLM.BatchDelete = (() => {
     const syncBtn = overlay.querySelector('.nlm-org-btn-sync');
     const renameBtn = overlay.querySelector('.nlm-org-btn-rename');
     const exportBtn = overlay.querySelector('.nlm-org-btn-export');
+    const mergeBtn = overlay.querySelector('.nlm-org-btn-merge');
 
     const closeModal = () => overlay.remove();
     closeBtn.onclick = closeModal;
@@ -1572,6 +1584,25 @@ NLM.BatchDelete = (() => {
       });
     };
 
+    // 5. 合并来源
+    mergeBtn.onclick = () => {
+      // 获取当前勾选且可见的来源标题
+      const visibleSelectedTitles = listItems
+        .filter(item => item.style.display !== 'none')
+        .filter(item => item.querySelector('.nlm-item-cb').checked)
+        .map(item => item.dataset.title);
+
+      if (visibleSelectedTitles.length < 2) {
+        alert('请至少勾选 2 个来源进行合并。');
+        return;
+      }
+
+      const selectedSources = sources.filter(s => visibleSelectedTitles.includes(s.title));
+      // 关闭来源管理弹窗，打开合并向导
+      closeModal();
+      showMergeWizard(panel, selectedSources);
+    };
+
     // 组合搜索和文件类型过滤
     function applyFilters() {
       const q = searchInput.value.trim().toLowerCase();
@@ -1725,6 +1756,709 @@ NLM.BatchDelete = (() => {
     };
   }
 
+  // ==========================================
+  //   来源合并向导核心引擎 (Merge Wizard)
+  // ==========================================
+
+  /**
+   * DOM 模拟提取：点击来源卡片并抓取正文阅读区域的文本
+   * @param {HTMLElement} panel - 来源面板容器
+   * @param {string} title - 目标来源的标题
+   * @returns {Promise<string>} 来源的正文文本
+   */
+  async function fetchSingleSourceContent(panel, title) {
+    const scrollContainer = findScrollContainer(panel);
+    if (!scrollContainer) return '';
+
+    // 滚动并定位目标卡片
+    const originalScrollTop = scrollContainer.scrollTop;
+    scrollContainer.style.scrollBehavior = 'auto';
+    scrollContainer.scrollTop = 0;
+    await new Promise(r => setTimeout(r, 80));
+
+    let targetItem = null;
+    let lastTop = -1;
+    let isAtBottom = false;
+
+    while (!targetItem && !isAtBottom) {
+      const currentTop = scrollContainer.scrollTop;
+      targetItem = findItemByTitle(panel, title);
+      if (targetItem) break;
+
+      if (currentTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight || currentTop === lastTop) {
+        await new Promise(r => setTimeout(r, 80));
+        if (scrollContainer.scrollTop === currentTop) {
+          isAtBottom = true;
+          break;
+        }
+      }
+
+      lastTop = currentTop;
+      scrollContainer.scrollTop += scrollContainer.clientHeight / 2;
+      await new Promise(r => setTimeout(r, 80));
+    }
+
+    if (!targetItem) {
+      scrollContainer.scrollTop = originalScrollTop;
+      scrollContainer.style.scrollBehavior = '';
+      console.warn(LOG, `合并提取 - 无法定位来源: "${title}"`);
+      return '';
+    }
+
+    // 模拟点击来源卡片
+    targetItem.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+    await new Promise(r => setTimeout(r, 100));
+    simulateClick(targetItem);
+
+    // 等待正文区域加载
+    await new Promise(r => setTimeout(r, 800));
+
+    // 智能寻找正文阅读区域：选择具有最大 innerText 长度的可见容器
+    let bestContainer = null;
+    let bestLength = 0;
+
+    const candidates = document.querySelectorAll(
+      'div[class*="source-viewer"], div[class*="reader"], div[class*="content-area"], ' +
+      'div[class*="source-content"], div[class*="document"], div[role="article"], ' +
+      'main, [class*="viewer"]'
+    );
+
+    for (const el of candidates) {
+      if (el.offsetWidth === 0 || el.offsetHeight === 0) continue;
+      // 排除侧边栏和弹窗
+      if (el.closest('.nlm-delete-sources-modal-overlay') || el.closest('.nlm-merge-wizard-overlay')) continue;
+
+      const textLen = (el.innerText || '').trim().length;
+      if (textLen > bestLength) {
+        bestLength = textLen;
+        bestContainer = el;
+      }
+    }
+
+    // 兜底：如果特定选择器无结果，退而扫描所有 div 寻找正文
+    if (!bestContainer || bestLength < 100) {
+      const allDivs = document.querySelectorAll('div');
+      for (const el of allDivs) {
+        if (el.offsetWidth === 0 || el.offsetHeight === 0) continue;
+        if (el.closest('.nlm-delete-sources-modal-overlay') || el.closest('.nlm-merge-wizard-overlay')) continue;
+        if (el.closest('nav') || el.closest('header') || el.closest('aside')) continue;
+        // 只选取足够大且含有内容的区域
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 300 || rect.height < 200) continue;
+
+        const textLen = (el.innerText || '').trim().length;
+        if (textLen > bestLength) {
+          bestLength = textLen;
+          bestContainer = el;
+        }
+      }
+    }
+
+    let content = '';
+    if (bestContainer) {
+      content = (bestContainer.innerText || '').trim();
+    }
+
+    // 恢复滚动位置
+    scrollContainer.scrollTop = originalScrollTop;
+    scrollContainer.style.scrollBehavior = '';
+
+    return content;
+  }
+
+  /**
+   * DOM 模拟上传：自动点击 "添加来源" → "粘贴文本" → 填入标题和正文 → 点击 "插入"
+   * @param {string} sourceTitle - 合并后的来源标题
+   * @param {string} content - 合并后的文本内容
+   * @returns {Promise<boolean>} 是否上传成功
+   */
+  async function autoUploadMergedText(sourceTitle, content) {
+    // Step 1: 点击 "添加来源" 按钮
+    const addBtn = findAddSourceButton();
+    if (!addBtn) {
+      console.warn(LOG, '合并上传 - 未找到"添加来源"按钮');
+      return false;
+    }
+
+    simulateClick(addBtn);
+    await new Promise(r => setTimeout(r, 600));
+
+    // Step 2: 在弹出的对话框中寻找 "粘贴文本" / "Copied text" 选项
+    const pasteOption = await pollForCondition(() => {
+      const dialogs = document.querySelectorAll(
+        'mat-dialog-container, [role="dialog"], .mat-mdc-dialog-container, .cdk-overlay-pane'
+      );
+      for (const dlg of dialogs) {
+        if (dlg.closest('.nlm-merge-wizard-overlay')) continue;
+
+        const buttons = dlg.querySelectorAll('button, [role="menuitem"], [role="option"], a, div[role="button"], li');
+        for (const btn of buttons) {
+          const text = (btn.textContent || btn.innerText || '').trim().toLowerCase();
+          if (
+            text.includes('粘贴文本') || text.includes('复制的文本') ||
+            text.includes('copied text') || text.includes('paste text') ||
+            text.includes('texto copiado') || text.includes('pegar texto') ||
+            text.includes('貼上文字') || text.includes('コピーしたテキスト') ||
+            text.includes('복사한 텍스트')
+          ) {
+            return btn;
+          }
+        }
+      }
+      return null;
+    }, 4000);
+
+    if (!pasteOption) {
+      console.warn(LOG, '合并上传 - 未找到"粘贴文本"选项');
+      // 关闭已打开的对话框
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+      return false;
+    }
+
+    simulateClick(pasteOption);
+    await new Promise(r => setTimeout(r, 600));
+
+    // Step 3: 填写标题和内容
+    const inputElements = await pollForCondition(() => {
+      const dialogs = document.querySelectorAll(
+        'mat-dialog-container, [role="dialog"], .mat-mdc-dialog-container'
+      );
+      for (const dlg of dialogs) {
+        if (dlg.closest('.nlm-merge-wizard-overlay')) continue;
+
+        const titleInput = dlg.querySelector('input[type="text"], input:not([type="checkbox"]):not([type="hidden"])');
+        const textarea = dlg.querySelector('textarea');
+        if (titleInput && textarea) {
+          return { dialog: dlg, titleInput, textarea };
+        }
+      }
+      return null;
+    }, 4000);
+
+    if (!inputElements) {
+      console.warn(LOG, '合并上传 - 未找到标题和内容输入框');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+      return false;
+    }
+
+    const { dialog, titleInput, textarea } = inputElements;
+
+    // 清空并填充标题
+    const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+    nativeInputValueSetter.call(titleInput, sourceTitle);
+    titleInput.dispatchEvent(new Event('input', { bubbles: true }));
+    titleInput.dispatchEvent(new Event('change', { bubbles: true }));
+
+    // 清空并填充正文
+    const nativeTextareaValueSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+    nativeTextareaValueSetter.call(textarea, content);
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    textarea.dispatchEvent(new Event('change', { bubbles: true }));
+
+    await new Promise(r => setTimeout(r, 300));
+
+    // Step 4: 点击 "插入" / "Insert" 按钮
+    let insertBtn = null;
+    const dlgButtons = dialog.querySelectorAll('button');
+    for (const btn of dlgButtons) {
+      const text = (btn.textContent || btn.innerText || '').trim().toLowerCase();
+      if (
+        text === '插入' || text === 'insert' || text === 'insertar' ||
+        text === '挿入' || text === '삽입' || text === '加入' ||
+        text.includes('insert') || text.includes('submit') ||
+        text.includes('confirm') || text.includes('确认') || text.includes('save') ||
+        text.includes('保存') || text.includes('添加')
+      ) {
+        if (btn.offsetWidth > 0 && btn.offsetHeight > 0 && !btn.disabled) {
+          insertBtn = btn;
+          break;
+        }
+      }
+    }
+
+    if (!insertBtn) {
+      // 尝试选择最后一个可见按钮
+      const visibleBtns = Array.from(dlgButtons).filter(b => b.offsetWidth > 0 && !b.disabled);
+      if (visibleBtns.length > 0) {
+        insertBtn = visibleBtns[visibleBtns.length - 1];
+      }
+    }
+
+    if (insertBtn) {
+      simulateClick(insertBtn);
+    } else {
+      console.warn(LOG, '合并上传 - 未找到"插入"按钮');
+      return false;
+    }
+
+    // 等待对话框关闭
+    const closed = await pollForCondition(() => {
+      return !document.querySelector('mat-dialog-container, [role="dialog"]:not(.nlm-merge-wizard-overlay *)');
+    }, 6000);
+
+    return !!closed;
+  }
+
+  /**
+   * 三步合并向导 (Configure → Fetch → Preview)
+   * @param {HTMLElement} panel - 来源面板容器
+   * @param {Array} selectedSources - 选中的来源列表 [{title, icon}]
+   */
+  function showMergeWizard(panel, selectedSources) {
+    const existing = document.querySelector('.nlm-merge-wizard-overlay');
+    if (existing) existing.remove();
+
+    let currentStep = 1; // 1=配置, 2=提取, 3=预览
+    let mergedContents = []; // [{title, content}]
+    const MAX_CHARS = 500000; // NotebookLM 限制为 50 万字符
+
+    // 闭包保存配置（在进入 fetch 前记录，供 preview 步骤读取）
+    let savedMergeTitle = '';
+    let savedDeleteOriginals = true;
+    let savedAddSeparator = true;
+
+    const overlay = document.createElement('div');
+    overlay.className = 'nlm-merge-wizard-overlay';
+
+    function getStepClass(step) {
+      if (step < currentStep) return 'completed';
+      if (step === currentStep) return 'active';
+      return '';
+    }
+
+    function getConnectorClass(afterStep) {
+      return afterStep < currentStep ? 'active' : '';
+    }
+
+    function renderStepsIndicator() {
+      return `
+        <div class="nlm-merge-steps-indicator">
+          <div class="nlm-merge-step-item ${getStepClass(1)}">
+            <div class="nlm-merge-step-dot">${currentStep > 1 ? '✓' : '1'}</div>
+            <span>${NLM.i18n.get('mergeStepConfig')}</span>
+          </div>
+          <div class="nlm-merge-step-connector ${getConnectorClass(1)}"></div>
+          <div class="nlm-merge-step-item ${getStepClass(2)}">
+            <div class="nlm-merge-step-dot">${currentStep > 2 ? '✓' : '2'}</div>
+            <span>${NLM.i18n.get('mergeStepFetch')}</span>
+          </div>
+          <div class="nlm-merge-step-connector ${getConnectorClass(2)}"></div>
+          <div class="nlm-merge-step-item ${getStepClass(3)}">
+            <div class="nlm-merge-step-dot">3</div>
+            <span>${NLM.i18n.get('mergeStepPreview')}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWizardShell(bodyHtml, footerHtml) {
+      overlay.innerHTML = `
+        <div class="nlm-merge-wizard-panel">
+          <div class="nlm-merge-wizard-header">
+            <div class="nlm-merge-wizard-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="title-icon">
+                <path d="M8 6L12 2L16 6"/>
+                <path d="M12 2V8"/>
+                <path d="M4 14C4 14 4 10 8 10"/>
+                <path d="M20 14C20 14 20 10 16 10"/>
+                <path d="M8 10H16"/>
+                <path d="M4 14V20C4 21 5 22 6 22H18C19 22 20 21 20 20V14"/>
+              </svg>
+              <span>${NLM.i18n.get('mergeDialogTitle')}</span>
+            </div>
+            <button class="nlm-merge-wizard-close" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+          ${renderStepsIndicator()}
+          <div class="nlm-merge-wizard-body">
+            ${bodyHtml}
+          </div>
+          <div class="nlm-merge-wizard-footer">
+            ${footerHtml}
+          </div>
+        </div>
+      `;
+
+      // 绑定关闭按钮
+      overlay.querySelector('.nlm-merge-wizard-close').onclick = closeWizard;
+      overlay.onclick = (e) => { if (e.target === overlay) closeWizard(); };
+    }
+
+    function closeWizard() {
+      overlay.style.opacity = '0';
+      overlay.style.transition = 'opacity 0.2s ease';
+      setTimeout(() => overlay.remove(), 200);
+    }
+
+    // ===== Step 1: Configure =====
+    function renderConfigStep() {
+      const defaultTitle = `合并来源_${selectedSources[0]?.title || '未命名'}`;
+
+      const bodyHtml = `
+        <div class="nlm-merge-config-section">
+          <div class="nlm-merge-sources-summary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+            <span>${NLM.i18n.get('mergeSourcesCount', [selectedSources.length.toString()])}</span>
+          </div>
+        </div>
+
+        <div class="nlm-merge-config-section">
+          <label class="nlm-merge-config-label">${NLM.i18n.get('mergeInputTitle')}</label>
+          <input type="text" class="nlm-merge-title-input" id="nlm-merge-title" value="${defaultTitle.replace(/"/g, '&quot;')}" placeholder="${NLM.i18n.get('mergeInputTitle')}">
+        </div>
+
+        <div class="nlm-merge-config-section">
+          <div class="nlm-merge-checkbox-row" onclick="this.querySelector('input').click()">
+            <input type="checkbox" class="nlm-modal-checkbox" id="nlm-merge-delete-originals" checked>
+            <label class="nlm-merge-checkbox-label" for="nlm-merge-delete-originals">${NLM.i18n.get('mergeDeleteCheckbox')}</label>
+          </div>
+        </div>
+
+        <div class="nlm-merge-config-section">
+          <div class="nlm-merge-separator-row" onclick="this.querySelector('input').click()">
+            <input type="checkbox" class="nlm-modal-checkbox" id="nlm-merge-add-separator" checked>
+            <label class="nlm-merge-checkbox-label" for="nlm-merge-add-separator">在来源之间插入分隔线与标题标注</label>
+          </div>
+        </div>
+      `;
+
+      const footerHtml = `
+        <button class="nlm-merge-btn-secondary" id="nlm-merge-cancel-btn" type="button">${NLM.i18n.get('btnCancel')}</button>
+        <button class="nlm-merge-btn-primary" id="nlm-merge-start-fetch-btn" type="button">${NLM.i18n.get('btnStartMerge')}</button>
+      `;
+
+      renderWizardShell(bodyHtml, footerHtml);
+
+      overlay.querySelector('#nlm-merge-cancel-btn').onclick = closeWizard;
+      overlay.querySelector('#nlm-merge-start-fetch-btn').onclick = () => {
+        const titleInput = overlay.querySelector('#nlm-merge-title');
+        if (!titleInput.value.trim()) {
+          titleInput.focus();
+          titleInput.style.borderColor = '#ef4444';
+          setTimeout(() => titleInput.style.borderColor = '', 2000);
+          return;
+        }
+        // 在进入 fetch 前保存配置到闭包变量（DOM 将被替换）
+        savedMergeTitle = titleInput.value.trim();
+        savedDeleteOriginals = overlay.querySelector('#nlm-merge-delete-originals')?.checked ?? true;
+        savedAddSeparator = overlay.querySelector('#nlm-merge-add-separator')?.checked ?? true;
+
+        currentStep = 2;
+        renderFetchStep();
+      };
+    }
+
+    // ===== Step 2: Fetch =====
+    async function renderFetchStep() {
+      const bodyHtml = `
+        <div class="nlm-merge-fetch-status">
+          <div class="nlm-merge-fetch-spinner"></div>
+          <div class="nlm-merge-fetch-progress">
+            <div class="nlm-merge-fetch-progress-bar">
+              <div class="nlm-merge-fetch-progress-fill" id="nlm-merge-progress-fill"></div>
+            </div>
+            <div class="nlm-merge-fetch-progress-text" id="nlm-merge-progress-text">
+              ${NLM.i18n.get('mergeProgress', ['0', selectedSources.length.toString(), '...'])}
+            </div>
+          </div>
+          <div class="nlm-merge-fetch-current-source" id="nlm-merge-current-source"></div>
+        </div>
+      `;
+
+      const footerHtml = `
+        <button class="nlm-merge-btn-secondary" id="nlm-merge-cancel-fetch-btn" type="button">${NLM.i18n.get('btnCancel')}</button>
+      `;
+
+      renderWizardShell(bodyHtml, footerHtml);
+
+      let cancelled = false;
+      overlay.querySelector('#nlm-merge-cancel-fetch-btn').onclick = () => {
+        cancelled = true;
+        closeWizard();
+      };
+
+      // 逐个提取来源内容
+      mergedContents = [];
+      for (let i = 0; i < selectedSources.length; i++) {
+        if (cancelled) return;
+
+        const src = selectedSources[i];
+        const progressFill = overlay.querySelector('#nlm-merge-progress-fill');
+        const progressText = overlay.querySelector('#nlm-merge-progress-text');
+        const currentSource = overlay.querySelector('#nlm-merge-current-source');
+
+        if (progressFill) {
+          progressFill.style.width = `${((i) / selectedSources.length) * 100}%`;
+        }
+        if (progressText) {
+          progressText.textContent = NLM.i18n.get('mergeProgress', [(i + 1).toString(), selectedSources.length.toString(), src.title]);
+        }
+        if (currentSource) {
+          currentSource.textContent = src.title;
+        }
+
+        try {
+          const content = await fetchSingleSourceContent(panel, src.title);
+          mergedContents.push({ title: src.title, content: content || `[无法提取内容: ${src.title}]` });
+        } catch (err) {
+          console.error(LOG, `提取来源内容失败: "${src.title}"`, err);
+          mergedContents.push({ title: src.title, content: `[提取失败: ${src.title}]` });
+        }
+
+        // 更新进度条
+        if (progressFill) {
+          progressFill.style.width = `${((i + 1) / selectedSources.length) * 100}%`;
+        }
+
+        // 等待一下避免过快操作
+        await new Promise(r => setTimeout(r, 300));
+      }
+
+      if (cancelled) return;
+
+      currentStep = 3;
+      renderPreviewStep();
+    }
+
+    // ===== Step 3: Preview =====
+    function renderPreviewStep() {
+      // 使用闭包保存的配置（DOM 在 fetch 阶段已被 renderWizardShell 替换）
+      const mergeTitle = savedMergeTitle || `合并来源_${selectedSources[0]?.title || '未命名'}`;
+      const deleteOriginals = savedDeleteOriginals;
+      const addSeparator = savedAddSeparator;
+
+      // 生成合并文本
+      let mergedText = '';
+      mergedContents.forEach((item, idx) => {
+        if (addSeparator && idx > 0) {
+          mergedText += `\n\n--- 来源: ${item.title} ---\n\n`;
+        } else if (idx > 0) {
+          mergedText += '\n\n';
+        }
+        mergedText += item.content;
+      });
+
+      const totalChars = mergedText.length;
+      const percentage = ((totalChars / MAX_CHARS) * 100).toFixed(1);
+      const needsSplit = totalChars > 450000;
+      const splitParts = needsSplit ? Math.ceil(totalChars / 450000) : 1;
+
+      // 预览文本（截取前2000字）
+      const previewText = mergedText.length > 2000
+        ? mergedText.substring(0, 2000) + '\n\n... (内容已截断，仅预览前 2000 字)'
+        : mergedText;
+
+      const bodyHtml = `
+        <div class="nlm-merge-preview-stats">
+          <div class="nlm-merge-stat-card">
+            <div class="nlm-merge-stat-value">${selectedSources.length}</div>
+            <div class="nlm-merge-stat-label">合并来源数</div>
+          </div>
+          <div class="nlm-merge-stat-card">
+            <div class="nlm-merge-stat-value">${totalChars.toLocaleString()}</div>
+            <div class="nlm-merge-stat-label">总字符数</div>
+          </div>
+          <div class="nlm-merge-stat-card">
+            <div class="nlm-merge-stat-value">${percentage}%</div>
+            <div class="nlm-merge-stat-label">额度占比</div>
+          </div>
+        </div>
+
+        <div class="nlm-merge-split-warning ${needsSplit ? 'visible' : ''}">
+          ${NLM.i18n.get('mergeSplitWarning', [splitParts.toString()])}
+        </div>
+
+        <div class="nlm-merge-preview-text">${previewText.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+      `;
+
+      const footerHtml = `
+        <button class="nlm-merge-btn-secondary" id="nlm-merge-download-btn" type="button">下载 TXT</button>
+        <button class="nlm-merge-btn-primary" id="nlm-merge-upload-btn" type="button">${NLM.i18n.get('btnUploadAndClear')}</button>
+      `;
+
+      renderWizardShell(bodyHtml, footerHtml);
+
+      // 保存配置以供后续使用（因 DOM 已替换，从闭包中传递）
+      const savedTitle = mergeTitle;
+      const savedDeleteOriginals = deleteOriginals;
+      const savedAddSeparator = addSeparator;
+
+      // 下载 TXT 按钮
+      overlay.querySelector('#nlm-merge-download-btn').onclick = () => {
+        const blob = new Blob([mergedText], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${savedTitle || '合并来源'}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      };
+
+      // 一键自动上传并清理
+      overlay.querySelector('#nlm-merge-upload-btn').onclick = async () => {
+        const uploadBtn = overlay.querySelector('#nlm-merge-upload-btn');
+        const downloadBtn = overlay.querySelector('#nlm-merge-download-btn');
+        uploadBtn.disabled = true;
+        downloadBtn.disabled = true;
+
+        // 替换 body 为上传进度界面
+        const wizardBody = overlay.querySelector('.nlm-merge-wizard-body');
+        wizardBody.innerHTML = `
+          <div class="nlm-merge-upload-status">
+            <div class="nlm-merge-fetch-spinner"></div>
+            <div class="nlm-merge-upload-status-text">正在自动上传合并后的来源...</div>
+            <div class="nlm-merge-upload-sub-text">请勿关闭此页面，插件正在模拟操作</div>
+          </div>
+        `;
+
+        const statusText = wizardBody.querySelector('.nlm-merge-upload-status-text');
+        const subText = wizardBody.querySelector('.nlm-merge-upload-sub-text');
+        const footerEl = overlay.querySelector('.nlm-merge-wizard-footer');
+        footerEl.innerHTML = '';
+
+        try {
+          // 分片上传（如果需要）
+          const parts = [];
+          if (needsSplit) {
+            for (let i = 0; i < splitParts; i++) {
+              const start = i * 450000;
+              const end = Math.min((i + 1) * 450000, mergedText.length);
+              parts.push({
+                title: `${savedTitle} (Part ${i + 1})`,
+                content: mergedText.substring(start, end)
+              });
+            }
+          } else {
+            parts.push({ title: savedTitle, content: mergedText });
+          }
+
+          let allSuccess = true;
+          for (let i = 0; i < parts.length; i++) {
+            if (statusText) {
+              statusText.textContent = parts.length > 1
+                ? `正在上传 Part ${i + 1} / ${parts.length}...`
+                : '正在自动上传合并后的来源...';
+            }
+
+            const success = await autoUploadMergedText(parts[i].title, parts[i].content);
+            if (!success) {
+              allSuccess = false;
+              break;
+            }
+
+            // 等待上传处理
+            await new Promise(r => setTimeout(r, 1500));
+          }
+
+          if (allSuccess) {
+            // 上传成功
+            if (savedDeleteOriginals) {
+              if (statusText) statusText.textContent = '上传成功！正在清理原来源...';
+              if (subText) subText.textContent = '正在逐一删除已合并的旧来源';
+
+              // 关闭向导
+              closeWizard();
+
+              // 使用物理批量删除引擎清理
+              const titlesToDelete = selectedSources.map(s => s.title);
+              try {
+                await executeBatchDeleteSequence(panel, titlesToDelete, (current, total, title) => {
+                  showFloatingProgress(current, total, title);
+                });
+              } catch (err) {
+                console.error(LOG, '合并后清理旧来源出错:', err);
+                alert('合并来源上传成功，但部分旧来源删除失败。请手动清理。');
+              } finally {
+                hideFloatingProgress();
+              }
+            } else {
+              // 不删除原来源，显示成功
+              wizardBody.innerHTML = `
+                <div class="nlm-merge-upload-status">
+                  <div class="nlm-merge-success-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                  <div class="nlm-merge-success-text">来源合并上传成功！</div>
+                  <div class="nlm-merge-success-sub">已将 ${selectedSources.length} 个来源合并为 "${savedTitle}"</div>
+                </div>
+              `;
+              footerEl.innerHTML = `
+                <button class="nlm-merge-btn-primary" id="nlm-merge-done-btn" type="button">完成</button>
+              `;
+              overlay.querySelector('#nlm-merge-done-btn').onclick = closeWizard;
+            }
+          } else {
+            // 上传失败，降级为下载
+            wizardBody.innerHTML = `
+              <div class="nlm-merge-upload-status">
+                <div class="nlm-merge-fallback-tip">
+                  ${NLM.i18n.get('mergeFallbackTip')}
+                </div>
+              </div>
+            `;
+            footerEl.innerHTML = `
+              <button class="nlm-merge-btn-secondary" id="nlm-merge-fallback-download-btn" type="button">下载 TXT 文件</button>
+              <button class="nlm-merge-btn-primary" id="nlm-merge-fallback-close-btn" type="button">关闭</button>
+            `;
+            overlay.querySelector('#nlm-merge-fallback-download-btn').onclick = () => {
+              const blob = new Blob([mergedText], { type: 'text/plain;charset=utf-8' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `${savedTitle || '合并来源'}.txt`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+            };
+            overlay.querySelector('#nlm-merge-fallback-close-btn').onclick = closeWizard;
+          }
+        } catch (err) {
+          console.error(LOG, '合并上传流程出错:', err);
+
+          // 异常降级为下载
+          wizardBody.innerHTML = `
+            <div class="nlm-merge-upload-status">
+              <div class="nlm-merge-fallback-tip">
+                自动上传过程中出现异常。已为您准备下载文件，请手动上传。
+              </div>
+            </div>
+          `;
+          footerEl.innerHTML = `
+            <button class="nlm-merge-btn-secondary" id="nlm-merge-err-download-btn" type="button">下载 TXT 文件</button>
+            <button class="nlm-merge-btn-primary" id="nlm-merge-err-close-btn" type="button">关闭</button>
+          `;
+          overlay.querySelector('#nlm-merge-err-download-btn').onclick = () => {
+            const blob = new Blob([mergedText], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${savedTitle || '合并来源'}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          };
+          overlay.querySelector('#nlm-merge-err-close-btn').onclick = closeWizard;
+        }
+      };
+    }
+
+    // 初始化第一步
+    document.body.appendChild(overlay);
+    renderConfigStep();
+  }
+
   /**
    * 将垃圾桶按钮注入到侧边栏头部区域
    */
@@ -1767,9 +2501,15 @@ NLM.BatchDelete = (() => {
     deleteBtn.title = NLM.i18n.get('featureBatchDelete');
     deleteBtn.innerHTML = `
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-        <path d="M12 11v6"></path>
-        <path d="M9 14h6"></path>
+        <line x1="4" y1="21" x2="4" y2="14"></line>
+        <line x1="4" y1="10" x2="4" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12" y2="3"></line>
+        <line x1="20" y1="21" x2="20" y2="16"></line>
+        <line x1="20" y1="12" x2="20" y2="3"></line>
+        <line x1="1" y1="14" x2="7" y2="14"></line>
+        <line x1="9" y1="8" x2="15" y2="8"></line>
+        <line x1="17" y1="16" x2="23" y2="16"></line>
       </svg>
     `;
 

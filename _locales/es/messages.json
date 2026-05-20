@@ -538,8 +538,8 @@
   "footerText": { "message": "Hecho con ❤️ para NotebookLM" },
   "btnMermaidDiagram": { "message": "Ver diagrama" },
   "btnMermaidCode": { "message": "Ver código" },
-  "featureBatchDelete": { "message": "Organizador de Fuentes" },
-  "featureBatchDeleteDesc": { "message": "Agrega un botón del Organizador de Fuentes en el panel lateral. Permite eliminación por lotes, búsqueda, deduplicación, renombrado, exportación de listas y sincronización de Drive." },
+  "featureBatchDelete": { "message": "Gestor de Fuentes" },
+  "featureBatchDeleteDesc": { "message": "Agrega un botón del Gestor de Fuentes en el panel lateral. Permite eliminación por lotes, búsqueda, deduplicación, renombrado, exportación de listas y sincronización de Drive." },
   "batchDeleteBtnText": { "message": "Organizador" },
   "batchDeleteSelectAll": { "message": "Seleccionar todo" },
   "batchDeleteConfirm": { "message": "¿Está seguro de que desea eliminar por lotes las fuentes seleccionadas? Esta acción no se puede deshacer." },
@@ -589,5 +589,19 @@
     "placeholders": { "COUNT": { "content": "$1" } }
   },
   "sourceOrganizerSyncStarted": { "message": "Sincronización de Google Drive iniciada en segundo plano..." },
-  "sourceOrganizerSyncNoDrive": { "message": "No se encontraron fuentes de Google Drive sincronizables." }
+  "sourceOrganizerSyncNoDrive": { "message": "No se encontraron fuentes de Google Drive sincronizables." },
+  "sourceOrganizerMerge": { "message": "Combinar fuentes" },
+  "mergeDialogTitle": { "message": "Combinar fuentes de datos" },
+  "mergeStepConfig": { "message": "1. Configurar" },
+  "mergeStepFetch": { "message": "2. Extraer" },
+  "mergeStepPreview": { "message": "3. Vista previa" },
+  "mergeInputTitle": { "message": "Título de la fuente combinada" },
+  "mergeDeleteCheckbox": { "message": "Eliminar fuentes originales después de combinar" },
+  "mergeSourcesCount": { "message": "$COUNT$ fuentes seleccionadas para combinar", "placeholders": { "COUNT": { "content": "$1" } } },
+  "btnStartMerge": { "message": "Extraer contenido" },
+  "mergeProgress": { "message": "Extrayendo texto ($CURRENT$/$TOTAL$): $TITLE$", "placeholders": { "CURRENT": { "content": "$1" }, "TOTAL": { "content": "$2" }, "TITLE": { "content": "$3" } } },
+  "mergeTotalChars": { "message": "Total de caracteres: $CHARS$ ($PERCENT$% del límite)", "placeholders": { "CHARS": { "content": "$1" }, "PERCENT": { "content": "$2" } } },
+  "mergeSplitWarning": { "message": "⚠️ Supera los 450k caracteres. Se dividirá en $PARTS$ documentos para subir.", "placeholders": { "PARTS": { "content": "$1" } } },
+  "btnUploadAndClear": { "message": "Subir automáticamente y limpiar" },
+  "mergeFallbackTip": { "message": "Se detectó tiempo de espera en la subida. Archivo de texto combinado descargado. Por favor, suba y limpie manualmente." }
 }

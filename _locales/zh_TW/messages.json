@@ -535,8 +535,8 @@
   "footerText": { "message": "為 NotebookLM 精心打造 ❤️" },
   "btnMermaidDiagram": { "message": "查看圖表" },
   "btnMermaidCode": { "message": "查看源碼" },
-  "featureBatchDelete": { "message": "來源二次整理" },
-  "featureBatchDeleteDesc": { "message": "在側邊欄源資料面板中添加來源整理入口，支持批量刪除、搜尋、智能去重、批量重命名、匯出清單和同步 Drive。" },
+  "featureBatchDelete": { "message": "來源管理" },
+  "featureBatchDeleteDesc": { "message": "在側邊欄源資料面板中添加來源管理入口，支持批量刪除、搜尋、智能去重、批量重命名、匯出清單和同步 Drive。" },
   "batchDeleteBtnText": { "message": "來源整理" },
   "batchDeleteSelectAll": { "message": "全選" },
   "batchDeleteConfirm": { "message": "確定要批量刪除選中的源資料嗎？此操作不可撤銷。" },
@@ -586,5 +586,19 @@
     "placeholders": { "COUNT": { "content": "$1" } }
   },
   "sourceOrganizerSyncStarted": { "message": "已觸發 Google Drive 來源同步，正在背景處理..." },
-  "sourceOrganizerSyncNoDrive": { "message": "未檢測到可同步的 Google Drive 來源。" }
+  "sourceOrganizerSyncNoDrive": { "message": "未檢測到可同步的 Google Drive 來源。" },
+  "sourceOrganizerMerge": { "message": "合併來源" },
+  "mergeDialogTitle": { "message": "合併來源資料" },
+  "mergeStepConfig": { "message": "1. 配置" },
+  "mergeStepFetch": { "message": "2. 提取" },
+  "mergeStepPreview": { "message": "3. 預覽" },
+  "mergeInputTitle": { "message": "合併後的來源名稱" },
+  "mergeDeleteCheckbox": { "message": "合併成功後自動刪除原來源" },
+  "mergeSourcesCount": { "message": "共選中了 $COUNT$ 個要合併的來源", "placeholders": { "COUNT": { "content": "$1" } } },
+  "btnStartMerge": { "message": "開始提取內容" },
+  "mergeProgress": { "message": "正在提取文本 ($CURRENT$/$TOTAL$): $TITLE$", "placeholders": { "CURRENT": { "content": "$1" }, "TOTAL": { "content": "$2" }, "TITLE": { "content": "$3" } } },
+  "mergeTotalChars": { "message": "合併後總字數: $CHARS$ 字 ($PERCENT$% 額度)", "placeholders": { "CHARS": { "content": "$1" }, "PERCENT": { "content": "$2" } } },
+  "mergeSplitWarning": { "message": "⚠️ 字符數已超過 45 萬字上限，將自動切份為 $PARTS$ 個文檔依次上傳。", "placeholders": { "PARTS": { "content": "$1" } } },
+  "btnUploadAndClear": { "message": "一鍵自動上傳並清理" },
+  "mergeFallbackTip": { "message": "檢測到上傳操作超時。已為您自動下載合併後的 `.txt` 文件，您可以手動將其粘貼上傳並清理原文件。" }
 }

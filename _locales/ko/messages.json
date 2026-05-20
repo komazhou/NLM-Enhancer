@@ -538,8 +538,8 @@
   "footerText": { "message": "NotebookLM을 위해 ❤️로 제작됨" },
   "btnMermaidDiagram": { "message": "다이어그램 보기" },
   "btnMermaidCode": { "message": "코드 보기" },
-  "featureBatchDelete": { "message": "소스 정리 도구" },
-  "featureBatchDeleteDesc": { "message": "사이드바 소스 패널에 소스 정리 버튼을 추가합니다. 일괄 삭제, 검색, 중복 제거, 일괄 이름 변경, 목록 내보내기, Drive 동기화를 지원합니다." },
+  "featureBatchDelete": { "message": "소스 관리" },
+  "featureBatchDeleteDesc": { "message": "사이드바 소스 패널에 소스 관리 버튼을 추가합니다. 일괄 삭제, 검색, 중복 제거, 일괄 이름 변경, 목록 내보내기, Drive 동기화를 지원합니다." },
   "batchDeleteBtnText": { "message": "소스 정리" },
   "batchDeleteSelectAll": { "message": "전체 선택" },
   "batchDeleteConfirm": { "message": "선택한 소스를 일괄 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다." },
@@ -589,5 +589,19 @@
     "placeholders": { "COUNT": { "content": "$1" } }
   },
   "sourceOrganizerSyncStarted": { "message": "Google Drive 동기화를 시작했습니다. 백그라운드에서 진행 중..." },
-  "sourceOrganizerSyncNoDrive": { "message": "동기화할 수 있는 Google Drive 소스를 찾지 못했습니다." }
+  "sourceOrganizerSyncNoDrive": { "message": "동기화할 수 있는 Google Drive 소스를 찾지 못했습니다." },
+  "sourceOrganizerMerge": { "message": "소스 병합" },
+  "mergeDialogTitle": { "message": "소스 자료 병합" },
+  "mergeStepConfig": { "message": "1. 설정" },
+  "mergeStepFetch": { "message": "2. 추출" },
+  "mergeStepPreview": { "message": "3. 미리보기" },
+  "mergeInputTitle": { "message": "병합 후 소스 이름" },
+  "mergeDeleteCheckbox": { "message": "병합 성공 후 기존 소스 자동 삭제" },
+  "mergeSourcesCount": { "message": "병합할 소스 $COUNT$개 선택됨", "placeholders": { "COUNT": { "content": "$1" } } },
+  "btnStartMerge": { "message": "추출 시작" },
+  "mergeProgress": { "message": "텍스트 추출 중 ($CURRENT$/$TOTAL$): $TITLE$", "placeholders": { "CURRENT": { "content": "$1" }, "TOTAL": { "content": "$2" }, "TITLE": { "content": "$3" } } },
+  "mergeTotalChars": { "message": "병합 후 총 글자 수: $CHARS$ 자 (한도의 $PERCENT$%)", "placeholders": { "CHARS": { "content": "$1" }, "PERCENT": { "content": "$2" } } },
+  "mergeSplitWarning": { "message": "⚠️ 글자 수가 45만 자를 초과했습니다. 자동으로 $PARTS$개의 문서로 분할하여 업로드합니다.", "placeholders": { "PARTS": { "content": "$1" } } },
+  "btnUploadAndClear": { "message": "자동 업로드 및 정리" },
+  "mergeFallbackTip": { "message": "업로드 시간 초과가 감지되었습니다. 병합된 텍스트 파일을 다운로드했습니다. 수동으로 업로드하고 정리해주세요." }
 }

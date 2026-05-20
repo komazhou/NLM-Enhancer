@@ -538,8 +538,8 @@
   "footerText": { "message": "NotebookLM のために ❤️ を込めて" },
   "btnMermaidDiagram": { "message": "図を表示" },
   "btnMermaidCode": { "message": "ソースを表示" },
-  "featureBatchDelete": { "message": "ソース整理ツール" },
-  "featureBatchDeleteDesc": { "message": "サイドバーのソースパネルに整理ボタンを追加します。一括削除、検索、重複削除、一括リネーム、リスト出力、Drive同期をサポートします。" },
+  "featureBatchDelete": { "message": "ソース管理" },
+  "featureBatchDeleteDesc": { "message": "サイドバーのソースパネルに管理ボタンを追加します。一括削除、検索、重複削除、一括リネーム、リスト出力、Drive同期をサポートします。" },
   "batchDeleteBtnText": { "message": "ソース整理" },
   "batchDeleteSelectAll": { "message": "すべて選択" },
   "batchDeleteConfirm": { "message": "選択したソースを一括削除してもよろしいですか？この操作は取り消せません。" },
@@ -589,5 +589,19 @@
     "placeholders": { "COUNT": { "content": "$1" } }
   },
   "sourceOrganizerSyncStarted": { "message": "Google Drive の同期を開始しました。バックグラウンドで処理中です..." },
-  "sourceOrganizerSyncNoDrive": { "message": "同期可能な Google Drive のソースが見つかりませんでした。" }
+  "sourceOrganizerSyncNoDrive": { "message": "同期可能な Google Drive のソースが見つかりませんでした。" },
+  "sourceOrganizerMerge": { "message": "ソース合併" },
+  "mergeDialogTitle": { "message": "ソース資料の合併" },
+  "mergeStepConfig": { "message": "1. 設定" },
+  "mergeStepFetch": { "message": "2. 抽出" },
+  "mergeStepPreview": { "message": "3. プレビュー" },
+  "mergeInputTitle": { "message": "合併後のソース名" },
+  "mergeDeleteCheckbox": { "message": "合併成功後に元のソースを自動削除する" },
+  "mergeSourcesCount": { "message": "合併するソースを $COUNT$ 個選択中", "placeholders": { "COUNT": { "content": "$1" } } },
+  "btnStartMerge": { "message": "抽出を開始" },
+  "mergeProgress": { "message": "テキストを抽出中 ($CURRENT$/$TOTAL$): $TITLE$", "placeholders": { "CURRENT": { "content": "$1" }, "TOTAL": { "content": "$2" }, "TITLE": { "content": "$3" } } },
+  "mergeTotalChars": { "message": "合併後の総文字数: $CHARS$ 文字 (上限の $PERCENT$%)", "placeholders": { "CHARS": { "content": "$1" }, "PERCENT": { "content": "$2" } } },
+  "mergeSplitWarning": { "message": "⚠️ 文字数が45万字を超えています。自動的に $PARTS$ 個の文書に分割してアップロードします。", "placeholders": { "PARTS": { "content": "$1" } } },
+  "btnUploadAndClear": { "message": "自動アップロードとクリーンアップ" },
+  "mergeFallbackTip": { "message": "アップロードのタイムアウトを検出しました。合併されたテキストファイルをダウンロードしました。手動でアップロードしてクリーンアップしてください。" }
 }
