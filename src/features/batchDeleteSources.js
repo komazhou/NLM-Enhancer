@@ -1093,6 +1093,26 @@ NLM.BatchDelete = (() => {
     
     let selectedSet = new Set(sources.map(s => s.title));
 
+    // 动态提取后缀名并去重（排除 pdf）
+    const detectedExtensions = new Set();
+    sources.forEach(s => {
+      const title = (s.title || '').trim().toLowerCase();
+      const dotIdx = title.lastIndexOf('.');
+      if (dotIdx > 0 && dotIdx < title.length - 1) {
+        const ext = title.slice(dotIdx + 1);
+        if (/^[a-z0-9]{2,5}$/.test(ext)) {
+          if (ext !== 'pdf') {
+            detectedExtensions.add(ext);
+          }
+        }
+      }
+    });
+
+    let extFilterHtml = '';
+    detectedExtensions.forEach(ext => {
+      extFilterHtml += `\n              <div class="nlm-filter-option" data-type="ext-${ext}">${ext.toUpperCase()} 文档</div>`;
+    });
+
     overlay.innerHTML = `
       <div class="nlm-delete-sources-modal">
         <div class="nlm-delete-sources-modal-header">
@@ -1122,8 +1142,7 @@ NLM.BatchDelete = (() => {
               <div class="nlm-filter-option" data-type="pdf">${NLM.i18n.get('batchDeleteFilterPDF')}</div>
               <div class="nlm-filter-option" data-type="drive">${NLM.i18n.get('batchDeleteFilterDrive')}</div>
               <div class="nlm-filter-option" data-type="link">${NLM.i18n.get('batchDeleteFilterLink')}</div>
-              <div class="nlm-filter-option" data-type="youtube">${NLM.i18n.get('batchDeleteFilterYoutube')}</div>
-              <div class="nlm-filter-option" data-type="text">${NLM.i18n.get('batchDeleteFilterText')}</div>
+              <div class="nlm-filter-option" data-type="youtube">${NLM.i18n.get('batchDeleteFilterYoutube')}</div>${extFilterHtml}
             </div>
           </div>
           
@@ -1608,7 +1627,17 @@ NLM.BatchDelete = (() => {
         const type = getSourceType(source);
 
         const matchesQuery = title.includes(q);
-        const matchesType = activeFilterType === 'all' || type === activeFilterType;
+        
+        let matchesType = false;
+        if (activeFilterType === 'all') {
+          matchesType = true;
+        } else if (activeFilterType.startsWith('ext-')) {
+          const targetExt = activeFilterType.slice(4);
+          const fileTitle = (source.title || '').trim().toLowerCase();
+          matchesType = fileTitle.endsWith('.' + targetExt);
+        } else {
+          matchesType = (type === activeFilterType);
+        }
 
         if (matchesQuery && matchesType) {
           item.style.display = '';

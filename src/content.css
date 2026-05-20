@@ -3535,5 +3535,64 @@ body.nlm-bulk-deleting-in-progress .cdk-overlay-pane {
   border: 1px solid rgba(52, 199, 89, 0.1) !important;
 }
 
+/* 下拉菜单统一美化 (Apple 风格) */
+.nlm-filter-dropdown {
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1) !important;
+  width: 150px !important;
+  max-height: 280px !important;
+  overflow-y: auto !important;
+  padding: 5px !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-filter-dropdown {
+    background: rgba(45, 45, 45, 0.85) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3) !important;
+  }
+}
+
+.nlm-filter-option {
+  border-radius: 6px !important;
+  padding: 7px 12px !important;
+  color: #1d1d1f !important;
+  font-weight: 400 !important;
+  transition: all 0.15s ease !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-filter-option {
+    color: #e8eaed !important;
+  }
+}
+
+.nlm-filter-option:hover {
+  background: rgba(0, 0, 0, 0.04) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-filter-option:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+  }
+}
+
+.nlm-filter-option.active {
+  background: rgba(0, 113, 227, 0.08) !important;
+  color: #0071e3 !important;
+  font-weight: 500 !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-filter-option.active {
+    background: rgba(41, 151, 255, 0.15) !important;
+    color: #2997ff !important;
+  }
+}
+
 
 
