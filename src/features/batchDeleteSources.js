@@ -1138,13 +1138,13 @@ NLM.BatchDelete = (() => {
               </svg>
               <span>${NLM.i18n.get('sourceOrganizerDeduplicate')}</span>
             </button>
-            <button class="nlm-org-btn nlm-org-btn-sync" type="button">
+            <button class="nlm-org-btn nlm-org-btn-sync" type="button" style="display: none;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
                 <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
               </svg>
               <span>${NLM.i18n.get('sourceOrganizerSync')}</span>
             </button>
-            <button class="nlm-org-btn nlm-org-btn-rename" type="button">
+            <button class="nlm-org-btn nlm-org-btn-rename" type="button" style="display: none;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
                 <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
               </svg>
@@ -1388,7 +1388,7 @@ NLM.BatchDelete = (() => {
             </div>
 
             <div class="nlm-delete-sources-modal-footer" style="padding: 12px 0 0 0; border-top: 1px solid rgba(0,0,0,0.06); display: flex; justify-content: space-between; gap: 12px; flex-shrink: 0; box-sizing: border-box;">
-              <button class="nlm-btn-secondary nlm-dup-rescan-btn" type="button">${NLM.i18n.get('dupScanBtnRescan')}</button>
+              <button class="nlm-btn-secondary nlm-dup-rescan-btn" type="button" style="display: none;">${NLM.i18n.get('dupScanBtnRescan')}</button>
               <div style="flex: 1;"></div>
               <button class="nlm-btn-secondary nlm-dup-back-to-main-btn" type="button">${NLM.i18n.get('dupScanBtnBackToMain')}</button>
               <button class="nlm-btn-destructive nlm-dup-clean-selected-btn" type="button">
@@ -1523,7 +1523,10 @@ NLM.BatchDelete = (() => {
 
       overlay.querySelector('.nlm-delete-sources-modal').appendChild(dupScanContainer);
 
-      renderDupConfigView(mainBody, mainFooter);
+      // 直接以 90% 相似度阈值执行快速查重并渲染结果视图
+      const threshold = 0.90;
+      const groups = computeDuplicateGroups(sources, threshold);
+      renderDupResultsView(groups, threshold, mainBody, mainFooter);
     };
 
     // 2. 同步 Drive

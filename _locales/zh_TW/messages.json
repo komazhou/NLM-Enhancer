@@ -566,7 +566,7 @@
     } 
   },
   "sourceOrganizerTooltip": { "message": "管理與整理來源" },
-  "sourceOrganizerDeduplicate": { "message": "智能去重" },
+  "sourceOrganizerDeduplicate": { "message": "去重" },
   "sourceOrganizerSync": { "message": "同步 Drive" },
   "sourceOrganizerRename": { "message": "批量命名" },
   "sourceOrganizerExport": { "message": "匯出清單" },
