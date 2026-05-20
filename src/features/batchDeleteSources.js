@@ -1515,7 +1515,8 @@ NLM.BatchDelete = (() => {
       dupScanContainer.style.cssText = `
         display: flex;
         flex-direction: column;
-        height: 520px;
+        flex: 1;
+        min-height: 0;
         padding: 20px 24px;
         box-sizing: border-box;
       `;
