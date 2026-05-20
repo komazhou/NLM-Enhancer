@@ -1603,15 +1603,20 @@ NLM.BatchDelete = (() => {
       }
     };
 
-    // 4. 导出清单
+    // 4. 导出清单 (只针对可见且勾选的项目)
     exportBtn.onclick = () => {
-      const selectedTitles = Array.from(selectedSet);
-      if (selectedTitles.length === 0) {
-        alert('请先勾选需要导出的来源。');
+      const visibleSelectedTitles = listItems
+        .filter(item => item.style.display !== 'none')
+        .filter(item => item.querySelector('.nlm-item-cb').checked)
+        .map(item => item.dataset.title);
+
+      if (visibleSelectedTitles.length === 0) {
+        alert('请先勾选需要导出的可见来源。');
         return;
       }
 
-      const selectedSources = sources.filter(s => selectedSet.has(s.title));
+      const visibleSelectedSet = new Set(visibleSelectedTitles);
+      const selectedSources = sources.filter(s => visibleSelectedSet.has(s.title));
       
       let md = `# NotebookLM Sources Export\n\n`;
       selectedSources.forEach((s, idx) => {
@@ -1725,14 +1730,15 @@ NLM.BatchDelete = (() => {
       const visibleItems = listItems.filter(item => item.style.display !== 'none');
       const visibleCbs = visibleItems.map(item => item.querySelector('.nlm-item-cb'));
       const visibleCheckedCount = visibleCbs.filter(cb => cb.checked).length;
+      const visibleTotalCount = visibleItems.length;
 
-      if (visibleItems.length === 0) {
+      if (visibleTotalCount === 0) {
         selectAllCb.checked = false;
         selectAllCb.indeterminate = false;
       } else if (visibleCheckedCount === 0) {
         selectAllCb.checked = false;
         selectAllCb.indeterminate = false;
-      } else if (visibleCheckedCount === visibleItems.length) {
+      } else if (visibleCheckedCount === visibleTotalCount) {
         selectAllCb.checked = true;
         selectAllCb.indeterminate = false;
       } else {
@@ -1740,21 +1746,24 @@ NLM.BatchDelete = (() => {
         selectAllCb.indeterminate = true;
       }
 
-      const totalSelected = selectedSet.size;
-      selectAllLabel.textContent = NLM.i18n.get('batchDeleteSelectedCount', [totalSelected.toString(), sources.length.toString()]);
-      confirmDeleteBtn.textContent = NLM.i18n.get('batchDeleteConfirmBtn', [totalSelected.toString()]);
+      selectAllLabel.textContent = NLM.i18n.get('batchDeleteSelectedCount', [visibleCheckedCount.toString(), visibleTotalCount.toString()]);
+      confirmDeleteBtn.textContent = NLM.i18n.get('batchDeleteConfirmBtn', [visibleCheckedCount.toString()]);
       
-      if (totalSelected > 0) {
+      if (visibleCheckedCount > 0) {
         confirmDeleteBtn.removeAttribute('disabled');
       } else {
         confirmDeleteBtn.setAttribute('disabled', 'true');
       }
     }
 
-    // 确认物理删除
+    // 确认物理删除 (只针对可见且勾选的项目)
     confirmDeleteBtn.onclick = async () => {
-      const selectedTitles = Array.from(selectedSet);
-      if (selectedTitles.length === 0) return;
+      const visibleSelectedTitles = listItems
+        .filter(item => item.style.display !== 'none')
+        .filter(item => item.querySelector('.nlm-item-cb').checked)
+        .map(item => item.dataset.title);
+
+      if (visibleSelectedTitles.length === 0) return;
 
       if (!confirm(NLM.i18n.get('batchDeleteConfirm'))) return;
 
@@ -1762,7 +1771,7 @@ NLM.BatchDelete = (() => {
       closeModal();
 
       try {
-        await executeBatchDeleteSequence(panel, selectedTitles, (current, total, title) => {
+        await executeBatchDeleteSequence(panel, visibleSelectedTitles, (current, total, title) => {
           // 在左下角渲染转圈进度条
           showFloatingProgress(current, total, title);
         });
