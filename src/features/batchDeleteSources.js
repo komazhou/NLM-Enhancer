@@ -953,7 +953,7 @@ NLM.BatchDelete = (() => {
    */
   function getSourceType(s) {
     if (!s) return 'text';
-    const title = (s.title || '').toLowerCase();
+    const title = (s.title || '').trim().toLowerCase();
     const icon = (s.icon || '').toLowerCase();
 
     // 1. PDF
@@ -985,7 +985,13 @@ NLM.BatchDelete = (() => {
       return 'link';
     }
 
-    // 5. 文本及其他
+    // 5. 其他带特定文件后缀的类型（PDF 已经在步骤 1 处理了）
+    const extMatch = title.match(/\.([a-zA-Z0-9]+)$/);
+    if (extMatch) {
+      return 'ext-' + extMatch[1];
+    }
+
+    // 6. 文本及其他 (无后缀)
     return 'text';
   }
 
@@ -1093,24 +1099,31 @@ NLM.BatchDelete = (() => {
     
     let selectedSet = new Set(sources.map(s => s.title));
 
-    // 动态提取后缀名并去重（排除 pdf）
-    const detectedExtensions = new Set();
+    // 动态提取当前所有来源文件的后缀名（排除 pdf）
+    const dynamicExts = new Set();
     sources.forEach(s => {
       const title = (s.title || '').trim().toLowerCase();
-      const dotIdx = title.lastIndexOf('.');
-      if (dotIdx > 0 && dotIdx < title.length - 1) {
-        const ext = title.slice(dotIdx + 1);
-        if (/^[a-z0-9]{2,5}$/.test(ext)) {
-          if (ext !== 'pdf') {
-            detectedExtensions.add(ext);
-          }
+      const extMatch = title.match(/\.([a-zA-Z0-9]+)$/);
+      if (extMatch) {
+        const ext = extMatch[1];
+        if (ext !== 'pdf') {
+          dynamicExts.add(ext);
         }
       }
     });
 
-    let extFilterHtml = '';
-    detectedExtensions.forEach(ext => {
-      extFilterHtml += `\n              <div class="nlm-filter-option" data-type="ext-${ext}">${ext.toUpperCase()} 文档</div>`;
+    let filterOptionsHtml = `
+      <div class="nlm-filter-option active" data-type="all">${NLM.i18n.get('batchDeleteFilterAll')}</div>
+      <div class="nlm-filter-option" data-type="pdf">${NLM.i18n.get('batchDeleteFilterPDF')}</div>
+      <div class="nlm-filter-option" data-type="drive">${NLM.i18n.get('batchDeleteFilterDrive')}</div>
+      <div class="nlm-filter-option" data-type="link">${NLM.i18n.get('batchDeleteFilterLink')}</div>
+      <div class="nlm-filter-option" data-type="youtube">${NLM.i18n.get('batchDeleteFilterYoutube')}</div>
+    `;
+
+    dynamicExts.forEach(ext => {
+      filterOptionsHtml += `
+        <div class="nlm-filter-option" data-type="ext-${ext}">${ext.toUpperCase()}</div>
+      `;
     });
 
     overlay.innerHTML = `
@@ -1138,11 +1151,7 @@ NLM.BatchDelete = (() => {
               </svg>
             </button>
             <div class="nlm-filter-dropdown nlm-hidden">
-              <div class="nlm-filter-option active" data-type="all">${NLM.i18n.get('batchDeleteFilterAll')}</div>
-              <div class="nlm-filter-option" data-type="pdf">${NLM.i18n.get('batchDeleteFilterPDF')}</div>
-              <div class="nlm-filter-option" data-type="drive">${NLM.i18n.get('batchDeleteFilterDrive')}</div>
-              <div class="nlm-filter-option" data-type="link">${NLM.i18n.get('batchDeleteFilterLink')}</div>
-              <div class="nlm-filter-option" data-type="youtube">${NLM.i18n.get('batchDeleteFilterYoutube')}</div>${extFilterHtml}
+              ${filterOptionsHtml}
             </div>
           </div>
           
@@ -1627,17 +1636,7 @@ NLM.BatchDelete = (() => {
         const type = getSourceType(source);
 
         const matchesQuery = title.includes(q);
-        
-        let matchesType = false;
-        if (activeFilterType === 'all') {
-          matchesType = true;
-        } else if (activeFilterType.startsWith('ext-')) {
-          const targetExt = activeFilterType.slice(4);
-          const fileTitle = (source.title || '').trim().toLowerCase();
-          matchesType = fileTitle.endsWith('.' + targetExt);
-        } else {
-          matchesType = (type === activeFilterType);
-        }
+        const matchesType = activeFilterType === 'all' || type === activeFilterType;
 
         if (matchesQuery && matchesType) {
           item.style.display = '';
