@@ -176,6 +176,33 @@ NLM.BatchDelete = (() => {
   }
 
   /**
+   * 寻找“添加来源”按钮（支持多国语言文本模糊匹配）
+   */
+  function findAddSourceButton() {
+    const buttons = document.querySelectorAll('button');
+    for (const btn of buttons) {
+      const text = (btn.textContent || btn.innerText || '').trim().toLowerCase();
+      if (
+        text.includes('添加来源') || 
+        text.includes('添加源') || 
+        text.includes('新增来源') || 
+        text.includes('來源') ||
+        (text.includes('add') && text.includes('source')) ||
+        (text.includes('add') && text.includes('fuente')) ||
+        text.includes('añadir fuente') ||
+        text.includes('agregar fuente') ||
+        text.includes('追加') || // 日文
+        text.includes('추가')    // 韩文
+      ) {
+        if (btn.offsetWidth > 0 && btn.offsetHeight > 0) {
+          return btn;
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
    * 启发式定位：寻找源资料面板容器
    */
   function findPanelContainer() {
@@ -183,7 +210,37 @@ NLM.BatchDelete = (() => {
     const el = document.querySelector('.source-panel, .sources-list-container, .sources-panel');
     if (el) return el;
 
-    // 2. 备选：寻找 aside 等侧边栏元素，并通过其内部是否包含典型标题来验证
+    // 2. 特征反向定位法：寻找“添加来源”按钮，并向上回溯找到包容标题的容器
+    const addSourceBtn = findAddSourceButton();
+    if (addSourceBtn) {
+      let current = addSourceBtn.parentElement;
+      while (current && current !== document.body) {
+        const header = current.querySelector('h2, h3, .sources-title, .title, .panel-header-content, [class*="title"], [class*="header"]');
+        if (header) {
+          const text = (header.textContent || header.innerText || '').trim();
+          if (
+            text === '来源' || text === 'Sources' || text === '來源' || 
+            text.includes('Source') || text.includes('源') || text.includes('来源') ||
+            text.includes('來源') || text.includes('ソース') || text.includes('소스') ||
+            text.includes('Fuente')
+          ) {
+            return current;
+          }
+        }
+        current = current.parentElement;
+      }
+      
+      // 兜底：如果没找到包含特定标题的容器，寻找最近的 aside 等侧栏元素
+      const asideFallback = addSourceBtn.closest('aside, [role="complementary"], [role="navigation"]');
+      if (asideFallback) return asideFallback;
+
+      // 若连 aside 都没有，直接返回它的二级父节点
+      if (addSourceBtn.parentElement && addSourceBtn.parentElement.parentElement) {
+        return addSourceBtn.parentElement.parentElement;
+      }
+    }
+
+    // 3. 备选：寻找 aside 等侧边栏元素，并通过其内部是否包含典型标题来验证
     const aside = document.querySelector('aside, [role="navigation"] .sources-list, aside .sources-list, [role="complementary"]');
     if (aside) {
       const header = aside.querySelector('h2, h3, .sources-title, .title, .panel-header-content, [class*="title"], [class*="header"]');
@@ -200,8 +257,37 @@ NLM.BatchDelete = (() => {
       return aside;
     }
 
-    // 3. 终极兜底
+    // 4. 终极兜底
     return document.querySelector(NLM_SELECTORS.panelContainer);
+  }
+
+  /**
+   * 智能定位侧栏内的“来源”标题元素，用于挂载操作按钮
+   */
+  function findHeaderElement(panel) {
+    if (!panel) return null;
+
+    // 1. 优先尝试标准的 CSS 选择器
+    const standardHeader = panel.querySelector('.panel-header-content, h2, h3, .sources-title, .title');
+    if (standardHeader) return standardHeader;
+
+    // 2. 文本特征模糊匹配：在 panel 内部寻找短文本中包含“来源/Sources”的元素
+    const elements = panel.querySelectorAll('div, span, h1, h2, h3, h4, h5, h6');
+    for (const el of elements) {
+      const text = (el.textContent || el.innerText || '').trim();
+      // 标题一般字数很少（小于 10 个字）且是物理可见的
+      if (text.length > 0 && text.length < 10) {
+        if (
+          text === '来源' || text === 'Sources' || text === '來源' || 
+          text === 'ソース' || text === '소스' || text === 'Fuentes' || text === 'Fuente'
+        ) {
+          if (el.offsetWidth > 0 && el.offsetHeight > 0) {
+            return el;
+          }
+        }
+      }
+    }
+    return null;
   }
 
   /**
@@ -1664,7 +1750,7 @@ NLM.BatchDelete = (() => {
   function injectDeleteButton(panel) {
     if (panel.querySelector('.nlm-delete-sources-btn')) return;
 
-    const headerContent = panel.querySelector('.panel-header-content, h2, h3, .sources-title, .title');
+    const headerContent = findHeaderElement(panel);
     let actionsContainer = null;
     
     if (headerContent) {
@@ -1676,6 +1762,11 @@ NLM.BatchDelete = (() => {
       }
     } else {
       // 强壮兜底：如果找不到官方 header，直接将动作容器绝对定位挂载到 panel 的右上角
+      const computedStyle = window.getComputedStyle(panel);
+      if (computedStyle.position === 'static') {
+        panel.style.position = 'relative';
+      }
+      
       actionsContainer = panel.querySelector('.nlm-header-actions');
       if (!actionsContainer) {
         actionsContainer = document.createElement('div');
