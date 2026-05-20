@@ -1409,16 +1409,21 @@ NLM.BatchDelete = (() => {
 
         const backToMainBtn = dupScanContainer.querySelector('.nlm-dup-back-to-main-btn');
         backToMainBtn.onclick = () => {
+          // 1. 先清空所有的选中集合与页面 checkbox 状态
+          selectedSet.clear();
+          listItems.forEach(item => {
+            const cb = item.querySelector('.nlm-item-cb');
+            if (cb) cb.checked = false;
+          });
+
+          // 2. 仅仅勾选查重后被标记为 remove (需清理) 的项
           groups.forEach(g => {
             g.items.forEach(it => {
-              const title = it.source.title;
-              const cb = overlay.querySelector(`#nlm-src-cb-${it.originalIndex}`);
               if (it.action === 'remove') {
+                const title = it.source.title;
+                const cb = overlay.querySelector(`#nlm-src-cb-${it.originalIndex}`);
                 selectedSet.add(title);
                 if (cb) cb.checked = true;
-              } else {
-                selectedSet.delete(title);
-                if (cb) cb.checked = false;
               }
             });
           });
