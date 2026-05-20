@@ -95,9 +95,6 @@ NLM.BatchDelete = (() => {
   }
 
   /**
-   * 智能多级回退匹配算法：寻找 Google 原生确认删除弹窗中的“确认/删除”按钮
-   */
-  /**
    * 强力模拟点击：分发完整的 mousedown/mouseup/click 事件，确保 100% 触发 Angular/React 的事件处理器
    */
   function simulateClick(element) {
@@ -1257,71 +1254,7 @@ NLM.BatchDelete = (() => {
     // 1. 智能去重
     let dupScanContainer = null;
 
-    function renderDupConfigView(mainBody, mainFooter) {
-      dupScanContainer.innerHTML = `
-        <div class="nlm-dup-config-view">
-          <div class="nlm-dup-view-title">${NLM.i18n.get('sourceOrganizerDeduplicate')}</div>
-          <p class="nlm-dup-view-subtitle">${NLM.i18n.get('dupScanSubtitle')}</p>
-          
-          <div class="nlm-dup-mode-card active" data-mode="fast">
-            <div class="nlm-dup-mode-radio">
-              <div class="nlm-radio-dot"></div>
-            </div>
-            <div class="nlm-dup-mode-info">
-              <div class="nlm-dup-mode-name">${NLM.i18n.get('dupScanFastMode')}</div>
-              <div class="nlm-dup-mode-desc">${NLM.i18n.get('dupScanFastDesc')}</div>
-            </div>
-          </div>
 
-          <div class="nlm-dup-mode-card disabled" data-mode="deep" title="${NLM.i18n.get('dupScanDeepDisabledTip')}">
-            <div class="nlm-dup-mode-radio">
-              <div class="nlm-radio-dot"></div>
-            </div>
-            <div class="nlm-dup-mode-info">
-              <div class="nlm-dup-mode-name">${NLM.i18n.get('dupScanDeepMode')}</div>
-              <div class="nlm-dup-mode-desc">${NLM.i18n.get('dupScanDeepDesc')}</div>
-            </div>
-          </div>
-
-          <div class="nlm-dup-slider-container">
-            <div class="nlm-dup-slider-label">
-              <span>${NLM.i18n.get('dupScanThresholdLabel')}</span>
-              <span class="nlm-slider-val">90%</span>
-            </div>
-            <input type="range" class="nlm-dup-similarity-slider" min="50" max="100" value="90">
-            <div class="nlm-dup-slider-tip">${NLM.i18n.get('dupScanThresholdTip')}</div>
-          </div>
-
-          <div style="flex: 1;"></div>
-
-          <div class="nlm-delete-sources-modal-footer" style="padding: 12px 0 0 0; border-top: 1px solid rgba(0,0,0,0.06); display: flex; justify-content: flex-end; gap: 12px;">
-            <button class="nlm-btn-secondary nlm-dup-back-btn" type="button">${NLM.i18n.get('dupScanBtnBack')}</button>
-            <button class="nlm-btn-primary nlm-dup-start-btn" type="button">${NLM.i18n.get('dupScanBtnStart')}</button>
-          </div>
-        </div>
-      `;
-
-      const backBtn = dupScanContainer.querySelector('.nlm-dup-back-btn');
-      const startBtn = dupScanContainer.querySelector('.nlm-dup-start-btn');
-      const slider = dupScanContainer.querySelector('.nlm-dup-similarity-slider');
-      const sliderVal = dupScanContainer.querySelector('.nlm-slider-val');
-
-      slider.oninput = () => {
-        sliderVal.textContent = `${slider.value}%`;
-      };
-
-      backBtn.onclick = () => {
-        dupScanContainer.remove();
-        mainBody.style.display = '';
-        mainFooter.style.display = '';
-      };
-
-      startBtn.onclick = () => {
-        const threshold = parseInt(slider.value, 10) / 100;
-        const groups = computeDuplicateGroups(sources, threshold);
-        renderDupResultsView(groups, threshold, mainBody, mainFooter);
-      };
-    }
 
     function renderDupResultsView(groups, threshold, mainBody, mainFooter) {
       let currentStrategy = 'oldest';
@@ -1469,7 +1402,9 @@ NLM.BatchDelete = (() => {
 
         const rescanBtn = dupScanContainer.querySelector('.nlm-dup-rescan-btn');
         rescanBtn.onclick = () => {
-          renderDupConfigView(mainBody, mainFooter);
+          const threshold = 0.90;
+          const groups = computeDuplicateGroups(sources, threshold);
+          renderDupResultsView(groups, threshold, mainBody, mainFooter);
         };
 
         const backToMainBtn = dupScanContainer.querySelector('.nlm-dup-back-to-main-btn');
