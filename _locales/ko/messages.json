@@ -603,5 +603,12 @@
   "mergeTotalChars": { "message": "병합 후 총 글자 수: $CHARS$ 자 (한도의 $PERCENT$%)", "placeholders": { "CHARS": { "content": "$1" }, "PERCENT": { "content": "$2" } } },
   "mergeSplitWarning": { "message": "⚠️ 글자 수가 45만 자를 초과했습니다. 자동으로 $PARTS$개의 문서로 분할하여 업로드합니다.", "placeholders": { "PARTS": { "content": "$1" } } },
   "btnUploadAndClear": { "message": "자동 업로드 및 정리" },
-  "mergeFallbackTip": { "message": "업로드 시간 초과가 감지되었습니다. 병합된 텍스트 파일을 다운로드했습니다. 수동으로 업로드하고 정리해주세요." }
+  "mergeFallbackTip": { "message": "업로드 시간 초과가 감지되었습니다. 병합된 텍스트 파일을 다운로드했습니다. 수동으로 업로드하고 정리해주세요." },
+  "featureSourceCitation": { "message": "소스 인용" },
+  "featureSourceCitationDesc": { "message": "소스 문서 이름을 빠르게 인용하여 대화에서 정확한 참고 소스를 지정합니다" },
+  "sourceCitationTitle": { "message": "소스 인용" },
+  "sourceCitationPanelTitle": { "message": "📎 소스 인용" },
+  "sourceCitationSearchPlaceholder": { "message": "소스 검색..." },
+  "sourceCitationEmpty": { "message": "감지된 소스 없음" },
+  "sourceCitationInserted": { "message": "✓ 소스 인용 삽입됨" }
 }

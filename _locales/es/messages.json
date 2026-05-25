@@ -603,5 +603,12 @@
   "mergeTotalChars": { "message": "Total de caracteres: $CHARS$ ($PERCENT$% del límite)", "placeholders": { "CHARS": { "content": "$1" }, "PERCENT": { "content": "$2" } } },
   "mergeSplitWarning": { "message": "⚠️ Supera los 450k caracteres. Se dividirá en $PARTS$ documentos para subir.", "placeholders": { "PARTS": { "content": "$1" } } },
   "btnUploadAndClear": { "message": "Subir automáticamente y limpiar" },
-  "mergeFallbackTip": { "message": "Se detectó tiempo de espera en la subida. Archivo de texto combinado descargado. Por favor, suba y limpie manualmente." }
+  "mergeFallbackTip": { "message": "Se detectó tiempo de espera en la subida. Archivo de texto combinado descargado. Por favor, suba y limpie manualmente." },
+  "featureSourceCitation": { "message": "Cita de fuentes" },
+  "featureSourceCitationDesc": { "message": "Cite rápidamente los nombres de las fuentes para hacer referencia precisa a ellas en las conversaciones" },
+  "sourceCitationTitle": { "message": "Citar fuente" },
+  "sourceCitationPanelTitle": { "message": "📎 Citar fuente" },
+  "sourceCitationSearchPlaceholder": { "message": "Buscar fuentes..." },
+  "sourceCitationEmpty": { "message": "No se detectaron fuentes" },
+  "sourceCitationInserted": { "message": "✓ Cita de fuente insertada" }
 }

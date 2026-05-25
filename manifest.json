@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.8.3.25",
+  "version": "1.8.4.26",
   "description": "__MSG_extDesc__",
   "default_locale": "en",
   "icons": {
@@ -63,6 +63,7 @@
         "src/features/videoWatermark.js",
         "src/features/updateNotifier.js",
         "src/features/batchDeleteSources.js",
+        "src/features/sourceCitation.js",
         "src/content.js"
       ],
       "css": [

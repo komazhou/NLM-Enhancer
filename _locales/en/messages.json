@@ -638,5 +638,12 @@
   "mergeTotalChars": { "message": "Total Characters: $CHARS$ ($PERCENT$% of limit)", "placeholders": { "CHARS": { "content": "$1" }, "PERCENT": { "content": "$2" } } },
   "mergeSplitWarning": { "message": "⚠️ Exceeded 450K chars. Will be split into $PARTS$ documents to upload.", "placeholders": { "PARTS": { "content": "$1" } } },
   "btnUploadAndClear": { "message": "Auto Upload & Clean" },
-  "mergeFallbackTip": { "message": "Upload timeout detected. Merged text file downloaded. Please upload and clean manually." }
+  "mergeFallbackTip": { "message": "Upload timeout detected. Merged text file downloaded. Please upload and clean manually." },
+  "featureSourceCitation": { "message": "Source Citation" },
+  "featureSourceCitationDesc": { "message": "Quickly cite source names to precisely reference sources in conversations" },
+  "sourceCitationTitle": { "message": "Cite Source" },
+  "sourceCitationPanelTitle": { "message": "📎 Cite Source" },
+  "sourceCitationSearchPlaceholder": { "message": "Search sources..." },
+  "sourceCitationEmpty": { "message": "No sources detected" },
+  "sourceCitationInserted": { "message": "✓ Source citation inserted" }
 }

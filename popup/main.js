@@ -105,6 +105,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     questionHistoryEnabled: true,
     videoWatermarkEnabled: true,
     batchDeleteEnabled: true,
+    sourceCitationEnabled: true,
     formulaCopyFormat: 'latex',
     chatWidthPercent: 70,
     fontSizePercent: 100,

@@ -603,5 +603,12 @@
   "mergeTotalChars": { "message": "合併後の総文字数: $CHARS$ 文字 (上限の $PERCENT$%)", "placeholders": { "CHARS": { "content": "$1" }, "PERCENT": { "content": "$2" } } },
   "mergeSplitWarning": { "message": "⚠️ 文字数が45万字を超えています。自動的に $PARTS$ 個の文書に分割してアップロードします。", "placeholders": { "PARTS": { "content": "$1" } } },
   "btnUploadAndClear": { "message": "自動アップロードとクリーンアップ" },
-  "mergeFallbackTip": { "message": "アップロードのタイムアウトを検出しました。合併されたテキストファイルをダウンロードしました。手動でアップロードしてクリーンアップしてください。" }
+  "mergeFallbackTip": { "message": "アップロードのタイムアウトを検出しました。合併されたテキストファイルをダウンロードしました。手動でアップロードしてクリーンアップしてください。" },
+  "featureSourceCitation": { "message": "ソース引用" },
+  "featureSourceCitationDesc": { "message": "ソースドキュメント名を素早く引用し、対話での参照ソースを正確に指定します" },
+  "sourceCitationTitle": { "message": "ソース引用" },
+  "sourceCitationPanelTitle": { "message": "📎 ソース引用" },
+  "sourceCitationSearchPlaceholder": { "message": "ソースを検索..." },
+  "sourceCitationEmpty": { "message": "ソースが検出されませんでした" },
+  "sourceCitationInserted": { "message": "✓ ソース引用が挿入されました" }
 }

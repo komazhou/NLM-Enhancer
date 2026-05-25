@@ -633,5 +633,12 @@
   "mergeTotalChars": { "message": "合并后总字数: $CHARS$ 字 ($PERCENT$% 额度)", "placeholders": { "CHARS": { "content": "$1" }, "PERCENT": { "content": "$2" } } },
   "mergeSplitWarning": { "message": "⚠️ 字符数已超过 45 万字上限，将自动切分为 $PARTS$ 个文档依次上传。", "placeholders": { "PARTS": { "content": "$1" } } },
   "btnUploadAndClear": { "message": "一键自动上传并清理" },
-  "mergeFallbackTip": { "message": "检测到上传操作超时。已为您自动下载合并后的 `.txt` 文件，您可以手动将其粘贴上传并清理原文件。" }
+  "mergeFallbackTip": { "message": "检测到上传操作超时。已为您自动下载合并后的 `.txt` 文件，您可以手动将其粘贴上传并清理原文件。" },
+  "featureSourceCitation": { "message": "来源引用" },
+  "featureSourceCitationDesc": { "message": "快捷引用来源文档名称，精准指定对话中的参考来源" },
+  "sourceCitationTitle": { "message": "来源引用" },
+  "sourceCitationPanelTitle": { "message": "📎 来源引用" },
+  "sourceCitationSearchPlaceholder": { "message": "搜索来源..." },
+  "sourceCitationEmpty": { "message": "未检测到任何来源" },
+  "sourceCitationInserted": { "message": "✓ 已插入来源引用" }
 }
