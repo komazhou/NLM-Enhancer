@@ -610,5 +610,7 @@
   "sourceCitationPanelTitle": { "message": "📎 ソース引用" },
   "sourceCitationSearchPlaceholder": { "message": "ソースを検索..." },
   "sourceCitationEmpty": { "message": "ソースが検出されませんでした" },
-  "sourceCitationInserted": { "message": "✓ ソース引用が挿入されました" }
+  "sourceCitationInserted": { "message": "✓ ソース引用が挿入されました" },
+  "featureMermaid": { "message": "Mermaidプレビュー" },
+  "featureMermaidDesc": { "message": "メッセージ内のMermaid構文を自動的に検出し、ビジュアルダイアグラムとしてレンダリングします" }
 }

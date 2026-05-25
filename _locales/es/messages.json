@@ -610,5 +610,7 @@
   "sourceCitationPanelTitle": { "message": "📎 Citar fuente" },
   "sourceCitationSearchPlaceholder": { "message": "Buscar fuentes..." },
   "sourceCitationEmpty": { "message": "No se detectaron fuentes" },
-  "sourceCitationInserted": { "message": "✓ Cita de fuente insertada" }
+  "sourceCitationInserted": { "message": "✓ Cita de fuente insertada" },
+  "featureMermaid": { "message": "Vista previa de Mermaid" },
+  "featureMermaidDesc": { "message": "Detecta automáticamente la sintaxis de Mermaid en los mensajes y los renderiza como diagramas visuales" }
 }

@@ -640,5 +640,7 @@
   "sourceCitationPanelTitle": { "message": "📎 来源引用" },
   "sourceCitationSearchPlaceholder": { "message": "搜索来源..." },
   "sourceCitationEmpty": { "message": "未检测到任何来源" },
-  "sourceCitationInserted": { "message": "✓ 已插入来源引用" }
+  "sourceCitationInserted": { "message": "✓ 已插入来源引用" },
+  "featureMermaid": { "message": "Mermaid 图表预览" },
+  "featureMermaidDesc": { "message": "自动识别对话中的 Mermaid 语法并渲染为流程图、时序图等可视化图表" }
 }

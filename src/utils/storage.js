@@ -24,6 +24,7 @@ NLM.Storage = (() => {
     videoWatermarkEnabled: true,
     batchDeleteEnabled: true,
     sourceCitationEnabled: true,
+    mermaidEnabled: true,
 
     // 公式复制格式: 'latex' | 'mathml' | 'no-dollar' | 'notion'
     formulaCopyFormat: 'latex',

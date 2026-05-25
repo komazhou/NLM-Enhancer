@@ -56,6 +56,10 @@
       NLM.SourceCitation.init();
     }
 
+    if (settings.mermaidEnabled !== false) {
+      NLM.MermaidRender.init();
+    }
+
     // 以下模块自行管理 enabled 状态
     await NLM.DraftSave.init();
     await NLM.SendBehavior.init();
@@ -119,6 +123,11 @@
       if (changes.sourceCitationEnabled) {
         if (changes.sourceCitationEnabled.newValue !== false) NLM.SourceCitation.init();
         else NLM.SourceCitation.destroy();
+      }
+
+      if (changes.mermaidEnabled) {
+        if (changes.mermaidEnabled.newValue !== false) NLM.MermaidRender.init();
+        else NLM.MermaidRender.destroy();
       }
     });
 

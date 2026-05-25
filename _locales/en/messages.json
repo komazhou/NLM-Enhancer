@@ -645,5 +645,7 @@
   "sourceCitationPanelTitle": { "message": "📎 Cite Source" },
   "sourceCitationSearchPlaceholder": { "message": "Search sources..." },
   "sourceCitationEmpty": { "message": "No sources detected" },
-  "sourceCitationInserted": { "message": "✓ Source citation inserted" }
+  "sourceCitationInserted": { "message": "✓ Source citation inserted" },
+  "featureMermaid": { "message": "Mermaid Preview" },
+  "featureMermaidDesc": { "message": "Automatically detect Mermaid syntax in messages and render them as visual diagrams" }
 }

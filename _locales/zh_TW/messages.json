@@ -607,5 +607,7 @@
   "sourceCitationPanelTitle": { "message": "📎 來源引用" },
   "sourceCitationSearchPlaceholder": { "message": "搜尋來源..." },
   "sourceCitationEmpty": { "message": "未檢測到任何來源" },
-  "sourceCitationInserted": { "message": "✓ 已插入來源引用" }
+  "sourceCitationInserted": { "message": "✓ 已插入來源引用" },
+  "featureMermaid": { "message": "Mermaid 圖表預覽" },
+  "featureMermaidDesc": { "message": "自動識別對話中的 Mermaid 語法並渲染為流程圖、時序圖等視覺化圖表" }
 }

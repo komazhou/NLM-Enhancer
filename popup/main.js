@@ -106,6 +106,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     videoWatermarkEnabled: true,
     batchDeleteEnabled: true,
     sourceCitationEnabled: true,
+    mermaidEnabled: true,
     formulaCopyFormat: 'latex',
     chatWidthPercent: 70,
     fontSizePercent: 100,
