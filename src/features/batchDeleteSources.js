@@ -1810,53 +1810,116 @@ NLM.BatchDelete = (() => {
     await new Promise(r => setTimeout(r, 100));
     simulateClick(targetItem);
 
-    // 等待正文区域加载
-    await new Promise(r => setTimeout(r, 800));
-
-    // 智能寻找正文阅读区域：选择具有最大 innerText 长度的可见容器
+    // 轮询等待正文区域渲染并稳定
     let bestContainer = null;
     let bestLength = 0;
+    
+    // 最大轮询 15 次，每次 300ms，总计最多等待 4.5 秒
+    const maxPolls = 15;
+    const pollInterval = 300;
+    let previousBestLength = -1;
+    let stableCount = 0;
 
-    const candidates = document.querySelectorAll(
-      'div[class*="source-viewer"], div[class*="reader"], div[class*="content-area"], ' +
-      'div[class*="source-content"], div[class*="document"], div[role="article"], ' +
-      'main, [class*="viewer"]'
-    );
+    for (let poll = 0; poll < maxPolls; poll++) {
+      let currentBestContainer = null;
+      let currentBestLength = 0;
 
-    for (const el of candidates) {
-      if (el.offsetWidth === 0 || el.offsetHeight === 0) continue;
-      // 排除侧边栏和弹窗
-      if (el.closest('.nlm-delete-sources-modal-overlay') || el.closest('.nlm-merge-wizard-overlay')) continue;
+      // 1. 更加广泛和准确的候选选择器，包含 Angular 常用的自定义标签与 class 模式
+      const selectors = [
+        'labs-tailwind-doc-viewer',
+        'report-viewer',
+        'div[class*="source-viewer"]',
+        'div[class*="reader"]',
+        'div[class*="content-area"]',
+        'div[class*="source-content"]',
+        'div[class*="document"]',
+        'div[role="article"]',
+        'main',
+        '[class*="viewer"]',
+        '[class*="reader"]'
+      ];
 
-      const textLen = (el.innerText || '').trim().length;
-      if (textLen > bestLength) {
-        bestLength = textLen;
-        bestContainer = el;
+      const candidates = document.querySelectorAll(selectors.join(', '));
+      for (const el of candidates) {
+        // 排除被遮挡的 modal 和 overlay
+        if (el.closest('.nlm-delete-sources-modal-overlay') || el.closest('.nlm-merge-wizard-overlay')) continue;
+        // 快速判断可见性（零布局开销的轻量属性，虽然 offsetWidth 也会计算，但比 getBoundingClientRect 快得多）
+        if (el.offsetWidth === 0 || el.offsetHeight === 0) continue;
+
+        // 使用 textContent 预估长度，比 innerText 快百倍，避免 Layout Thrashing
+        const textLen = (el.textContent || '').trim().length;
+        if (textLen > currentBestLength) {
+          currentBestLength = textLen;
+          currentBestContainer = el;
+        }
       }
+
+      // 如果找到了疑似容器，并且它的字符长度与上一次相同且大于 100 (说明内容已加载稳定)
+      if (currentBestContainer && currentBestLength > 100) {
+        if (currentBestLength === previousBestLength) {
+          stableCount++;
+          // 连续两次检测到内容长度稳定，或者长度极大，即可直接判定为加载完成
+          if (stableCount >= 2 || currentBestLength > 5000) {
+            bestContainer = currentBestContainer;
+            bestLength = currentBestLength;
+            break;
+          }
+        } else {
+          stableCount = 0;
+        }
+      }
+
+      previousBestLength = currentBestLength;
+      bestContainer = currentBestContainer;
+      bestLength = currentBestLength;
+
+      // 每次轮询等待
+      await new Promise(r => setTimeout(r, pollInterval));
     }
 
-    // 兜底：如果特定选择器无结果，退而扫描所有 div 寻找正文
+    // 兜底：如果特定选择器没有匹配到足够长的文本（< 100 字），则使用高性能备选方案扫描
     if (!bestContainer || bestLength < 100) {
-      const allDivs = document.querySelectorAll('div');
-      for (const el of allDivs) {
+      // 筛选出特定可能含有文本的容器，并且只检查 textContent 长度
+      const backupSelectors = [
+        'div[class*="page"]',
+        'div[class*="text"]',
+        'div[class*="container"]',
+        'div[class*="view"]',
+        'article',
+        'section',
+        'pre'
+      ];
+      
+      const backupElements = document.querySelectorAll(backupSelectors.join(', '));
+      let backupBestContainer = null;
+      let backupBestLength = 0;
+
+      for (const el of backupElements) {
         if (el.offsetWidth === 0 || el.offsetHeight === 0) continue;
         if (el.closest('.nlm-delete-sources-modal-overlay') || el.closest('.nlm-merge-wizard-overlay')) continue;
         if (el.closest('nav') || el.closest('header') || el.closest('aside')) continue;
-        // 只选取足够大且含有内容的区域
-        const rect = el.getBoundingClientRect();
-        if (rect.width < 300 || rect.height < 200) continue;
 
-        const textLen = (el.innerText || '').trim().length;
-        if (textLen > bestLength) {
-          bestLength = textLen;
-          bestContainer = el;
+        const textLen = (el.textContent || '').trim().length;
+        if (textLen > backupBestLength) {
+          // 只对字符长度符合要求的进行进一步的大小判断
+          const rect = el.getBoundingClientRect();
+          if (rect.width >= 250 && rect.height >= 150) {
+            backupBestLength = textLen;
+            backupBestContainer = el;
+          }
         }
+      }
+
+      if (backupBestContainer && backupBestLength > bestLength) {
+        bestContainer = backupBestContainer;
+        bestLength = backupBestLength;
       }
     }
 
+    // 确定正文内容：最后才读取一次 innerText 得到带格式的文本
     let content = '';
     if (bestContainer) {
-      content = (bestContainer.innerText || '').trim();
+      content = (bestContainer.innerText || bestContainer.textContent || '').trim();
     }
 
     // 恢复滚动位置
