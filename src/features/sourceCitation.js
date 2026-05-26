@@ -30,6 +30,7 @@ NLM.SourceCitation = (() => {
     triggerBtn = document.createElement('button');
     triggerBtn.className = 'nlm-source-cite-trigger';
     triggerBtn.innerHTML = `📎<span class="nlm-trigger-label">${NLM.i18n.get('sourceCitationTitle')}</span>`;
+    triggerBtn.title = NLM.i18n.get('sourceCitationTooltip') || '快捷引用来源文档（可在输入框内输入 @ 或 / 快捷唤起）';
     triggerBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePanel(); });
     document.body.appendChild(triggerBtn);
   }

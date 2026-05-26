@@ -647,5 +647,6 @@
   "sourceCitationEmpty": { "message": "No sources detected" },
   "sourceCitationInserted": { "message": "✓ Source citation inserted" },
   "featureMermaid": { "message": "Mermaid Preview" },
-  "featureMermaidDesc": { "message": "Automatically detect Mermaid syntax in messages and render them as visual diagrams" }
+  "featureMermaidDesc": { "message": "Automatically detect Mermaid syntax in messages and render them as visual diagrams" },
+  "sourceCitationTooltip": { "message": "Quickly cite source documents (type @ or / in the input field to trigger)" }
 }

@@ -609,5 +609,6 @@
   "sourceCitationEmpty": { "message": "未檢測到任何來源" },
   "sourceCitationInserted": { "message": "✓ 已插入來源引用" },
   "featureMermaid": { "message": "Mermaid 圖表預覽" },
-  "featureMermaidDesc": { "message": "自動識別對話中的 Mermaid 語法並渲染為流程圖、時序圖等視覺化圖表" }
+  "featureMermaidDesc": { "message": "自動識別對話中的 Mermaid 語法並渲染為流程圖、時序圖等視覺化圖表" },
+  "sourceCitationTooltip": { "message": "快捷引用來源文檔（可在輸入框內輸入 @ 或 / 快捷喚起）" }
 }

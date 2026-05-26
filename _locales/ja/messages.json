@@ -612,5 +612,6 @@
   "sourceCitationEmpty": { "message": "ソースが検出されませんでした" },
   "sourceCitationInserted": { "message": "✓ ソース引用が挿入されました" },
   "featureMermaid": { "message": "Mermaidプレビュー" },
-  "featureMermaidDesc": { "message": "メッセージ内のMermaid構文を自動的に検出し、ビジュアルダイアグラムとしてレンダリングします" }
+  "featureMermaidDesc": { "message": "メッセージ内のMermaid構文を自動的に検出し、ビジュアルダイアグラムとしてレンダリングします" },
+  "sourceCitationTooltip": { "message": "ソースドキュメントを素早く引用（入力欄で @ または / を入力して呼び出し）" }
 }

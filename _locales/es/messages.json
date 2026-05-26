@@ -612,5 +612,6 @@
   "sourceCitationEmpty": { "message": "No se detectaron fuentes" },
   "sourceCitationInserted": { "message": "✓ Cita de fuente insertada" },
   "featureMermaid": { "message": "Vista previa de Mermaid" },
-  "featureMermaidDesc": { "message": "Detecta automáticamente la sintaxis de Mermaid en los mensajes y los renderiza como diagramas visuales" }
+  "featureMermaidDesc": { "message": "Detecta automáticamente la sintaxis de Mermaid en los mensajes y los renderiza como diagramas visuales" },
+  "sourceCitationTooltip": { "message": "Citar rápidamente documentos fuente (escriba @ o / en el campo de entrada para activar)" }
 }

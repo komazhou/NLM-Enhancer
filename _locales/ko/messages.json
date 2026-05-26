@@ -612,5 +612,6 @@
   "sourceCitationEmpty": { "message": "감지된 소스 없음" },
   "sourceCitationInserted": { "message": "✓ 소스 인용 삽입됨" },
   "featureMermaid": { "message": "Mermaid 미리보기" },
-  "featureMermaidDesc": { "message": "대화 메시지에서 Mermaid 구문을 자동으로 감지하여 시각적 다이어그램으로 렌더링합니다" }
+  "featureMermaidDesc": { "message": "대화 메시지에서 Mermaid 구문을 자동으로 감지하여 시각적 다이어그램으로 렌더링합니다" },
+  "sourceCitationTooltip": { "message": "소스 문서를 빠르게 인용 (입력 창에서 @ 또는 /를 입력하여 호출)" }
 }
