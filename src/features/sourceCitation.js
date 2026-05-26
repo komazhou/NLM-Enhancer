@@ -16,6 +16,12 @@ NLM.SourceCitation = (() => {
   let cachedSources = []; // 缓存来源列表
   let panelSize = { width: 320, height: 420 };
 
+  // === 联想提示相关私有变量 ===
+  let autocompleteDropdown = null;
+  let activeAutocompleteIndex = 0;
+  let filteredAutocompleteSources = [];
+  let currentTriggerInfo = null;
+
   /**
    * 创建触发按钮
    */
@@ -489,6 +495,286 @@ NLM.SourceCitation = (() => {
     return str.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  // ==========================================
+  // @ / 输入框自动补全联想模块
+  // ==========================================
+
+  /**
+   * 分析输入框文本，检测是否命中 @ 或 / 联想触发条件
+   */
+  function getTriggerInfo(input) {
+    let text = '';
+    let cursor = 0;
+
+    if (input instanceof HTMLTextAreaElement) {
+      cursor = input.selectionStart || 0;
+      text = input.value.substring(0, cursor);
+    } else {
+      // contenteditable
+      const sel = window.getSelection();
+      if (!sel.rangeCount) return null;
+      const range = sel.getRangeAt(0);
+      const textNode = range.startContainer;
+      
+      if (input.contains(textNode) && textNode.nodeType === Node.TEXT_NODE) {
+        text = textNode.textContent.substring(0, range.startOffset);
+        cursor = range.startOffset;
+      } else {
+        return null;
+      }
+    }
+
+    // 寻找最近的触发字符 @ 或 /
+    const lastAt = text.lastIndexOf('@');
+    const lastSlash = text.lastIndexOf('/');
+    const index = Math.max(lastAt, lastSlash);
+
+    if (index === -1) return null;
+
+    // 触发字符前必须是空白字符或行首
+    if (index > 0 && !/\s/.test(text.charAt(index - 1))) {
+      return null;
+    }
+
+    const trigger = text.charAt(index);
+    const query = text.substring(index + 1);
+
+    // 如果查询词中含有空格，说明已退出联想
+    if (/\s/.test(query)) return null;
+
+    return { trigger, query, index };
+  }
+
+  /**
+   * 判断元素是否为聊天输入框
+   */
+  function isChatInput(el) {
+    if (!el) return false;
+    const input = NLM.DOM.findChatInput();
+    return el === input || (input && input.contains(el));
+  }
+
+  /**
+   * 监听并处理输入事件 (输入框实时检测 @ 或 /)
+   */
+  function handleInput(e) {
+    const input = e.target;
+    if (!isChatInput(input)) {
+      closeAutocompleteDropdown();
+      return;
+    }
+
+    const triggerInfo = getTriggerInfo(input);
+    if (!triggerInfo) {
+      closeAutocompleteDropdown();
+      return;
+    }
+
+    currentTriggerInfo = triggerInfo;
+    triggerAutocomplete(input, triggerInfo);
+  }
+
+  /**
+   * 执行联想与过滤渲染
+   */
+  async function triggerAutocomplete(input, triggerInfo) {
+    if (cachedSources.length === 0) {
+      try {
+        cachedSources = await fetchSourceList();
+      } catch (err) {
+        console.warn(LOG, '获取来源列表失败:', err);
+      }
+    }
+
+    const q = triggerInfo.query.toLowerCase();
+    filteredAutocompleteSources = cachedSources.filter(s => 
+      s.title.toLowerCase().includes(q)
+    );
+
+    if (filteredAutocompleteSources.length === 0) {
+      renderAutocompleteDropdown(input, `<div class="nlm-autocomplete-empty">${NLM.i18n.get('sourceCitationEmpty')}</div>`);
+      return;
+    }
+
+    activeAutocompleteIndex = 0;
+    const listHtml = filteredAutocompleteSources.map((source, index) => {
+      const isImgIcon = source.icon && (source.icon.startsWith('http') || source.icon.startsWith('data:'));
+      const iconHtml = isImgIcon
+        ? `<img class="autocomplete-icon" src="${source.icon}" alt="" style="width:16px;height:16px;object-fit:cover;border-radius:3px;">`
+        : `<span class="autocomplete-icon">${getIconEmoji(source.icon)}</span>`;
+      const activeClass = index === 0 ? 'active' : '';
+
+      return `
+        <div class="nlm-autocomplete-item ${activeClass}" data-index="${index}">
+          ${iconHtml}
+          <span class="autocomplete-title">${escapeHtml(source.title)}</span>
+        </div>
+      `;
+    }).join('');
+
+    renderAutocompleteDropdown(input, listHtml);
+  }
+
+  /**
+   * 渲染下拉列表并定位
+   */
+  function renderAutocompleteDropdown(input, htmlContent) {
+    if (!autocompleteDropdown) {
+      autocompleteDropdown = document.createElement('div');
+      autocompleteDropdown.className = 'nlm-autocomplete-dropdown';
+      document.body.appendChild(autocompleteDropdown);
+
+      setTimeout(() => {
+        document.addEventListener('click', handleOutsideAutocompleteClick);
+      }, 50);
+    }
+
+    autocompleteDropdown.innerHTML = htmlContent;
+
+    const container = NLM.DOM.findChatInputContainer();
+    if (container) {
+      const rect = container.getBoundingClientRect();
+      autocompleteDropdown.style.left = `${rect.left}px`;
+      autocompleteDropdown.style.bottom = `${window.innerHeight - rect.top + 8}px`;
+      autocompleteDropdown.style.width = `${Math.min(360, rect.width)}px`;
+    }
+
+    autocompleteDropdown.querySelectorAll('.nlm-autocomplete-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const index = parseInt(item.dataset.index);
+        const selected = filteredAutocompleteSources[index];
+        if (selected && currentTriggerInfo) {
+          applySelection(input, selected.title, currentTriggerInfo);
+        }
+      });
+      item.addEventListener('mouseenter', () => {
+        const index = parseInt(item.dataset.index);
+        activeAutocompleteIndex = index;
+        updateActiveAutocompleteItem();
+      });
+    });
+  }
+
+  function updateActiveAutocompleteItem() {
+    if (!autocompleteDropdown) return;
+    autocompleteDropdown.querySelectorAll('.nlm-autocomplete-item').forEach((item, index) => {
+      if (index === activeAutocompleteIndex) {
+        item.classList.add('active');
+        item.scrollIntoView({ block: 'nearest' });
+      } else {
+        item.classList.remove('active');
+      }
+    });
+  }
+
+  function closeAutocompleteDropdown() {
+    if (autocompleteDropdown) {
+      autocompleteDropdown.remove();
+      autocompleteDropdown = null;
+    }
+    document.removeEventListener('click', handleOutsideAutocompleteClick);
+    currentTriggerInfo = null;
+    filteredAutocompleteSources = [];
+  }
+
+  function handleOutsideAutocompleteClick(e) {
+    if (autocompleteDropdown && !autocompleteDropdown.contains(e.target)) {
+      closeAutocompleteDropdown();
+    }
+  }
+
+  /**
+   * 监听并处理键盘导航事件
+   */
+  function handleKeydown(e) {
+    const input = e.target;
+    if (!isChatInput(input) || !autocompleteDropdown) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (filteredAutocompleteSources.length > 0) {
+        activeAutocompleteIndex = (activeAutocompleteIndex + 1) % filteredAutocompleteSources.length;
+        updateActiveAutocompleteItem();
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (filteredAutocompleteSources.length > 0) {
+        activeAutocompleteIndex = (activeAutocompleteIndex - 1 + filteredAutocompleteSources.length) % filteredAutocompleteSources.length;
+        updateActiveAutocompleteItem();
+      }
+    } else if (e.key === 'Enter' || e.key === 'Tab') {
+      if (filteredAutocompleteSources.length > 0 && activeAutocompleteIndex < filteredAutocompleteSources.length) {
+        e.preventDefault();
+        const selected = filteredAutocompleteSources[activeAutocompleteIndex];
+        if (selected && currentTriggerInfo) {
+          applySelection(input, selected.title, currentTriggerInfo);
+        }
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeAutocompleteDropdown();
+    }
+  }
+
+  /**
+   * 将选定的来源名称替换到触发字符处
+   */
+  function applySelection(input, sourceTitle, triggerInfo) {
+    const citation = `"${sourceTitle}"`;
+
+    if (input instanceof HTMLTextAreaElement) {
+      const val = input.value;
+      const cursor = input.selectionStart;
+      const before = val.substring(0, triggerInfo.index);
+      const after = val.substring(cursor);
+
+      const spaceBefore = before.length > 0 && !/\s$/.test(before) ? ' ' : '';
+      const spaceAfter = after.length > 0 && !/^\s/.test(after) ? ' ' : '';
+      const newValue = before + spaceBefore + citation + spaceAfter + after;
+
+      const nativeSetter = Object.getOwnPropertyDescriptor(
+        window.HTMLTextAreaElement.prototype, 'value'
+      ).set;
+      nativeSetter.call(input, newValue);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+
+      const newCursor = triggerInfo.index + spaceBefore.length + citation.length + spaceAfter.length;
+      input.selectionStart = input.selectionEnd = newCursor;
+    } else {
+      // contenteditable
+      input.focus();
+      const sel = window.getSelection();
+      if (sel.rangeCount > 0) {
+        const range = sel.getRangeAt(0);
+        const textNode = range.startContainer;
+        if (input.contains(textNode) && textNode.nodeType === Node.TEXT_NODE) {
+          const offset = triggerInfo.index;
+          range.setStart(textNode, offset);
+          range.setEnd(textNode, offset + triggerInfo.query.length + 1);
+          range.deleteContents();
+
+          const spaceBefore = offset > 0 && textNode.textContent.charAt(offset - 1) !== ' ' ? ' ' : '';
+          
+          try {
+            document.execCommand('insertText', false, spaceBefore + citation);
+          } catch {
+            const node = document.createTextNode(spaceBefore + citation);
+            range.insertNode(node);
+            range.setStartAfter(node);
+            range.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+    }
+    input.focus();
+    closeAutocompleteDropdown();
+    NLM.DOM.showToast(NLM.i18n.get('sourceCitationInserted'), window.innerWidth / 2, 100, true);
+  }
+
   /**
    * 初始化模块
    */
@@ -500,6 +786,11 @@ NLM.SourceCitation = (() => {
 
     createTriggerButton();
     posTimer = requestAnimationFrame(updateBtnPosition);
+
+    // 绑定全局 @ / 联想事件 (事件委派)
+    document.body.addEventListener('input', handleInput, true);
+    document.body.addEventListener('keydown', handleKeydown, true);
+
     console.log(LOG, '已启动');
   }
 
@@ -508,9 +799,13 @@ NLM.SourceCitation = (() => {
    */
   function destroy() {
     closePanel();
+    closeAutocompleteDropdown();
     if (triggerBtn) triggerBtn.remove();
     if (posTimer) cancelAnimationFrame(posTimer);
     triggerBtn = null;
+
+    document.body.removeEventListener('input', handleInput, true);
+    document.body.removeEventListener('keydown', handleKeydown, true);
   }
 
   return { init, destroy, closePanel };

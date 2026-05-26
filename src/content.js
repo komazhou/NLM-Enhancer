@@ -12,122 +12,159 @@
     // 先初始化 i18n 模块，确保后续模块可以获取翻译
     await NLM.i18n.init();
 
+    // 等待 document.body 准备就绪，规避 document_start 竞态崩溃问题
+    if (!document.body) {
+      await new Promise((resolve) => {
+        const observer = new MutationObserver(() => {
+          if (document.body) {
+            observer.disconnect();
+            resolve();
+          }
+        });
+        observer.observe(document.documentElement, { childList: true });
+      });
+    }
+
     const settings = await NLM.Storage.getAll();
+
+    // 安全沙箱初始化助手
+    const safeInit = async (name, initFunc) => {
+      try {
+        await initFunc();
+      } catch (err) {
+        console.error(`${LOG} 模块 ${name} 初始化失败:`, err);
+      }
+    };
+
+    // 安全沙箱变更助手
+    const safeChange = (name, action) => {
+      try {
+        action();
+      } catch (err) {
+        console.error(`${LOG} 模块 ${name} 动态变更失败:`, err);
+      }
+    };
 
     // 功能模块启动
     if (settings.quoteReplyEnabled) {
-      NLM.QuoteReply.init();
+      await safeInit('QuoteReply', () => NLM.QuoteReply.init());
     }
 
     if (settings.formulaCopyEnabled) {
-      await NLM.FormulaCopy.init();
+      await safeInit('FormulaCopy', () => NLM.FormulaCopy.init());
     }
 
     if (settings.timelineEnabled) {
-      NLM.Timeline.init();
-      NLM.TimelineSearch.init();
+      await safeInit('Timeline', () => {
+        NLM.Timeline.init();
+        NLM.TimelineSearch.init();
+      });
     }
 
     if (settings.exportEnabled) {
-      NLM.Export.init();
+      await safeInit('Export', () => NLM.Export.init());
     }
 
     if (settings.stashCartEnabled) {
-      NLM.StashCart.init();
+      await safeInit('StashCart', () => NLM.StashCart.init());
     }
 
     if (settings.promptVaultEnabled) {
-      await NLM.PromptVault.init();
+      await safeInit('PromptVault', () => NLM.PromptVault.init());
     }
 
     if (settings.questionHistoryEnabled) {
-      await NLM.QuestionHistory.init();
+      await safeInit('QuestionHistory', () => NLM.QuestionHistory.init());
     }
 
     if (settings.videoWatermarkEnabled) {
-      NLM.VideoWatermark.init();
+      await safeInit('VideoWatermark', () => NLM.VideoWatermark.init());
     }
 
     if (settings.batchDeleteEnabled !== false) {
-      NLM.BatchDelete.init();
+      await safeInit('BatchDelete', () => NLM.BatchDelete.init());
     }
 
     if (settings.sourceCitationEnabled !== false) {
-      NLM.SourceCitation.init();
+      await safeInit('SourceCitation', () => NLM.SourceCitation.init());
     }
 
     if (settings.mermaidEnabled !== false) {
-      NLM.MermaidRender.init();
+      await safeInit('MermaidRender', () => NLM.MermaidRender.init());
     }
 
     // 以下模块自行管理 enabled 状态
-    await NLM.DraftSave.init();
-    await NLM.SendBehavior.init();
-      if (NLM.UiTweaks) NLM.UiTweaks.init();
-      if (NLM.PreventScroll) NLM.PreventScroll.init();
+    await safeInit('DraftSave', () => NLM.DraftSave.init());
+    await safeInit('SendBehavior', () => NLM.SendBehavior.init());
+    if (NLM.UiTweaks) await safeInit('UiTweaks', () => NLM.UiTweaks.init());
+    if (NLM.PreventScroll) await safeInit('PreventScroll', () => NLM.PreventScroll.init());
 
     // 监听设置变更以动态启用/禁用模块
     NLM.Storage.onChange((changes, area) => {
       if (area !== 'sync') return;
 
       if (changes.quoteReplyEnabled) {
-        if (changes.quoteReplyEnabled.newValue) NLM.QuoteReply.init();
-        else NLM.QuoteReply.destroy();
+        if (changes.quoteReplyEnabled.newValue) safeChange('QuoteReply', () => NLM.QuoteReply.init());
+        else safeChange('QuoteReply', () => NLM.QuoteReply.destroy());
       }
 
       if (changes.formulaCopyEnabled) {
-        if (changes.formulaCopyEnabled.newValue) NLM.FormulaCopy.init();
-        else NLM.FormulaCopy.destroy();
+        if (changes.formulaCopyEnabled.newValue) safeChange('FormulaCopy', () => NLM.FormulaCopy.init());
+        else safeChange('FormulaCopy', () => NLM.FormulaCopy.destroy());
       }
 
       if (changes.timelineEnabled) {
         if (changes.timelineEnabled.newValue) {
-          NLM.Timeline.init();
-          NLM.TimelineSearch.init();
+          safeChange('Timeline', () => {
+            NLM.Timeline.init();
+            NLM.TimelineSearch.init();
+          });
         } else {
-          NLM.Timeline.destroy();
-          NLM.TimelineSearch.destroy();
+          safeChange('Timeline', () => {
+            NLM.Timeline.destroy();
+            NLM.TimelineSearch.destroy();
+          });
         }
       }
 
       if (changes.exportEnabled) {
-        if (changes.exportEnabled.newValue) NLM.Export.init();
-        else NLM.Export.destroy();
+        if (changes.exportEnabled.newValue) safeChange('Export', () => NLM.Export.init());
+        else safeChange('Export', () => NLM.Export.destroy());
       }
 
       if (changes.stashCartEnabled) {
-        if (changes.stashCartEnabled.newValue) NLM.StashCart.init();
-        else NLM.StashCart.destroy();
+        if (changes.stashCartEnabled.newValue) safeChange('StashCart', () => NLM.StashCart.init());
+        else safeChange('StashCart', () => NLM.StashCart.destroy());
       }
 
       if (changes.promptVaultEnabled) {
-        if (changes.promptVaultEnabled.newValue) NLM.PromptVault.init();
-        else NLM.PromptVault.destroy();
+        if (changes.promptVaultEnabled.newValue) safeChange('PromptVault', () => NLM.PromptVault.init());
+        else safeChange('PromptVault', () => NLM.PromptVault.destroy());
       }
 
       if (changes.questionHistoryEnabled) {
-        if (changes.questionHistoryEnabled.newValue) NLM.QuestionHistory.init();
-        else NLM.QuestionHistory.destroy();
+        if (changes.questionHistoryEnabled.newValue) safeChange('QuestionHistory', () => NLM.QuestionHistory.init());
+        else safeChange('QuestionHistory', () => NLM.QuestionHistory.destroy());
       }
 
       if (changes.videoWatermarkEnabled) {
-        if (changes.videoWatermarkEnabled.newValue) NLM.VideoWatermark.init();
-        else NLM.VideoWatermark.destroy();
+        if (changes.videoWatermarkEnabled.newValue) safeChange('VideoWatermark', () => NLM.VideoWatermark.init());
+        else safeChange('VideoWatermark', () => NLM.VideoWatermark.destroy());
       }
 
       if (changes.batchDeleteEnabled) {
-        if (changes.batchDeleteEnabled.newValue !== false) NLM.BatchDelete.init();
-        else NLM.BatchDelete.destroy();
+        if (changes.batchDeleteEnabled.newValue !== false) safeChange('BatchDelete', () => NLM.BatchDelete.init());
+        else safeChange('BatchDelete', () => NLM.BatchDelete.destroy());
       }
 
       if (changes.sourceCitationEnabled) {
-        if (changes.sourceCitationEnabled.newValue !== false) NLM.SourceCitation.init();
-        else NLM.SourceCitation.destroy();
+        if (changes.sourceCitationEnabled.newValue !== false) safeChange('SourceCitation', () => NLM.SourceCitation.init());
+        else safeChange('SourceCitation', () => NLM.SourceCitation.destroy());
       }
 
       if (changes.mermaidEnabled) {
-        if (changes.mermaidEnabled.newValue !== false) NLM.MermaidRender.init();
-        else NLM.MermaidRender.destroy();
+        if (changes.mermaidEnabled.newValue !== false) safeChange('MermaidRender', () => NLM.MermaidRender.init());
+        else safeChange('MermaidRender', () => NLM.MermaidRender.destroy());
       }
     });
 

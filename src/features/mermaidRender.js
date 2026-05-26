@@ -55,14 +55,33 @@ NLM.MermaidRender = (() => {
     return true;
   }
 
+  const debounceTimers = new WeakMap();
+
   /**
-   * 渲染单个代码块
+   * 渲染单个代码块 (带有 1.2 秒防抖，等待流式输出静止)
    */
   function renderBlock(codeEl, code) {
     const normalizedCode = code.replace(/[\u00A0\u2002\u2003\u2009\u3000]/g, ' ')
                                 .replace(/[\u200B\u200C\u200D\uFEFF]/g, '');
 
     if (codeEl.dataset.mermaidCode === normalizedCode) return;
+
+    if (debounceTimers.has(codeEl)) {
+      clearTimeout(debounceTimers.get(codeEl));
+    }
+
+    const timerId = setTimeout(() => {
+      debounceTimers.delete(codeEl);
+      executeRender(codeEl, normalizedCode, code);
+    }, 1200);
+
+    debounceTimers.set(codeEl, timerId);
+  }
+
+  /**
+   * 真正执行渲染的内部函数
+   */
+  function executeRender(codeEl, normalizedCode, originalCode) {
     if (codeEl.dataset.mermaidProcessing === 'true') return;
     codeEl.dataset.mermaidProcessing = 'true';
 
@@ -143,11 +162,45 @@ NLM.MermaidRender = (() => {
         const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches || document.documentElement.classList.contains('dark');
         const theme = isDark ? '?bgColor=333&theme=dark' : '?bgColor=fff';
         
-        diagram.innerHTML = `<img src="https://mermaid.ink/svg/${base64Code}${theme}" alt="Mermaid Diagram" style="max-width: 100%; height: auto;" />`;
-      }
+        const imgUrl = `https://mermaid.ink/svg/${base64Code}${theme}`;
 
-      codeEl.dataset.mermaidCode = normalizedCode;
-      codeEl.dataset.mermaidProcessing = 'false';
+        // 显示加载状态
+        diagram.innerHTML = `
+          <div class="nlm-mermaid-loading">
+            <div class="nlm-mermaid-loading-spinner"></div>
+            <div>正在生成图表...</div>
+          </div>
+        `;
+
+        const img = new Image();
+        img.src = imgUrl;
+        img.alt = "Mermaid Diagram";
+
+        img.onload = () => {
+          diagram.innerHTML = '';
+          diagram.appendChild(img);
+          codeEl.dataset.mermaidCode = normalizedCode;
+          codeEl.dataset.mermaidProcessing = 'false';
+        };
+
+        img.onerror = () => {
+          diagram.innerHTML = `
+            <div class="nlm-mermaid-error">
+              <span>⚠️ 图表渲染失败，可能是语法错误或请求受限</span>
+              <button class="nlm-mermaid-retry-btn">重新生成</button>
+            </div>
+          `;
+          const retryBtn = diagram.querySelector('.nlm-mermaid-retry-btn');
+          if (retryBtn) {
+            retryBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              codeEl.dataset.mermaidProcessing = 'false';
+              executeRender(codeEl, normalizedCode, originalCode);
+            });
+          }
+          codeEl.dataset.mermaidProcessing = 'false';
+        };
+      }
     } catch (e) {
       console.error(LOG, e);
       codeEl.dataset.mermaidProcessing = 'false';
