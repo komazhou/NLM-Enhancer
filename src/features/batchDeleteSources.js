@@ -1780,22 +1780,30 @@ NLM.BatchDelete = (() => {
     let lastTop = -1;
     let isAtBottom = false;
 
-    while (!targetItem && !isAtBottom) {
+    let scrollAttempts = 0;
+
+    while (!targetItem && !isAtBottom && scrollAttempts < 20) {
+      scrollAttempts++;
       const currentTop = scrollContainer.scrollTop;
       targetItem = findItemByTitle(panel, title);
       if (targetItem) break;
 
-      if (currentTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight || currentTop === lastTop) {
-        await new Promise(r => setTimeout(r, 80));
-        if (scrollContainer.scrollTop === currentTop) {
-          isAtBottom = true;
-          break;
-        }
+      // 如果本次的 scrollTop 相比上次的变化小于 2 像素（即没有发生滚动移动，表示已经触底或发生了死锁），则提前终止滚动
+      if (lastTop !== -1 && Math.abs(currentTop - lastTop) < 2) {
+        isAtBottom = true;
+        break;
+      }
+
+      // 如果当前滚动位置加上可视高度已经非常接近滚动总高度（留出 5 像素浮点数弹性裕量）
+      if (currentTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - 5) {
+        isAtBottom = true;
+        break;
       }
 
       lastTop = currentTop;
       scrollContainer.scrollTop += scrollContainer.clientHeight / 2;
-      await new Promise(r => setTimeout(r, 80));
+      // 给平滑滚动多一点滑行响应时间，防止因平滑滚动动画未完成导致 scrollTop 获取错误
+      await new Promise(r => setTimeout(r, 120));
     }
 
     if (!targetItem) {

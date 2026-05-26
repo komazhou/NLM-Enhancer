@@ -86,16 +86,15 @@ NLM.MermaidRender = (() => {
     codeEl.dataset.mermaidProcessing = 'true';
 
     try {
-      // 创建包装器
       const parent = codeEl.closest('pre') || codeEl.parentElement;
       if (!parent) { codeEl.dataset.mermaidProcessing = 'false'; return; }
 
-      let wrapper = parent.parentElement;
-      if (!wrapper?.classList.contains('nlm-mermaid-wrapper')) {
-        wrapper = document.createElement('div');
-        wrapper.className = 'nlm-mermaid-wrapper';
-        parent.parentElement?.insertBefore(wrapper, parent);
-        wrapper.appendChild(parent);
+      // 创建兄弟容器贴在 parent 上方，不改变 parent 的层级结构以兼容框架的脏重绘
+      let siblingContainer = parent.previousElementSibling;
+      if (!siblingContainer || !siblingContainer.classList.contains('nlm-mermaid-sibling-container')) {
+        siblingContainer = document.createElement('div');
+        siblingContainer.className = 'nlm-mermaid-sibling-container';
+        parent.parentElement?.insertBefore(siblingContainer, parent);
 
         // 切换按钮
         const toggle = document.createElement('div');
@@ -115,25 +114,26 @@ NLM.MermaidRender = (() => {
         toggle.appendChild(diagramBtn);
         toggle.appendChild(codeBtn);
         toggle.appendChild(copyBtn);
-        wrapper.appendChild(toggle);
+        siblingContainer.appendChild(toggle);
 
         // 图表容器
         const diagramContainer = document.createElement('div');
         diagramContainer.className = 'nlm-mermaid-diagram';
-        wrapper.appendChild(diagramContainer);
+        siblingContainer.appendChild(diagramContainer);
 
-        parent.style.display = 'none';
+        // 默认显示图表，隐藏 parent 节点 (使用 important 样式防止被原生框架改动覆盖)
+        parent.style.setProperty('display', 'none', 'important');
 
         diagramBtn.addEventListener('click', () => {
-          parent.style.display = 'none';
-          diagramContainer.style.display = 'block';
+          parent.style.setProperty('display', 'none', 'important');
+          diagramContainer.style.setProperty('display', 'block', 'important');
           diagramBtn.classList.add('active');
           codeBtn.classList.remove('active');
         });
 
         codeBtn.addEventListener('click', () => {
-          parent.style.display = '';
-          diagramContainer.style.display = 'none';
+          parent.style.removeProperty('display');
+          diagramContainer.style.setProperty('display', 'none', 'important');
           codeBtn.classList.add('active');
           diagramBtn.classList.remove('active');
         });
@@ -151,7 +151,7 @@ NLM.MermaidRender = (() => {
         });
       }
 
-      const diagram = wrapper.querySelector('.nlm-mermaid-diagram');
+      const diagram = siblingContainer.querySelector('.nlm-mermaid-diagram');
       if (diagram) {
         const MERMAID_CONFIG_HEADER = `%%{init: {
   'theme': 'base',
