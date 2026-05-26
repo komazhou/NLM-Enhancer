@@ -108,8 +108,13 @@ NLM.MermaidRender = (() => {
         const codeBtn = document.createElement('button');
         codeBtn.textContent = NLM.i18n.get('btnMermaidCode');
 
+        const copyBtn = document.createElement('button');
+        copyBtn.textContent = '📋 ' + (NLM.i18n.get('copyMsgLabel') || '复制');
+        copyBtn.className = 'nlm-mermaid-copy-btn';
+
         toggle.appendChild(diagramBtn);
         toggle.appendChild(codeBtn);
+        toggle.appendChild(copyBtn);
         wrapper.appendChild(toggle);
 
         // 图表容器
@@ -131,6 +136,18 @@ NLM.MermaidRender = (() => {
           diagramContainer.style.display = 'none';
           codeBtn.classList.add('active');
           diagramBtn.classList.remove('active');
+        });
+
+        copyBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          navigator.clipboard.writeText(originalCode).then(() => {
+            copyBtn.textContent = '✓ ' + (NLM.i18n.get('copiedLabel') || '已复制');
+            setTimeout(() => {
+              copyBtn.textContent = '📋 ' + (NLM.i18n.get('copyMsgLabel') || '复制');
+            }, 1500);
+          }).catch(err => {
+            console.error('Clipboard copy failed:', err);
+          });
         });
       }
 
@@ -207,13 +224,15 @@ NLM.MermaidRender = (() => {
     }
   }
 
-  /**
-   * 扫描并处理所有代码块
-   */
   function processCodeBlocks() {
-    // 查找代码块
-    const codeEls = document.querySelectorAll('pre code, code[data-test-id="code-content"]');
+    // 查找代码块 (支持 pre, code, 以及特定 data-test-id 属性)
+    const codeEls = document.querySelectorAll('pre, code, [data-test-id="code-content"]');
     codeEls.forEach((codeEl) => {
+      // 避免重复处理：如果 el 是 pre，且它包含 code 子元素，则忽略 pre 并仅处理 code 子元素
+      if (codeEl.tagName.toLowerCase() === 'pre' && codeEl.querySelector('code')) {
+        return;
+      }
+
       const text = codeEl.textContent || '';
       // 检查语言标记
       const langClass = Array.from(codeEl.classList).find((c) => c.startsWith('language-'));

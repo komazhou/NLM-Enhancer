@@ -4451,3 +4451,25 @@ body.nlm-studio-expanded .nlm-source-cite-trigger {
   text-align: center;
 }
 
+.nlm-autocomplete-footer {
+  padding: 6px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  color: #9aa0a6;
+  font-size: 11px;
+  text-align: center;
+  user-select: none;
+  background: rgba(255, 255, 255, 0.01);
+  box-sizing: border-box;
+}
+
+.nlm-mermaid-toggle button.nlm-mermaid-copy-btn {
+  margin-left: auto;
+  opacity: 0.8;
+  color: #a78bfa;
+}
+
+.nlm-mermaid-toggle button.nlm-mermaid-copy-btn:hover {
+  opacity: 1;
+  color: #10b981;
+}
+

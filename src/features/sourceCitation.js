@@ -612,7 +612,13 @@ NLM.SourceCitation = (() => {
       `;
     }).join('');
 
-    renderAutocompleteDropdown(input, listHtml);
+    const footerHtml = `
+      <div class="nlm-autocomplete-footer">
+        按 ↑↓ 切换，Enter/Tab 确认，Esc 取消
+      </div>
+    `;
+
+    renderAutocompleteDropdown(input, listHtml + footerHtml);
   }
 
   /**
@@ -706,6 +712,8 @@ NLM.SourceCitation = (() => {
     } else if (e.key === 'Enter' || e.key === 'Tab') {
       if (filteredAutocompleteSources.length > 0 && activeAutocompleteIndex < filteredAutocompleteSources.length) {
         e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
         const selected = filteredAutocompleteSources[activeAutocompleteIndex];
         if (selected && currentTriggerInfo) {
           applySelection(input, selected.title, currentTriggerInfo);
