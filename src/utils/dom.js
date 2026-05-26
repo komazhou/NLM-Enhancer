@@ -8,11 +8,43 @@ window.NLM = NLM;
 
 NLM.DOM = (() => {
   /**
+   * 检查当前页面是否弹出了可见的对话框/模态覆盖层
+   * @returns {boolean}
+   */
+  function isDialogOrModalVisible() {
+    const dialogSelectors = [
+      'mat-dialog-container',
+      '.mat-mdc-dialog-container',
+      '[role="dialog"]',
+      '.cdk-overlay-pane',
+      '.nlm-delete-sources-modal-overlay',
+      '.nlm-merge-wizard-overlay'
+    ];
+    for (const sel of dialogSelectors) {
+      const els = document.querySelectorAll(sel);
+      for (const el of els) {
+        if (el.offsetWidth > 0 && el.offsetHeight > 0) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /**
    * 查找 NotebookLM 的聊天输入框
    * 适配多种可能的 DOM 结构
    * @returns {HTMLElement|null}
    */
   function findChatInput() {
+    // 限制：必须在具体笔记本详情页面内
+    if (!window.location.pathname.includes('/notebook/')) {
+      return null;
+    }
+    // 限制：如果当前有模态弹窗遮罩，隐藏输入框辅助按钮
+    if (isDialogOrModalVisible()) {
+      return null;
+    }
     // === 策略1：通过 placeholder 精确匹配聊天输入框 ===
     // NotebookLM 的聊天输入框含 "开始输入" 或 "Start typing" 等占位符
     const placeholderSelectors = [
@@ -365,5 +397,6 @@ NLM.DOM = (() => {
     createDebouncedObserver,
     showToast,
     findChatInputContainer,
+    isDialogOrModalVisible,
   };
 })();

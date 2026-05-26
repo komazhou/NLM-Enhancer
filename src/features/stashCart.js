@@ -322,7 +322,8 @@ NLM.StashCart = (() => {
       const container = NLM.DOM.findChatInputContainer();
       if (container) {
         const rect = container.getBoundingClientRect();
-        if (rect && rect.width > 0) {
+        if (rect && rect.width > 0 && rect.top > 0) {
+          cartBadge.style.display = "";
           const exportBtn = document.querySelector('.nlm-export-btn');
           const exportHeight = exportBtn ? exportBtn.offsetHeight : 0;
           const exportMargin = exportBtn ? 6 : 0;
@@ -330,7 +331,11 @@ NLM.StashCart = (() => {
           cartBadge.style.left = (rect.right - 48 - 2) + "px"; 
           // 放在导出按钮上方，保持 12px 间隔
           cartBadge.style.top = (rect.top - exportHeight - exportMargin - 48 - 12) + "px";
+        } else {
+          cartBadge.style.display = "none";
         }
+      } else {
+        cartBadge.style.display = "none";
       }
     }
     posTimer = requestAnimationFrame(updatePosition);

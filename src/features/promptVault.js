@@ -91,9 +91,14 @@ NLM.PromptVault = (() => {
       if (container) {
         const rect = container.getBoundingClientRect();
         if (rect.width > 0 && rect.top > 0) {
+          triggerBtn.style.display = '';
           triggerBtn.style.left = `${rect.left}px`;
           triggerBtn.style.top = `${rect.top - triggerBtn.offsetHeight}px`;
+        } else {
+          triggerBtn.style.display = 'none';
         }
+      } else {
+        triggerBtn.style.display = 'none';
       }
     }
     posTimer = requestAnimationFrame(updateBtnPosition);

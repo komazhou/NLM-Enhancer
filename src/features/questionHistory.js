@@ -81,11 +81,16 @@ NLM.QuestionHistory = (() => {
       if (container) {
         const rect = container.getBoundingClientRect();
         if (rect.width > 0 && rect.top > 0) {
+          triggerBtn.style.display = '';
           const promptBtn = document.querySelector('.nlm-prompt-trigger');
           const offset = promptBtn ? promptBtn.offsetWidth + 8 : 100;
           triggerBtn.style.left = `${rect.left + offset}px`;
           triggerBtn.style.top = `${rect.top - triggerBtn.offsetHeight}px`;
+        } else {
+          triggerBtn.style.display = 'none';
         }
+      } else {
+        triggerBtn.style.display = 'none';
       }
     }
     posTimer = requestAnimationFrame(updateBtnPosition);

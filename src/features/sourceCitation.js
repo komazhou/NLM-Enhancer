@@ -44,6 +44,7 @@ NLM.SourceCitation = (() => {
       if (container) {
         const rect = container.getBoundingClientRect();
         if (rect.width > 0 && rect.top > 0) {
+          triggerBtn.style.display = '';
           // 计算已有按钮的总宽度，排在最右侧
           let offset = 0;
           const promptBtn = document.querySelector('.nlm-prompt-trigger');
@@ -53,7 +54,11 @@ NLM.SourceCitation = (() => {
           if (offset === 0) offset = 0; // 无其他按钮时紧贴左端
           triggerBtn.style.left = `${rect.left + offset}px`;
           triggerBtn.style.top = `${rect.top - triggerBtn.offsetHeight}px`;
+        } else {
+          triggerBtn.style.display = 'none';
         }
+      } else {
+        triggerBtn.style.display = 'none';
       }
     }
     posTimer = requestAnimationFrame(updateBtnPosition);

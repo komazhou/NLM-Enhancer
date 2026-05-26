@@ -575,10 +575,15 @@ NLM.Export = (() => {
       const container = NLM.DOM.findChatInputContainer();
       if (container) {
         const rect = container.getBoundingClientRect();
-        if (rect && rect.width > 0) {
+        if (rect && rect.width > 0 && rect.top > 0) {
+          exportBtn.style.display = "";
           exportBtn.style.left = (rect.right - exportBtn.offsetWidth) + "px";
           exportBtn.style.top = (rect.top - exportBtn.offsetHeight) + "px";
+        } else {
+          exportBtn.style.display = "none";
         }
+      } else {
+        exportBtn.style.display = "none";
       }
     }
     // 持续检测 Studio 面板展开状态（样式变化不会触发 MutationObserver）
