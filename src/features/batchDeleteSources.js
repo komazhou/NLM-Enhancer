@@ -1245,7 +1245,7 @@ NLM.BatchDelete = (() => {
               </svg>
               <span>${NLM.i18n.get('sourceOrganizerExport')}</span>
             </button>
-            <button class="nlm-org-btn nlm-org-btn-merge" type="button">
+            <button class="nlm-org-btn nlm-org-btn-merge" type="button" style="display: none;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
                 <path d="M8 6L12 2L16 6"/>
                 <path d="M12 2V8"/>

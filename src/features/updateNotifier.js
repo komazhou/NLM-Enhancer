@@ -47,16 +47,6 @@
                   ${i18n.get('updateFeature2Desc')}
                 </p>
               </div>
-            </div>
-            <div class="nlm-feature-item" style="display: flex; gap: 12px; margin-bottom: 16px;">
-              <div class="nlm-feature-icon" style="font-size: 18px;">⚡</div>
-              <div class="nlm-feature-text">
-                <strong class="nlm-update-feature-title" style="font-size: 14px;">${i18n.get('updateFeature3')}</strong>
-                <p class="nlm-update-feature-desc" style="margin-top: 4px; font-size: 12px; line-height: 1.5;">
-                  ${i18n.get('updateFeature3Desc')}
-                </p>
-              </div>
-            </div>
           </div>
 
           <div class="nlm-modal-actions" style="margin-top: 30px;">
