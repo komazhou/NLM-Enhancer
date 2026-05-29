@@ -60,9 +60,9 @@ NLM.MermaidRender = (() => {
     const normalizedCode = code.replace(/[\u00A0\u2002\u2003\u2009\u3000]/g, ' ')
                                 .replace(/[\u200B\u200C\u200D\uFEFF]/g, '');
 
-    // 将防抖和校验的 dataset 移到 pre 的父级容器上，以对抗 Angular 重绘销毁 text node 的问题
-    const parent = codeEl.closest('pre') || codeEl.parentElement;
-    const container = parent ? (parent.parentElement || parent) : codeEl;
+    // 将防抖和校验的 dataset 移到 code-block-element-view 最外层容器上，防止破坏 Angular 组件子树
+    const preEl = codeEl.closest('pre');
+    const container = preEl ? (preEl.closest('code-block-element-view') || preEl) : (codeEl.closest('code-block-element-view') || codeEl.parentElement);
 
     if (container.dataset.mermaidCode === normalizedCode) return;
 
@@ -86,10 +86,10 @@ NLM.MermaidRender = (() => {
     container.dataset.mermaidProcessing = 'true';
 
     try {
-      const parent = codeEl.closest('pre') || codeEl.parentElement;
+      const parent = container;
       if (!parent) { container.dataset.mermaidProcessing = 'false'; return; }
 
-      // 创建兄弟容器贴在 parent 上方，不改变 parent 的层级结构以兼容框架的脏重绘
+      // 创建稳定兄弟容器贴在 parent (外层自定义节点) 上方，不破坏组件内部 DOM 树
       let siblingContainer = parent.previousElementSibling;
       if (!siblingContainer || !siblingContainer.classList.contains('nlm-mermaid-sibling-container')) {
         siblingContainer = document.createElement('div');

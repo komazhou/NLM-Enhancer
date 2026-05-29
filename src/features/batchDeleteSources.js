@@ -2088,7 +2088,15 @@ NLM.BatchDelete = (() => {
       overlay.onclick = (e) => { if (e.target === overlay) closeWizard(); };
     }
 
+    function restoreNativeDialogs() {
+      const hiddenDialogs = document.querySelectorAll('.nlm-hidden-dialog');
+      hiddenDialogs.forEach(dlg => {
+        dlg.classList.remove('nlm-hidden-dialog');
+      });
+    }
+
     function closeWizard() {
+      restoreNativeDialogs();
       overlay.style.opacity = '0';
       overlay.style.transition = 'opacity 0.2s ease';
       setTimeout(() => overlay.remove(), 200);
@@ -2186,10 +2194,14 @@ NLM.BatchDelete = (() => {
         closeWizard();
       };
 
-      // 1. 关闭原生的“管理来源”模态对话框，露出背景的笔记本页面
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
-      document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape', code: 'Escape', bubbles: true }));
-      await new Promise(r => setTimeout(r, 600));
+      // 1. 临时通过 CSS 隐藏原生的“管理来源”模态对话框，露出背景的笔记本页面
+      const nativeDialogs = document.querySelectorAll('mat-dialog-container, .mat-mdc-dialog-container, .cdk-overlay-pane');
+      nativeDialogs.forEach(dlg => {
+        if (!dlg.closest('.nlm-merge-wizard-overlay') && !dlg.closest('.nlm-delete-sources-modal-overlay')) {
+          dlg.classList.add('nlm-hidden-dialog');
+        }
+      });
+      await new Promise(r => setTimeout(r, 200));
 
       // 逐个提取来源内容
       mergedContents = [];
@@ -2372,30 +2384,23 @@ NLM.BatchDelete = (() => {
               if (statusText) statusText.textContent = '上传成功！正在清理原来源...';
               if (subText) subText.textContent = '正在逐一删除已合并的旧来源';
 
+              // 恢复被临时隐藏的原生大弹窗，准备执行删除
+              restoreNativeDialogs();
+
               // 关闭向导
               closeWizard();
 
-              // 1. 重新打开来源管理弹窗以加载删除卡片
-              const deleteBtn = document.querySelector('.nlm-delete-sources-btn');
-              if (deleteBtn) {
-                simulateClick(deleteBtn);
-                await new Promise(r => setTimeout(r, 1200));
-              }
-
-              const modal = document.querySelector('.nlm-delete-sources-modal-overlay');
-              if (modal) {
-                const titlesToDelete = selectedSources.map(s => s.title);
-                try {
-                  await executeBatchDeleteSequence(modal, titlesToDelete, (current, total, title) => {
-                    showFloatingProgress(current, total, title);
-                  });
-                } catch (err) {
-                  console.error(LOG, '合并后清理旧来源出错:', err);
-                  alert('合并来源上传成功，但部分旧来源删除失败。请手动清理。');
-                } finally {
-                  hideFloatingProgress();
-                  modal.remove(); // 自动移除弹窗
-                }
+              // 使用物理批量删除引擎在原生大弹窗 panel 上清理
+              const titlesToDelete = selectedSources.map(s => s.title);
+              try {
+                await executeBatchDeleteSequence(panel, titlesToDelete, (current, total, title) => {
+                  showFloatingProgress(current, total, title);
+                });
+              } catch (err) {
+                console.error(LOG, '合并后清理旧来源出错:', err);
+                alert('合并来源上传成功，但部分旧来源删除失败。请手动清理。');
+              } finally {
+                hideFloatingProgress();
               }
             } else {
               // 不删除原来源，显示成功

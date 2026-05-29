@@ -4493,3 +4493,7 @@ body.nlm-studio-expanded .nlm-source-cite-trigger {
   }
 }
 
+.nlm-hidden-dialog {
+  display: none !important;
+}
+
