@@ -33,8 +33,8 @@
             <div class="nlm-feature-item" style="display: flex; gap: 12px; margin-bottom: 16px;">
               <div class="nlm-feature-icon" style="font-size: 18px;">📎</div>
               <div class="nlm-feature-text">
-                <strong style="font-size: 14px; color: #e8eaed;">${i18n.get('updateFeature1')}</strong>
-                <p style="margin-top: 4px; font-size: 12px; color: #9aa0a6; line-height: 1.5;">
+                <strong class="nlm-update-feature-title" style="font-size: 14px;">${i18n.get('updateFeature1')}</strong>
+                <p class="nlm-update-feature-desc" style="margin-top: 4px; font-size: 12px; line-height: 1.5;">
                   ${i18n.get('updateFeature1Desc')}
                 </p>
               </div>
@@ -42,8 +42,8 @@
             <div class="nlm-feature-item" style="display: flex; gap: 12px; margin-bottom: 16px;">
               <div class="nlm-feature-icon" style="font-size: 18px;">📊</div>
               <div class="nlm-feature-text">
-                <strong style="font-size: 14px; color: #e8eaed;">${i18n.get('updateFeature2')}</strong>
-                <p style="margin-top: 4px; font-size: 12px; color: #9aa0a6; line-height: 1.5;">
+                <strong class="nlm-update-feature-title" style="font-size: 14px;">${i18n.get('updateFeature2')}</strong>
+                <p class="nlm-update-feature-desc" style="margin-top: 4px; font-size: 12px; line-height: 1.5;">
                   ${i18n.get('updateFeature2Desc')}
                 </p>
               </div>
@@ -51,8 +51,8 @@
             <div class="nlm-feature-item" style="display: flex; gap: 12px; margin-bottom: 16px;">
               <div class="nlm-feature-icon" style="font-size: 18px;">⚡</div>
               <div class="nlm-feature-text">
-                <strong style="font-size: 14px; color: #e8eaed;">${i18n.get('updateFeature3')}</strong>
-                <p style="margin-top: 4px; font-size: 12px; color: #9aa0a6; line-height: 1.5;">
+                <strong class="nlm-update-feature-title" style="font-size: 14px;">${i18n.get('updateFeature3')}</strong>
+                <p class="nlm-update-feature-desc" style="margin-top: 4px; font-size: 12px; line-height: 1.5;">
                   ${i18n.get('updateFeature3Desc')}
                 </p>
               </div>

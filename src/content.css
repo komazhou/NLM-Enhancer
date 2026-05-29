@@ -4474,3 +4474,22 @@ body.nlm-studio-expanded .nlm-source-cite-trigger {
   color: #10b981;
 }
 
+/* ============================
+ * 更新通知自适应颜色 (Update Notifier)
+ * ============================ */
+.nlm-update-feature-title {
+  color: #1e293b;
+}
+.nlm-update-feature-desc {
+  color: #64748b;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-update-feature-title {
+    color: #e8eaed;
+  }
+  .nlm-update-feature-desc {
+    color: #9aa0a6;
+  }
+}
+

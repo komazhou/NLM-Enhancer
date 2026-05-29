@@ -1,4 +1,4 @@
-﻿/**
+/**
  * NLM Enhancer 对话时间轴导航模块
  * 在页面右侧显示圆点时间轴，每个圆点对应一轮对话，点击可快速跳转
  */
@@ -64,8 +64,10 @@ NLM.Timeline = (() => {
     const chatArea = document.querySelector('section.chat-panel');
     // 获取输入框的最外层容器
     const omnibar = document.querySelector('omnibar') || document.querySelector('.omnibar-container');
+    const isInNotebook = window.location.pathname.includes('/notebook/');
+    const hasDialog = NLM.DOM.isDialogOrModalVisible && NLM.DOM.isDialogOrModalVisible();
 
-    if (chatArea) {
+    if (chatArea && isInNotebook && !hasDialog) {
       const chatRect = chatArea.getBoundingClientRect();
       
       // 与对话面板右边缘保持 1px 的间距
@@ -99,7 +101,10 @@ NLM.Timeline = (() => {
     const turns = findConversationTurns();
     timelineBar.innerHTML = '';
 
-    if (turns.length === 0) {
+    const isInNotebook = window.location.pathname.includes('/notebook/');
+    const hasDialog = NLM.DOM.isDialogOrModalVisible && NLM.DOM.isDialogOrModalVisible();
+
+    if (turns.length === 0 || !isInNotebook || hasDialog) {
       timelineBar.style.display = 'none';
       return;
     }
