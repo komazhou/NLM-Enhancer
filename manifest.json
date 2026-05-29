@@ -49,7 +49,6 @@
         "src/utils/dom.js",
         "src/features/quoteReply.js",
         "lib/temml.min.js",
-        "lib/mermaid.min.js",
         "src/features/formulaCopy.js",
         "src/features/timeline.js",
         "src/features/export.js",

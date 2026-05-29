@@ -291,45 +291,37 @@ NLM.BatchDelete = (() => {
    * 启发式定位：寻找滚动容器
    */
   function findScrollContainer(panel) {
-    const target = (panel && document.body.contains(panel)) ? panel : document;
+    if (!panel) return null;
     
     // 1. 匹配选择器
-    const el = target.querySelector(NLM_SELECTORS.scrollContainer);
+    const el = panel.querySelector(NLM_SELECTORS.scrollContainer);
     if (el && el.scrollHeight > el.clientHeight) return el;
     
-    // 如果回退到全局 document 匹配
-    if (target === document) {
-      const mainScroll = document.querySelector('aside .sources-list, .scroll-area-desktop, .sources-list-container, .sources-panel');
-      if (mainScroll) return mainScroll;
-    } else {
-      // 2. 遍历子元素寻找含有滚动条的容器
-      const children = panel.querySelectorAll('*');
-      for (const child of children) {
-        if (child.scrollHeight > child.clientHeight && (window.getComputedStyle(child).overflowY === 'auto' || window.getComputedStyle(child).overflowY === 'scroll')) {
-          return child;
-        }
+    // 2. 遍历子元素寻找含有滚动条的容器
+    const children = panel.querySelectorAll('*');
+    for (const child of children) {
+      if (child.scrollHeight > child.clientHeight && (window.getComputedStyle(child).overflowY === 'auto' || window.getComputedStyle(child).overflowY === 'scroll')) {
+        return child;
       }
     }
 
-    return (panel && document.body.contains(panel)) ? panel : null;
+    return panel;
   }
 
   /**
    * 寻找当前面板内渲染出来的所有源资料项
    */
   function findSourceItems(panel) {
-    const target = (panel && document.body.contains(panel)) ? panel : document;
+    if (!panel) return [];
 
     // 1. 尝试使用选择器
-    let items = Array.from(target.querySelectorAll(NLM_SELECTORS.sourceItem));
+    let items = Array.from(panel.querySelectorAll(NLM_SELECTORS.sourceItem));
     if (items.length > 0) return items;
 
     // 2. 启发式：寻找含有垃圾桶按钮或 more_vert 菜单的卡片行
-    const buttons = Array.from(target.querySelectorAll('button'));
+    const buttons = Array.from(panel.querySelectorAll('button'));
     const foundItems = new Set();
     buttons.forEach(btn => {
-      // 避免全局匹配到无关按钮
-      if (target === document) return;
       const hasMoreVert = Array.from(btn.querySelectorAll('mat-icon, .material-symbols-outlined')).some(i => (i.textContent || '').includes('more_vert'));
       const isDel = findDeleteButton(btn.parentElement) || hasMoreVert;
       if (isDel) {
@@ -344,7 +336,7 @@ NLM.BatchDelete = (() => {
       return Array.from(foundItems);
     }
 
-    return Array.from(target.querySelectorAll('single-source-container, .single-source-container, mat-list-item, .mat-mdc-list-item, .source-card, .source-item'));
+    return Array.from(panel.querySelectorAll('single-source-container, .single-source-container, mat-list-item, .mat-mdc-list-item, .source-card, .source-item'));
   }
 
   function isGenericActionText(text) {
@@ -1775,7 +1767,8 @@ NLM.BatchDelete = (() => {
    * @returns {Promise<string>} 来源的正文文本
    */
   async function fetchSingleSourceContent(panel, title) {
-    const scrollContainer = findScrollContainer(panel);
+    const actualPanel = findPanelContainer() || panel;
+    const scrollContainer = findScrollContainer(actualPanel);
     if (!scrollContainer) return '';
 
     // 滚动并定位目标卡片
@@ -1793,7 +1786,7 @@ NLM.BatchDelete = (() => {
     while (!targetItem && !isAtBottom && scrollAttempts < 20) {
       scrollAttempts++;
       const currentTop = scrollContainer.scrollTop;
-      targetItem = findItemByTitle(panel, title);
+      targetItem = findItemByTitle(actualPanel, title);
       if (targetItem) break;
 
       // 如果本次的 scrollTop 相比上次的变化小于 2 像素（即没有发生滚动移动，表示已经触底或发生了死锁），则提前终止滚动
@@ -2193,6 +2186,11 @@ NLM.BatchDelete = (() => {
         closeWizard();
       };
 
+      // 1. 关闭原生的“管理来源”模态对话框，露出背景的笔记本页面
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+      document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape', code: 'Escape', bubbles: true }));
+      await new Promise(r => setTimeout(r, 600));
+
       // 逐个提取来源内容
       mergedContents = [];
       for (let i = 0; i < selectedSources.length; i++) {
@@ -2377,17 +2375,27 @@ NLM.BatchDelete = (() => {
               // 关闭向导
               closeWizard();
 
-              // 使用物理批量删除引擎清理
-              const titlesToDelete = selectedSources.map(s => s.title);
-              try {
-                await executeBatchDeleteSequence(panel, titlesToDelete, (current, total, title) => {
-                  showFloatingProgress(current, total, title);
-                });
-              } catch (err) {
-                console.error(LOG, '合并后清理旧来源出错:', err);
-                alert('合并来源上传成功，但部分旧来源删除失败。请手动清理。');
-              } finally {
-                hideFloatingProgress();
+              // 1. 重新打开来源管理弹窗以加载删除卡片
+              const deleteBtn = document.querySelector('.nlm-delete-sources-btn');
+              if (deleteBtn) {
+                simulateClick(deleteBtn);
+                await new Promise(r => setTimeout(r, 1200));
+              }
+
+              const modal = document.querySelector('.nlm-delete-sources-modal-overlay');
+              if (modal) {
+                const titlesToDelete = selectedSources.map(s => s.title);
+                try {
+                  await executeBatchDeleteSequence(modal, titlesToDelete, (current, total, title) => {
+                    showFloatingProgress(current, total, title);
+                  });
+                } catch (err) {
+                  console.error(LOG, '合并后清理旧来源出错:', err);
+                  alert('合并来源上传成功，但部分旧来源删除失败。请手动清理。');
+                } finally {
+                  hideFloatingProgress();
+                  modal.remove(); // 自动移除弹窗
+                }
               }
             } else {
               // 不删除原来源，显示成功

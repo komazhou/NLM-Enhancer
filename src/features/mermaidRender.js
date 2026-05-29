@@ -50,49 +50,46 @@ NLM.MermaidRender = (() => {
     if (!startsWithKeyword) return false;
 
     const lines = trimmed.split('\n').filter((l) => l.trim().length > 0);
-    return lines.length >= 2;
+    if (lines.length < 2) return false;
+    return true;
   }
 
-  /**
-   * 渲染单个代码块 (缩短至 300ms 防抖，基于稳定的 stateHost 进行防抖控制)
-   */
-  function renderBlock(codeEl, code) {
-    const parent = codeEl.closest('pre') || codeEl.parentElement;
-    if (!parent) return;
+  const debounceTimers = new Map();
 
-    const stateHost = parent.closest('code-block-element-view') || parent.closest('labs-tailwind-structural-element-view-v2') || parent;
+  function renderBlock(codeEl, code) {
     const normalizedCode = code.replace(/[\u00A0\u2002\u2003\u2009\u3000]/g, ' ')
                                 .replace(/[\u200B\u200C\u200D\uFEFF]/g, '');
 
-    if (stateHost.dataset.mermaidCode === normalizedCode) return;
+    // 将防抖和校验的 dataset 移到 pre 的父级容器上，以对抗 Angular 重绘销毁 text node 的问题
+    const parent = codeEl.closest('pre') || codeEl.parentElement;
+    const container = parent ? (parent.parentElement || parent) : codeEl;
 
-    if (debounceTimers.has(stateHost)) {
-      clearTimeout(debounceTimers.get(stateHost));
+    if (container.dataset.mermaidCode === normalizedCode) return;
+
+    if (debounceTimers.has(container)) {
+      clearTimeout(debounceTimers.get(container));
     }
 
     const timerId = setTimeout(() => {
-      debounceTimers.delete(stateHost);
-      executeRender(codeEl, normalizedCode, code);
-    }, 300);
+      debounceTimers.delete(container);
+      executeRender(container, codeEl, normalizedCode, code);
+    }, 500); // 防抖时间缩短到 500ms，加速响应
 
-    debounceTimers.set(stateHost, timerId);
+    debounceTimers.set(container, timerId);
   }
 
   /**
-   * 真正执行渲染的内部函数 (本地即时渲染)
+   * 真正执行渲染的内部函数
    */
-  function executeRender(codeEl, normalizedCode, originalCode) {
-    const parent = codeEl.closest('pre') || codeEl.parentElement;
-    if (!parent) return;
-
-    // 寻找稳定的祖先容器来承载状态，防止 Angular 重绘导致离线失效
-    const stateHost = parent.closest('code-block-element-view') || parent.closest('labs-tailwind-structural-element-view-v2') || parent;
-    
-    if (stateHost.dataset.mermaidProcessing === 'true') return;
-    stateHost.dataset.mermaidProcessing = 'true';
+  function executeRender(container, codeEl, normalizedCode, originalCode) {
+    if (container.dataset.mermaidProcessing === 'true') return;
+    container.dataset.mermaidProcessing = 'true';
 
     try {
-      // 创建或寻找兄弟容器，不改变 parent 的层级结构以兼容框架的脏重绘
+      const parent = codeEl.closest('pre') || codeEl.parentElement;
+      if (!parent) { container.dataset.mermaidProcessing = 'false'; return; }
+
+      // 创建兄弟容器贴在 parent 上方，不改变 parent 的层级结构以兼容框架的脏重绘
       let siblingContainer = parent.previousElementSibling;
       if (!siblingContainer || !siblingContainer.classList.contains('nlm-mermaid-sibling-container')) {
         siblingContainer = document.createElement('div');
@@ -142,8 +139,9 @@ NLM.MermaidRender = (() => {
         });
       }
 
-      // 生成直角与字体等配置头
-      const MERMAID_CONFIG_HEADER = `%%{init: {
+      const diagram = siblingContainer.querySelector('.nlm-mermaid-diagram');
+      if (diagram) {
+        const MERMAID_CONFIG_HEADER = `%%{init: {
   'theme': 'base',
   'themeVariables': {
     'fontFamily': 'SimSun, STSong, serif',
@@ -159,6 +157,12 @@ NLM.MermaidRender = (() => {
   }
 }}%%\n`;
 
+        let processedCode = normalizedCode;
+        if (!processedCode.toLowerCase().includes('%%{init:')) {
+          processedCode = MERMAID_CONFIG_HEADER + processedCode;
+        }
+
+        // 绑定复制按钮事件，使用闭包复制包含字体及直角配置头的 processedCode
         const copyBtn = siblingContainer.querySelector('.nlm-mermaid-copy-btn');
         if (copyBtn) {
           // 替换掉原有的 click 监听，使用 cloneNode 快速清除旧事件
@@ -203,8 +207,8 @@ NLM.MermaidRender = (() => {
               const renderId = 'nlm-mermaid-' + Math.random().toString(36).substring(2, 11);
               mermaidInstance.render(renderId, processedCode).then(({ svg }) => {
                 diagram.innerHTML = svg;
-                stateHost.dataset.mermaidCode = normalizedCode;
-                stateHost.dataset.mermaidProcessing = 'false';
+                container.dataset.mermaidCode = normalizedCode;
+                container.dataset.mermaidProcessing = 'false';
               }).catch(err => {
                 console.error(LOG, 'Mermaid 本地渲染错误:', err);
                 showErrorUI();
@@ -229,16 +233,16 @@ NLM.MermaidRender = (() => {
           if (retryBtn) {
             retryBtn.addEventListener('click', (e) => {
               e.stopPropagation();
-              stateHost.dataset.mermaidProcessing = 'false';
-              executeRender(codeEl, normalizedCode, originalCode);
+              container.dataset.mermaidProcessing = 'false';
+              executeRender(container, codeEl, normalizedCode, originalCode);
             });
           }
-          stateHost.dataset.mermaidProcessing = 'false';
+          container.dataset.mermaidProcessing = 'false';
         }
       }
     } catch (e) {
       console.error(LOG, e);
-      stateHost.dataset.mermaidProcessing = 'false';
+      container.dataset.mermaidProcessing = 'false';
     }
   }
 
