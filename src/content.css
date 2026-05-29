@@ -4493,3 +4493,10 @@ body.nlm-studio-expanded .nlm-source-cite-trigger {
   }
 }
 
+/* 临时隐藏原生对话框 */
+.nlm-hidden-dialog {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.2s ease;
+}
+

@@ -2110,7 +2110,15 @@ NLM.BatchDelete = (() => {
     function closeWizard() {
       overlay.style.opacity = '0';
       overlay.style.transition = 'opacity 0.2s ease';
-      setTimeout(() => overlay.remove(), 200);
+      setTimeout(() => {
+        overlay.remove();
+        restoreNativeDialogs();
+      }, 200);
+    }
+
+    function restoreNativeDialogs() {
+      const hiddenElements = document.querySelectorAll('.nlm-hidden-dialog');
+      hiddenElements.forEach(el => el.classList.remove('nlm-hidden-dialog'));
     }
 
     // ===== Step 1: Configure =====
@@ -2205,6 +2213,17 @@ NLM.BatchDelete = (() => {
         closeWizard();
       };
 
+      // 临时隐藏原生的“管理来源”模态对话框，露出背景的笔记本页面
+      const nativeDialogs = document.querySelectorAll('mat-dialog-container, .mat-mdc-dialog-container, .cdk-overlay-pane');
+      nativeDialogs.forEach(dlg => {
+        if (!dlg.closest('.nlm-merge-wizard-overlay') && !dlg.closest('.nlm-delete-sources-modal-overlay')) {
+          dlg.classList.add('nlm-hidden-dialog');
+        }
+      });
+      const backdrops = document.querySelectorAll('.cdk-overlay-backdrop');
+      backdrops.forEach(bd => bd.classList.add('nlm-hidden-dialog'));
+      await new Promise(r => setTimeout(r, 200));
+
       // 逐个提取来源内容
       mergedContents = [];
       for (let i = 0; i < selectedSources.length; i++) {
@@ -2244,6 +2263,7 @@ NLM.BatchDelete = (() => {
 
       if (cancelled) return;
 
+      restoreNativeDialogs();
       currentStep = 3;
       renderPreviewStep();
     }
