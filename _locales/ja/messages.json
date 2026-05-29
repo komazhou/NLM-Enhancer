@@ -490,11 +490,15 @@
     "message": "開く"
   },
   "updateTitle": { 
-    "message": "🚀 緊急修正 (v[VERSION])",
+    "message": "🚀 NLM Enhancer 新バージョンアップグレード (v[VERSION])",
     "placeholders": { "VERSION": { "content": "$1" } }
   },
-  "updateFeature1": { "message": "Gemini ファイルアップロードの競合を修正" },
-  "updateFeature1Desc": { "message": "一部の環境で Google Gemini のファイルアップロードが失敗する問題を修正しました。バグを見つけた場合は積極的にフィードバックをお願いします。迅速に修正対応いたします。" },
+  "updateFeature1": { "message": "📎 スマート＆クイックなソース引用 (@/)" },
+  "updateFeature1Desc": { "message": "チャットボックスで @ または / を入力してソースドキュメントの自動補完をトリガーします。入力ボックスの上部にショートカットパネルも追加されました。" },
+  "updateFeature2": { "message": "📊 Mermaid関係図の自動レンダリングとコピー" },
+  "updateFeature2Desc": { "message": "メッセージ内の Mermaid 構文を自動検出し、フローチャートまたはシーケンス図として表示します。ワンクリックでオリジナルコードをコピーできます。" },
+  "updateFeature3": { "message": "⚡ ソース統合エンジンの再構築（バグ修正）" },
+  "updateFeature3Desc": { "message": "大きなファイルや PDF のテキスト抽出アルゴリズムを書き直し、ブラウザのフリーズを防ぐスクロールデッドロック保護を追加しました。" },
   "updateBtn": { "message": "了解しました" },
   "wmOptTitle": { "message": "パラメータ設定" },
   "wmTrimName": { "message": "末尾をカット" },
@@ -613,5 +617,6 @@
   "sourceCitationInserted": { "message": "✓ ソース引用が挿入されました" },
   "featureMermaid": { "message": "Mermaidプレビュー" },
   "featureMermaidDesc": { "message": "メッセージ内のMermaid構文を自動的に検出し、ビジュアルダイアグラムとしてレンダリングします" },
-  "sourceCitationTooltip": { "message": "ソースドキュメントを素早く引用（入力欄で @ または / を入力して呼び出し）" }
+  "sourceCitationTooltip": { "message": "ソースドキュメントを素早く引用（入力欄で @ または / を入力して呼び出し）" },
+  "sourceCitationTip": { "message": "💡 ヒント：質問入力ボックスに @ または / を入力すると、この引用リストをすばやく呼び出せます。" }
 }

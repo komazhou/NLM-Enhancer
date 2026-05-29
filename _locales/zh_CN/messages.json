@@ -493,11 +493,15 @@
     "message": "本地去水印"
   },
   "updateTitle": { 
-    "message": "🚀 紧急修复 (v[VERSION])",
+    "message": "🚀 NLM Enhancer 新版本升级 (v[VERSION])",
     "placeholders": { "VERSION": { "content": "$1" } }
   },
-  "updateFeature1": { "message": "修复 Gemini 文件上传冲突" },
-  "updateFeature1Desc": { "message": "解决了部分环境下 Google Gemini 无法上传文件的问题。请大家遇到 Bug 积极反馈，我们将以最快的速度进行修复。" },
+  "updateFeature1": { "message": "📎 智能快捷来源引用 (@/)" },
+  "updateFeature1Desc": { "message": "支持在对话框中键入 @ 或 / 联想插入来源文档名称；新增输入框上方的来源引用快捷面板，助您精准指定参考材料。" },
+  "updateFeature2": { "message": "📊 Mermaid 关系图自动渲染与复制" },
+  "updateFeature2Desc": { "message": "识别对话中的 Mermaid 语法并一键绘制为流程图/时序图；深度适配流式输出，追加复制原代码到剪贴板功能。" },
+  "updateFeature3": { "message": "⚡ 来源合并提取引擎重构 (Bug 修复)" },
+  "updateFeature3Desc": { "message": "重写大文件/PDF 提取正文算法，增加防滚动死锁控制，彻底解决了提取大文件时浏览器假死崩溃的顽疾。" },
   "updateBtn": { "message": "好的" },
   "wmOptTitle": { "message": "参数配置" },
   "wmTrimName": { "message": "剪掉片尾" },
@@ -643,5 +647,10 @@
   "sourceCitationInserted": { "message": "✓ 已插入来源引用" },
   "featureMermaid": { "message": "Mermaid 图表预览" },
   "featureMermaidDesc": { "message": "自动识别对话中的 Mermaid 语法并渲染为流程图、时序图等可视化图表" },
-  "sourceCitationTooltip": { "message": "快捷引用来源文档（可在输入框内输入 @ 或 / 快捷唤起）" }
+  "sourceCitationTooltip": {
+    "message": "快捷引用来源文档（可在输入框内输入 @ 或 / 快捷唤起）"
+  },
+  "sourceCitationTip": {
+    "message": "💡 提示：在提问框内输入 @ 或 / 即可快速唤起此引用列表。"
+  }
 }

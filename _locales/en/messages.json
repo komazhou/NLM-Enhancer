@@ -495,11 +495,15 @@
     "message": "Local Removal"
   },
   "updateTitle": { 
-    "message": "🚀 Emergency Fix (v[VERSION])",
+    "message": "🚀 NLM Enhancer New Version Upgrade (v[VERSION])",
     "placeholders": { "VERSION": { "content": "$1" } }
   },
-  "updateFeature1": { "message": "Fix Gemini File Upload Conflict" },
-  "updateFeature1Desc": { "message": "Fixed an issue where Google Gemini failed to upload files in some environments. Please report any bugs you find; we will fix them as quickly as possible." },
+  "updateFeature1": { "message": "📎 Smart & Fast Source Citation (@/)" },
+  "updateFeature1Desc": { "message": "Type @ or / in the chat box to trigger source document autocomplete. A shortcut panel is also added above the input box to help you refer to sources easily." },
+  "updateFeature2": { "message": "📊 Automatic Mermaid Rendering & Copying" },
+  "updateFeature2Desc": { "message": "Auto-detect Mermaid syntax in messages and render them as flowcharts or sequence diagrams. Copy original codes with one click." },
+  "updateFeature3": { "message": "⚡ Rebuild of Source Merging Engine (Bug Fix)" },
+  "updateFeature3Desc": { "message": "Rewrote the text extraction algorithm for large files and PDFs, adding scroll deadlock protection to prevent browser freezing." },
   "updateBtn": { "message": "OK" },
   "wmOptTitle": { "message": "Configuration" },
   "wmTrimName": { "message": "Trim End" },
@@ -648,5 +652,6 @@
   "sourceCitationInserted": { "message": "✓ Source citation inserted" },
   "featureMermaid": { "message": "Mermaid Preview" },
   "featureMermaidDesc": { "message": "Automatically detect Mermaid syntax in messages and render them as visual diagrams" },
-  "sourceCitationTooltip": { "message": "Quickly cite source documents (type @ or / in the input field to trigger)" }
+  "sourceCitationTooltip": { "message": "Quickly cite source documents (type @ or / in the input field to trigger)" },
+  "sourceCitationTip": { "message": "💡 Tip: Type @ or / in the prompt input to quickly summon this citation list." }
 }

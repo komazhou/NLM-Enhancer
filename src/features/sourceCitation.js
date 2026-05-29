@@ -124,6 +124,9 @@ NLM.SourceCitation = (() => {
       <div class="nlm-cite-search-wrapper">
         <input type="text" class="nlm-cite-search-input" placeholder="${NLM.i18n.get('sourceCitationSearchPlaceholder')}" />
       </div>
+      <div class="nlm-cite-tip" style="margin: 0 12px 8px; padding: 8px 12px; border-radius: 8px; background: rgba(255,255,255,0.03); font-size: 11px; color: #9aa0a6; line-height: 1.4;">
+        ${NLM.i18n.get('sourceCitationTip') || '💡 提示：在提问框内输入 @ 或 / 即可快速唤起此引用列表。'}
+      </div>
       <div class="nlm-cite-list">
         ${isLoading ? `
           <div class="nlm-cite-loading">
@@ -537,12 +540,20 @@ NLM.SourceCitation = (() => {
 
     if (index === -1) return null;
 
-    // 触发字符前必须是空白字符或行首
-    if (index > 0 && !/\s/.test(text.charAt(index - 1))) {
-      return null;
+    const trigger = text.charAt(index);
+    
+    // 触发前置判定优化：为了方便在写完其它文字后无空格直接唤起
+    if (index > 0) {
+      const prevChar = text.charAt(index - 1);
+      if (trigger === '/') {
+        // 斜杠触发：如果前面是英文半角字母或数字，则不唤起，避免普通英文字符路径或算术分数误触
+        if (/[a-zA-Z0-9]/.test(prevChar)) {
+          return null;
+        }
+      }
+      // @ 触发：允许在任何字符后面直接唤起，无需空格隔开
     }
 
-    const trigger = text.charAt(index);
     const query = text.substring(index + 1);
 
     // 如果查询词中含有空格，说明已退出联想

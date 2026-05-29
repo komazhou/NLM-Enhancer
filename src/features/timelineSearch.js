@@ -160,20 +160,28 @@ NLM.TimelineSearch = (() => {
    * 定位逻辑
    */
   function updatePosition() {
-    const chatArea = document.querySelector('.chat-panel-content') || document.querySelector('chat-panel');
-    if (chatArea && triggerIcon) {
-      const rect = chatArea.getBoundingClientRect();
-      
-      // 图标贴合在聊天区域左边缘外侧，垂直居中
-      triggerIcon.style.left = `${rect.left - 36}px`;
-      triggerIcon.style.top = `${rect.top + rect.height / 2}px`;
-      triggerIcon.style.display = 'flex';
+    if (triggerIcon) {
+      const chatArea = document.querySelector('.chat-panel-content') || document.querySelector('chat-panel');
+      const isInNotebook = window.location.pathname.includes('/notebook/');
+      const hasDialog = NLM.DOM.isDialogOrModalVisible && NLM.DOM.isDialogOrModalVisible();
 
-      if (searchPanel) {
-        updatePanelPosition();
+      if (chatArea && isInNotebook && !hasDialog) {
+        const rect = chatArea.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          triggerIcon.style.display = 'flex';
+          triggerIcon.style.left = `${rect.left - 36}px`;
+          triggerIcon.style.top = `${rect.top + rect.height / 2}px`;
+          if (searchPanel) {
+            updatePanelPosition();
+          }
+        } else {
+          triggerIcon.style.display = 'none';
+          closePanel();
+        }
+      } else {
+        triggerIcon.style.display = 'none';
+        closePanel();
       }
-    } else if (triggerIcon) {
-      triggerIcon.style.display = 'none';
     }
     posTimer = requestAnimationFrame(updatePosition);
   }

@@ -490,11 +490,15 @@
     "message": "Abrir"
   },
   "updateTitle": { 
-    "message": "🚀 Corrección de emergencia (v[VERSION])",
+    "message": "🚀 NLM Enhancer Actualización de nueva versión (v[VERSION])",
     "placeholders": { "VERSION": { "content": "$1" } }
   },
-  "updateFeature1": { "message": "Corregir conflicto de carga de archivos en Gemini" },
-  "updateFeature1Desc": { "message": "Se solucionó un problema por el cual Google Gemini no podía cargar archivos en algunos entornos. Informe cualquier error que encuentre; lo corregiremos lo más rápido posible." },
+  "updateFeature1": { "message": "📎 Cita de fuente inteligente y rápida (@/)" },
+  "updateFeature1Desc": { "message": "Escriba @ o / en el cuadro de chat para sugerir el autocompletado de documentos de origen. Se añade un panel de acceso directo sobre la entrada de texto." },
+  "updateFeature2": { "message": "📊 Renderizado automático y copia de Mermaid" },
+  "updateFeature2Desc": { "message": "Detecta automáticamente la sintaxis de Mermaid en los mensajes y la dibuja como diagramas de flujo o de secuencia. Copie el código original con un clic." },
+  "updateFeature3": { "message": "⚡ Reconstrucción del motor de fusión (Solución de error)" },
+  "updateFeature3Desc": { "message": "Se reescribió el algoritmo de extracción de texto para archivos grandes y PDF, añadiendo protección contra bloqueos de desplazamiento." },
   "updateBtn": { "message": "Entendido" },
   "wmOptTitle": { "message": "Configuración" },
   "wmTrimName": { "message": "Recortar final" },
@@ -613,5 +617,6 @@
   "sourceCitationInserted": { "message": "✓ Cita de fuente insertada" },
   "featureMermaid": { "message": "Vista previa de Mermaid" },
   "featureMermaidDesc": { "message": "Detecta automáticamente la sintaxis de Mermaid en los mensajes y los renderiza como diagramas visuales" },
-  "sourceCitationTooltip": { "message": "Citar rápidamente documentos fuente (escriba @ o / en el campo de entrada para activar)" }
+  "sourceCitationTooltip": { "message": "Citar rápidamente documentos fuente (escriba @ o / en el campo de entrada para activar)" },
+  "sourceCitationTip": { "message": "💡 Sugerencia: Escriba @ o / en el cuadro de entrada para abrir rápidamente esta lista de citas." }
 }

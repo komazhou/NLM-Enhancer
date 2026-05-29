@@ -30,16 +30,33 @@
         </div>
         <div class="nlm-modal-body">
           <div class="nlm-update-content">
-            <div class="nlm-feature-item">
-              <div class="nlm-feature-icon">✨</div>
+            <div class="nlm-feature-item" style="display: flex; gap: 12px; margin-bottom: 16px;">
+              <div class="nlm-feature-icon" style="font-size: 18px;">📎</div>
               <div class="nlm-feature-text">
-                <strong>${i18n.get('updateFeature1')}</strong>
-                <p style="margin-top: 4px; font-size: 12px; color: #64748b; line-height: 1.5;">
+                <strong style="font-size: 14px; color: #e8eaed;">${i18n.get('updateFeature1')}</strong>
+                <p style="margin-top: 4px; font-size: 12px; color: #9aa0a6; line-height: 1.5;">
                   ${i18n.get('updateFeature1Desc')}
                 </p>
               </div>
             </div>
-            <!-- 可以根据需要添加更多亮点 -->
+            <div class="nlm-feature-item" style="display: flex; gap: 12px; margin-bottom: 16px;">
+              <div class="nlm-feature-icon" style="font-size: 18px;">📊</div>
+              <div class="nlm-feature-text">
+                <strong style="font-size: 14px; color: #e8eaed;">${i18n.get('updateFeature2')}</strong>
+                <p style="margin-top: 4px; font-size: 12px; color: #9aa0a6; line-height: 1.5;">
+                  ${i18n.get('updateFeature2Desc')}
+                </p>
+              </div>
+            </div>
+            <div class="nlm-feature-item" style="display: flex; gap: 12px; margin-bottom: 16px;">
+              <div class="nlm-feature-icon" style="font-size: 18px;">⚡</div>
+              <div class="nlm-feature-text">
+                <strong style="font-size: 14px; color: #e8eaed;">${i18n.get('updateFeature3')}</strong>
+                <p style="margin-top: 4px; font-size: 12px; color: #9aa0a6; line-height: 1.5;">
+                  ${i18n.get('updateFeature3Desc')}
+                </p>
+              </div>
+            </div>
           </div>
 
           <div class="nlm-modal-actions" style="margin-top: 30px;">
