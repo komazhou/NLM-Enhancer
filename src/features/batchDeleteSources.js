@@ -291,37 +291,45 @@ NLM.BatchDelete = (() => {
    * 启发式定位：寻找滚动容器
    */
   function findScrollContainer(panel) {
-    if (!panel) return null;
+    const target = (panel && document.body.contains(panel)) ? panel : document;
     
     // 1. 匹配选择器
-    const el = panel.querySelector(NLM_SELECTORS.scrollContainer);
+    const el = target.querySelector(NLM_SELECTORS.scrollContainer);
     if (el && el.scrollHeight > el.clientHeight) return el;
     
-    // 2. 遍历子元素寻找含有滚动条的容器
-    const children = panel.querySelectorAll('*');
-    for (const child of children) {
-      if (child.scrollHeight > child.clientHeight && (window.getComputedStyle(child).overflowY === 'auto' || window.getComputedStyle(child).overflowY === 'scroll')) {
-        return child;
+    // 如果回退到全局 document 匹配
+    if (target === document) {
+      const mainScroll = document.querySelector('aside .sources-list, .scroll-area-desktop, .sources-list-container, .sources-panel');
+      if (mainScroll) return mainScroll;
+    } else {
+      // 2. 遍历子元素寻找含有滚动条的容器
+      const children = panel.querySelectorAll('*');
+      for (const child of children) {
+        if (child.scrollHeight > child.clientHeight && (window.getComputedStyle(child).overflowY === 'auto' || window.getComputedStyle(child).overflowY === 'scroll')) {
+          return child;
+        }
       }
     }
 
-    return panel;
+    return (panel && document.body.contains(panel)) ? panel : null;
   }
 
   /**
    * 寻找当前面板内渲染出来的所有源资料项
    */
   function findSourceItems(panel) {
-    if (!panel) return [];
+    const target = (panel && document.body.contains(panel)) ? panel : document;
 
     // 1. 尝试使用选择器
-    let items = Array.from(panel.querySelectorAll(NLM_SELECTORS.sourceItem));
+    let items = Array.from(target.querySelectorAll(NLM_SELECTORS.sourceItem));
     if (items.length > 0) return items;
 
     // 2. 启发式：寻找含有垃圾桶按钮或 more_vert 菜单的卡片行
-    const buttons = Array.from(panel.querySelectorAll('button'));
+    const buttons = Array.from(target.querySelectorAll('button'));
     const foundItems = new Set();
     buttons.forEach(btn => {
+      // 避免全局匹配到无关按钮
+      if (target === document) return;
       const hasMoreVert = Array.from(btn.querySelectorAll('mat-icon, .material-symbols-outlined')).some(i => (i.textContent || '').includes('more_vert'));
       const isDel = findDeleteButton(btn.parentElement) || hasMoreVert;
       if (isDel) {
@@ -336,7 +344,7 @@ NLM.BatchDelete = (() => {
       return Array.from(foundItems);
     }
 
-    return Array.from(panel.querySelectorAll('single-source-container, .single-source-container, mat-list-item, .mat-mdc-list-item, .source-card, .source-item'));
+    return Array.from(target.querySelectorAll('single-source-container, .single-source-container, mat-list-item, .mat-mdc-list-item, .source-card, .source-item'));
   }
 
   function isGenericActionText(text) {

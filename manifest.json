@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.8.3.35",
+  "version": "1.8.3.36",
   "description": "__MSG_extDesc__",
   "default_locale": "en",
   "icons": {
@@ -49,6 +49,7 @@
         "src/utils/dom.js",
         "src/features/quoteReply.js",
         "lib/temml.min.js",
+        "lib/mermaid.min.js",
         "src/features/formulaCopy.js",
         "src/features/timeline.js",
         "src/features/export.js",

@@ -50,46 +50,49 @@ NLM.MermaidRender = (() => {
     if (!startsWithKeyword) return false;
 
     const lines = trimmed.split('\n').filter((l) => l.trim().length > 0);
-    if (lines.length < 2) return false;
-
-    return true;
+    return lines.length >= 2;
   }
 
-  const debounceTimers = new WeakMap();
-
   /**
-   * 渲染单个代码块 (带有 1.2 秒防抖，等待流式输出静止)
+   * 渲染单个代码块 (缩短至 300ms 防抖，基于稳定的 stateHost 进行防抖控制)
    */
   function renderBlock(codeEl, code) {
+    const parent = codeEl.closest('pre') || codeEl.parentElement;
+    if (!parent) return;
+
+    const stateHost = parent.closest('code-block-element-view') || parent.closest('labs-tailwind-structural-element-view-v2') || parent;
     const normalizedCode = code.replace(/[\u00A0\u2002\u2003\u2009\u3000]/g, ' ')
                                 .replace(/[\u200B\u200C\u200D\uFEFF]/g, '');
 
-    if (codeEl.dataset.mermaidCode === normalizedCode) return;
+    if (stateHost.dataset.mermaidCode === normalizedCode) return;
 
-    if (debounceTimers.has(codeEl)) {
-      clearTimeout(debounceTimers.get(codeEl));
+    if (debounceTimers.has(stateHost)) {
+      clearTimeout(debounceTimers.get(stateHost));
     }
 
     const timerId = setTimeout(() => {
-      debounceTimers.delete(codeEl);
+      debounceTimers.delete(stateHost);
       executeRender(codeEl, normalizedCode, code);
-    }, 1200);
+    }, 300);
 
-    debounceTimers.set(codeEl, timerId);
+    debounceTimers.set(stateHost, timerId);
   }
 
   /**
-   * 真正执行渲染的内部函数
+   * 真正执行渲染的内部函数 (本地即时渲染)
    */
   function executeRender(codeEl, normalizedCode, originalCode) {
-    if (codeEl.dataset.mermaidProcessing === 'true') return;
-    codeEl.dataset.mermaidProcessing = 'true';
+    const parent = codeEl.closest('pre') || codeEl.parentElement;
+    if (!parent) return;
+
+    // 寻找稳定的祖先容器来承载状态，防止 Angular 重绘导致离线失效
+    const stateHost = parent.closest('code-block-element-view') || parent.closest('labs-tailwind-structural-element-view-v2') || parent;
+    
+    if (stateHost.dataset.mermaidProcessing === 'true') return;
+    stateHost.dataset.mermaidProcessing = 'true';
 
     try {
-      const parent = codeEl.closest('pre') || codeEl.parentElement;
-      if (!parent) { codeEl.dataset.mermaidProcessing = 'false'; return; }
-
-      // 创建兄弟容器贴在 parent 上方，不改变 parent 的层级结构以兼容框架的脏重绘
+      // 创建或寻找兄弟容器，不改变 parent 的层级结构以兼容框架的脏重绘
       let siblingContainer = parent.previousElementSibling;
       if (!siblingContainer || !siblingContainer.classList.contains('nlm-mermaid-sibling-container')) {
         siblingContainer = document.createElement('div');
@@ -137,23 +140,10 @@ NLM.MermaidRender = (() => {
           codeBtn.classList.add('active');
           diagramBtn.classList.remove('active');
         });
-
-        copyBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          navigator.clipboard.writeText(originalCode).then(() => {
-            copyBtn.textContent = '✓ ' + (NLM.i18n.get('copiedLabel') || '已复制');
-            setTimeout(() => {
-              copyBtn.textContent = '📋 ' + (NLM.i18n.get('copyMsgLabel') || '复制');
-            }, 1500);
-          }).catch(err => {
-            console.error('Clipboard copy failed:', err);
-          });
-        });
       }
 
-      const diagram = siblingContainer.querySelector('.nlm-mermaid-diagram');
-      if (diagram) {
-        const MERMAID_CONFIG_HEADER = `%%{init: {
+      // 生成直角与字体等配置头
+      const MERMAID_CONFIG_HEADER = `%%{init: {
   'theme': 'base',
   'themeVariables': {
     'fontFamily': 'SimSun, STSong, serif',
@@ -169,17 +159,23 @@ NLM.MermaidRender = (() => {
   }
 }}%%\n`;
 
-        let processedCode = normalizedCode;
-        if (!processedCode.toLowerCase().includes('%%{init:')) {
-          processedCode = MERMAID_CONFIG_HEADER + processedCode;
+        const copyBtn = siblingContainer.querySelector('.nlm-mermaid-copy-btn');
+        if (copyBtn) {
+          // 替换掉原有的 click 监听，使用 cloneNode 快速清除旧事件
+          const newCopyBtn = copyBtn.cloneNode(true);
+          copyBtn.replaceWith(newCopyBtn);
+          newCopyBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            navigator.clipboard.writeText(processedCode).then(() => {
+              newCopyBtn.textContent = '✓ ' + (NLM.i18n.get('copiedLabel') || '已复制');
+              setTimeout(() => {
+                newCopyBtn.textContent = '📋 ' + (NLM.i18n.get('copyMsgLabel') || '复制');
+              }, 1500);
+            }).catch(err => {
+              console.error('Clipboard copy failed:', err);
+            });
+          });
         }
-
-        // 使用 mermaid.ink 生成 SVG 图片绕过脚本 CSP 限制
-        const base64Code = toBase64Url(processedCode);
-        const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches || document.documentElement.classList.contains('dark');
-        const theme = isDark ? '?bgColor=333&theme=dark' : '?bgColor=fff';
-        
-        const imgUrl = `https://mermaid.ink/svg/${base64Code}${theme}`;
 
         // 显示加载状态
         diagram.innerHTML = `
@@ -189,21 +185,43 @@ NLM.MermaidRender = (() => {
           </div>
         `;
 
-        const img = new Image();
-        img.src = imgUrl;
-        img.alt = "Mermaid Diagram";
+        // 延迟一帧渲染，防止阻塞 UI
+        setTimeout(() => {
+          try {
+            if (!mermaidInstance && window.mermaid) {
+              const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches || document.documentElement.classList.contains('dark');
+              window.mermaid.initialize({
+                startOnLoad: false,
+                theme: isDark ? 'dark' : 'default',
+                securityLevel: 'loose',
+                fontFamily: 'SimSun, STSong, serif'
+              });
+              mermaidInstance = window.mermaid;
+            }
 
-        img.onload = () => {
-          diagram.innerHTML = '';
-          diagram.appendChild(img);
-          codeEl.dataset.mermaidCode = normalizedCode;
-          codeEl.dataset.mermaidProcessing = 'false';
-        };
+            if (mermaidInstance) {
+              const renderId = 'nlm-mermaid-' + Math.random().toString(36).substring(2, 11);
+              mermaidInstance.render(renderId, processedCode).then(({ svg }) => {
+                diagram.innerHTML = svg;
+                stateHost.dataset.mermaidCode = normalizedCode;
+                stateHost.dataset.mermaidProcessing = 'false';
+              }).catch(err => {
+                console.error(LOG, 'Mermaid 本地渲染错误:', err);
+                showErrorUI();
+              });
+            } else {
+              throw new Error('Mermaid 库未正常载入');
+            }
+          } catch (err) {
+            console.error(LOG, 'Mermaid 执行出错:', err);
+            showErrorUI();
+          }
+        }, 50);
 
-        img.onerror = () => {
+        function showErrorUI() {
           diagram.innerHTML = `
             <div class="nlm-mermaid-error">
-              <span>⚠️ 图表渲染失败，可能是语法错误或请求受限</span>
+              <span>⚠️ 图表本地生成失败，请检查语法</span>
               <button class="nlm-mermaid-retry-btn">重新生成</button>
             </div>
           `;
@@ -211,16 +229,16 @@ NLM.MermaidRender = (() => {
           if (retryBtn) {
             retryBtn.addEventListener('click', (e) => {
               e.stopPropagation();
-              codeEl.dataset.mermaidProcessing = 'false';
+              stateHost.dataset.mermaidProcessing = 'false';
               executeRender(codeEl, normalizedCode, originalCode);
             });
           }
-          codeEl.dataset.mermaidProcessing = 'false';
-        };
+          stateHost.dataset.mermaidProcessing = 'false';
+        }
       }
     } catch (e) {
       console.error(LOG, e);
-      codeEl.dataset.mermaidProcessing = 'false';
+      stateHost.dataset.mermaidProcessing = 'false';
     }
   }
 
@@ -229,6 +247,23 @@ NLM.MermaidRender = (() => {
     const codeEls = document.querySelectorAll('pre, code, [data-test-id="code-content"]');
     codeEls.forEach((codeEl) => {
       // 避免重复处理：如果 el 是 pre，且它包含 code 子元素，则忽略 pre 并仅处理 code 子元素
+      if (codeEl.tagName.toLowerCase() === 'pre' && codeEl.querySelector('code')) {
+        return;
+      }
+
+      const text = codeEl.textContent || '';
+      // 检查语言标记
+      const langClass = Array.from(codeEl.classList).find((c) => c.startsWith('language-'));
+      if (langClass === 'language-mermaid') {
+        renderBlock(codeEl, text);
+        return;
+      }
+      // 内容检测
+      if (isMermaidCode(text)) {
+        renderBlock(codeEl, text);
+      }
+    });
+  }�则忽略 pre 并仅处理 code 子元素
       if (codeEl.tagName.toLowerCase() === 'pre' && codeEl.querySelector('code')) {
         return;
       }
