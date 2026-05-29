@@ -291,21 +291,24 @@ NLM.BatchDelete = (() => {
    * 启发式定位：寻找滚动容器
    */
   function findScrollContainer(panel) {
-    if (!panel) return null;
+    let container = panel;
+    if (!container || !document.body.contains(container) || container.offsetWidth === 0) {
+      container = document.querySelector('sources-panel, .sources-panel, .sources-list-container, main, body') || document.body;
+    }
     
     // 1. 匹配选择器
-    const el = panel.querySelector(NLM_SELECTORS.scrollContainer);
+    const el = container.querySelector(NLM_SELECTORS.scrollContainer);
     if (el && el.scrollHeight > el.clientHeight) return el;
     
     // 2. 遍历子元素寻找含有滚动条的容器
-    const children = panel.querySelectorAll('*');
+    const children = container.querySelectorAll('*');
     for (const child of children) {
       if (child.scrollHeight > child.clientHeight && (window.getComputedStyle(child).overflowY === 'auto' || window.getComputedStyle(child).overflowY === 'scroll')) {
         return child;
       }
     }
 
-    return panel;
+    return container;
   }
 
   /**
@@ -634,6 +637,67 @@ NLM.BatchDelete = (() => {
         return item;
       }
     }
+    return null;
+  }
+
+  /**
+   * 在全局页面（侧边栏等）定位来源卡片，避免只在已关闭的来源面板中寻找，同时过滤掉合并弹窗和向导
+   */
+  function findItemByTitleGlobally(title) {
+    if (!title) return null;
+    const cleanTitle = title.trim();
+    
+    const candidates = document.querySelectorAll([
+      'single-source-container',
+      '.single-source-container',
+      'mat-list-item',
+      '.mat-mdc-list-item',
+      '.source-card',
+      '.source-item',
+      '[role="listitem"]',
+      'div[class*="source-item"]',
+      'div[class*="source-card"]'
+    ].join(', '));
+    
+    for (const item of candidates) {
+      if (
+        item.closest('.nlm-merge-wizard-overlay') || 
+        item.closest('.nlm-delete-sources-modal-overlay') ||
+        item.closest('.nlm-delete-sources-modal') ||
+        item.closest('[role="dialog"]') ||
+        item.closest('mat-dialog-container') ||
+        item.closest('.mat-mdc-dialog-container') ||
+        item.closest('.cdk-overlay-pane')
+      ) {
+        continue;
+      }
+      
+      const itemTitle = extractSourceTitle(item);
+      if (itemTitle && itemTitle.trim() === cleanTitle) {
+        return item;
+      }
+    }
+    
+    // 模糊匹配兜底
+    for (const item of candidates) {
+      if (
+        item.closest('.nlm-merge-wizard-overlay') || 
+        item.closest('.nlm-delete-sources-modal-overlay') ||
+        item.closest('.nlm-delete-sources-modal') ||
+        item.closest('[role="dialog"]') ||
+        item.closest('mat-dialog-container') ||
+        item.closest('.mat-mdc-dialog-container') ||
+        item.closest('.cdk-overlay-pane')
+      ) {
+        continue;
+      }
+      
+      const itemTitle = extractSourceTitle(item);
+      if (itemTitle && (itemTitle.trim().includes(cleanTitle) || cleanTitle.includes(itemTitle.trim()))) {
+        return item;
+      }
+    }
+    
     return null;
   }
 
@@ -1792,56 +1856,63 @@ NLM.BatchDelete = (() => {
    * @returns {Promise<string>} 来源的正文文本
    */
   async function fetchSingleSourceContent(panel, title) {
+    // 1. 优先尝试在全局定位（例如主页面左侧侧边栏），避免在已关闭的来源面板中寻找
+    let targetItem = findItemByTitleGlobally(title);
     const scrollContainer = findScrollContainer(panel);
-    if (!scrollContainer) return '';
+    let originalScrollTop = 0;
+    let hasScrolled = false;
 
-    // 1. 记录点击切换前的正文，用于防重复与切换时序检测
+    if (!targetItem && scrollContainer) {
+      // 滚动并定位目标卡片
+      originalScrollTop = scrollContainer.scrollTop;
+      scrollContainer.style.scrollBehavior = 'auto';
+      scrollContainer.scrollTop = 0;
+      await new Promise(r => setTimeout(r, 80));
+      hasScrolled = true;
+
+      let lastTop = -1;
+      let isAtBottom = false;
+      let scrollAttempts = 0;
+
+      while (!targetItem && !isAtBottom && scrollAttempts < 20) {
+        scrollAttempts++;
+        const currentTop = scrollContainer.scrollTop;
+        targetItem = findItemByTitleGlobally(title);
+        if (targetItem) break;
+
+        // 如果本次的 scrollTop 相比上次的变化小于 2 像素（即没有发生滚动移动，表示已经触底或发生了死锁），则提前终止滚动
+        if (lastTop !== -1 && Math.abs(currentTop - lastTop) < 2) {
+          isAtBottom = true;
+          break;
+        }
+
+        // 如果当前滚动位置加上可视高度已经非常接近滚动总高度（留出 5 像素浮点数弹性裕量）
+        if (currentTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - 5) {
+          isAtBottom = true;
+          break;
+        }
+
+        lastTop = currentTop;
+        scrollContainer.scrollTop += scrollContainer.clientHeight / 2;
+        // 给平滑滚动多一点滑行响应时间，防止因平滑滚动动画未完成导致 scrollTop 获取错误
+        await new Promise(r => setTimeout(r, 120));
+      }
+    }
+
+    if (!targetItem) {
+      if (hasScrolled && scrollContainer) {
+        scrollContainer.scrollTop = originalScrollTop;
+        scrollContainer.style.scrollBehavior = '';
+      }
+      console.warn(LOG, `合并提取 - 无法定位来源: "${title}"`);
+      return '';
+    }
+
+    // 2. 记录点击切换前的正文，用于防重复与切换时序检测
     let previousText = '';
     const initialViewer = findViewerElement();
     if (initialViewer) {
       previousText = (initialViewer.innerText || initialViewer.textContent || '').trim();
-    }
-
-    // 滚动并定位目标卡片
-    const originalScrollTop = scrollContainer.scrollTop;
-    scrollContainer.style.scrollBehavior = 'auto';
-    scrollContainer.scrollTop = 0;
-    await new Promise(r => setTimeout(r, 80));
-
-    let targetItem = null;
-    let lastTop = -1;
-    let isAtBottom = false;
-    let scrollAttempts = 0;
-
-    while (!targetItem && !isAtBottom && scrollAttempts < 20) {
-      scrollAttempts++;
-      const currentTop = scrollContainer.scrollTop;
-      targetItem = findItemByTitle(panel, title);
-      if (targetItem) break;
-
-      // 如果本次的 scrollTop 相比上次的变化小于 2 像素（即没有发生滚动移动，表示已经触底或发生了死锁），则提前终止滚动
-      if (lastTop !== -1 && Math.abs(currentTop - lastTop) < 2) {
-        isAtBottom = true;
-        break;
-      }
-
-      // 如果当前滚动位置加上可视高度已经非常接近滚动总高度（留出 5 像素浮点数弹性裕量）
-      if (currentTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - 5) {
-        isAtBottom = true;
-        break;
-      }
-
-      lastTop = currentTop;
-      scrollContainer.scrollTop += scrollContainer.clientHeight / 2;
-      // 给平滑滚动多一点滑行响应时间，防止因平滑滚动动画未完成导致 scrollTop 获取错误
-      await new Promise(r => setTimeout(r, 120));
-    }
-
-    if (!targetItem) {
-      scrollContainer.scrollTop = originalScrollTop;
-      scrollContainer.style.scrollBehavior = '';
-      console.warn(LOG, `合并提取 - 无法定位来源: "${title}"`);
-      return '';
     }
 
     // 模拟点击来源卡片
@@ -1862,28 +1933,45 @@ NLM.BatchDelete = (() => {
         const text = (viewer.innerText || viewer.textContent || '').trim();
         const textLen = text.length;
 
-        // 核心规则：内容长度必须大于 10，并且不能等于旧文档的 pre-click 文本内容，确保加载动作已开始并完成实质切换
-        if (textLen > 10 && text !== previousText) {
-          if (textLen === lastLength) {
-            stableCount++;
-            // 连续 2 次检测到内容长度稳定不变，表示全新正文已经加载完成
-            if (stableCount >= 2) {
-              content = text;
-              break;
+        // 核心规则：内容长度必须大于 10
+        if (textLen > 10) {
+          if (text !== previousText) {
+            if (textLen === lastLength) {
+              stableCount++;
+              // 连续 2 次检测到内容长度稳定不变，表示全新正文已经加载完成
+              if (stableCount >= 2) {
+                content = text;
+                break;
+              }
+            } else {
+              stableCount = 0;
             }
+            lastLength = textLen;
+            content = text; // 暂存当前最新提取的内容以防超时
           } else {
-            stableCount = 0;
+            // 如果内容与上一轮一致，可能是文档本来就已经在展示状态
+            // 连续 4 次长度稳定不变，直接采纳为有效正文，免去死锁
+            if (textLen === lastLength) {
+              stableCount++;
+              if (stableCount >= 4) {
+                content = text;
+                break;
+              }
+            } else {
+              stableCount = 0;
+            }
+            lastLength = textLen;
           }
-          lastLength = textLen;
-          content = text; // 暂存当前最新提取的内容以防超时
         }
       }
       await new Promise(r => setTimeout(r, pollInterval));
     }
 
     // 恢复滚动位置
-    scrollContainer.scrollTop = originalScrollTop;
-    scrollContainer.style.scrollBehavior = '';
+    if (hasScrolled && scrollContainer) {
+      scrollContainer.scrollTop = originalScrollTop;
+      scrollContainer.style.scrollBehavior = '';
+    }
 
     return content;
   }
