@@ -144,7 +144,7 @@ NLM.MermaidRender = (() => {
         const MERMAID_CONFIG_HEADER = `%%{init: {
   'theme': 'base',
   'themeVariables': {
-    'fontFamily': 'SimSun, STSong, serif',
+    'fontFamily': 'system-ui, -apple-system, \\"Segoe UI\\", Roboto, Helvetica, Arial, sans-serif',
     'fontSize': '14px',
     'nodeBorder': '#000',
     'lineColor': '#000'
@@ -198,7 +198,7 @@ NLM.MermaidRender = (() => {
                 startOnLoad: false,
                 theme: isDark ? 'dark' : 'default',
                 securityLevel: 'loose',
-                fontFamily: 'SimSun, STSong, serif'
+                fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
               });
               mermaidInstance = window.mermaid;
             }
@@ -275,10 +275,14 @@ NLM.MermaidRender = (() => {
 
     processCodeBlocks();
 
+    // 1. 每 2 秒进行一次轻量级的轮询处理，解决路由切换与流式打字结束后可能发生的事件丢失
+    const pollTimer = setInterval(processCodeBlocks, 2000);
+
+    // 2. 使用 MutationObserver 实时监听快速变动
     let debounceTimer;
     observer = new MutationObserver(() => {
       clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(processCodeBlocks, 1000);
+      debounceTimer = setTimeout(processCodeBlocks, 800);
     });
 
     observer.observe(document.body, {
@@ -287,12 +291,15 @@ NLM.MermaidRender = (() => {
       characterData: true,
     });
 
-    isInitialized = true;
+    isInitialized = { pollTimer };
     console.log(LOG, '已启动');
   }
 
   function destroy() {
     if (observer) observer.disconnect();
+    if (isInitialized && isInitialized.pollTimer) {
+      clearInterval(isInitialized.pollTimer);
+    }
     observer = null;
     isInitialized = false;
   }

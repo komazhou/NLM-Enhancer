@@ -2306,18 +2306,13 @@ NLM.BatchDelete = (() => {
 
       renderWizardShell(bodyHtml, footerHtml);
 
-      // 保存配置以供后续使用（因 DOM 已替换，从闭包中传递）
-      const savedTitle = mergeTitle;
-      const savedDeleteOriginals = deleteOriginals;
-      const savedAddSeparator = addSeparator;
-
       // 下载 TXT 按钮
       overlay.querySelector('#nlm-merge-download-btn').onclick = () => {
         const blob = new Blob([mergedText], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${savedTitle || '合并来源'}.txt`;
+        a.download = `${mergeTitle || '合并来源'}.txt`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
