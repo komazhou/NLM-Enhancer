@@ -1762,14 +1762,45 @@ NLM.BatchDelete = (() => {
 
   /**
    * DOM 模拟提取：点击来源卡片并抓取正文阅读区域的文本
+  /**
+   * 定位原生文档正文查看器，排除聊天框回复中的 labs-tailwind-doc-viewer
+   */
+  function findViewerElement() {
+    const candidates = document.querySelectorAll([
+      'labs-tailwind-doc-viewer',
+      'report-viewer',
+      'div[class*="source-viewer"]',
+      'div[class*="reader"]',
+      'main'
+    ].join(', '));
+
+    for (const el of candidates) {
+      // 过滤我们插件的遮罩层
+      if (el.closest('.nlm-delete-sources-modal-overlay') || el.closest('.nlm-merge-wizard-overlay')) continue;
+      // 过滤聊天会话区域，防止其匹配到聊天历史回复中的 doc viewer 标签
+      if (el.closest('chat-panel') || el.closest('.chat-panel') || el.closest('chat-message') || el.closest('.chat-message-pair')) continue;
+      
+      return el;
+    }
+    return null;
+  }
+
+  /**
+   * 自动定位单个来源、触发加载并在文档查看器中提取其文字内容
    * @param {HTMLElement} panel - 来源面板容器
    * @param {string} title - 目标来源的标题
    * @returns {Promise<string>} 来源的正文文本
    */
   async function fetchSingleSourceContent(panel, title) {
-    const actualPanel = findPanelContainer() || panel;
-    const scrollContainer = findScrollContainer(actualPanel);
+    const scrollContainer = findScrollContainer(panel);
     if (!scrollContainer) return '';
+
+    // 1. 记录点击切换前的正文，用于防重复与切换时序检测
+    let previousText = '';
+    const initialViewer = findViewerElement();
+    if (initialViewer) {
+      previousText = (initialViewer.innerText || initialViewer.textContent || '').trim();
+    }
 
     // 滚动并定位目标卡片
     const originalScrollTop = scrollContainer.scrollTop;
@@ -1780,13 +1811,12 @@ NLM.BatchDelete = (() => {
     let targetItem = null;
     let lastTop = -1;
     let isAtBottom = false;
-
     let scrollAttempts = 0;
 
     while (!targetItem && !isAtBottom && scrollAttempts < 20) {
       scrollAttempts++;
       const currentTop = scrollContainer.scrollTop;
-      targetItem = findItemByTitle(actualPanel, title);
+      targetItem = findItemByTitle(panel, title);
       if (targetItem) break;
 
       // 如果本次的 scrollTop 相比上次的变化小于 2 像素（即没有发生滚动移动，表示已经触底或发生了死锁），则提前终止滚动
@@ -1821,42 +1851,31 @@ NLM.BatchDelete = (() => {
 
     // 轮询等待正文区域渲染并稳定
     let content = '';
-    const maxPolls = 15;
-    const pollInterval = 300;
+    const maxPolls = 20; // 适当增加最大轮询次数至 20 次，支持超大文档载入时延
+    const pollInterval = 250;
     let lastLength = -1;
     let stableCount = 0;
 
     for (let poll = 0; poll < maxPolls; poll++) {
-      // 1. 精准锁定可能含有目标正文的右侧查看器核心容器
-      const viewer = document.querySelector([
-        'labs-tailwind-doc-viewer',
-        'report-viewer',
-        'div[class*="source-viewer"]',
-        'div[class*="reader"]',
-        'main'
-      ].join(', '));
-
+      const viewer = findViewerElement();
       if (viewer) {
-        // 排除被遮罩层和弹窗层本身等不相关的文本干扰
-        if (!viewer.closest('.nlm-delete-sources-modal-overlay') && !viewer.closest('.nlm-merge-wizard-overlay')) {
-          // 直接读取文本内容，避免 Layout Thrashing
-          const text = (viewer.innerText || viewer.textContent || '').trim();
-          const textLen = text.length;
+        const text = (viewer.innerText || viewer.textContent || '').trim();
+        const textLen = text.length;
 
-          if (textLen > 10) {
-            if (textLen === lastLength) {
-              stableCount++;
-              // 连续 2 次内容长度保持不变，表示已经稳定渲染
-              if (stableCount >= 2) {
-                content = text;
-                break;
-              }
-            } else {
-              stableCount = 0;
+        // 核心规则：内容长度必须大于 10，并且不能等于旧文档的 pre-click 文本内容，确保加载动作已开始并完成实质切换
+        if (textLen > 10 && text !== previousText) {
+          if (textLen === lastLength) {
+            stableCount++;
+            // 连续 2 次检测到内容长度稳定不变，表示全新正文已经加载完成
+            if (stableCount >= 2) {
+              content = text;
+              break;
             }
-            lastLength = textLen;
-            content = text; // 暂存当前最新提取的内容以防超时兜底
+          } else {
+            stableCount = 0;
           }
+          lastLength = textLen;
+          content = text; // 暂存当前最新提取的内容以防超时
         }
       }
       await new Promise(r => setTimeout(r, pollInterval));
@@ -2088,15 +2107,7 @@ NLM.BatchDelete = (() => {
       overlay.onclick = (e) => { if (e.target === overlay) closeWizard(); };
     }
 
-    function restoreNativeDialogs() {
-      const hiddenDialogs = document.querySelectorAll('.nlm-hidden-dialog');
-      hiddenDialogs.forEach(dlg => {
-        dlg.classList.remove('nlm-hidden-dialog');
-      });
-    }
-
     function closeWizard() {
-      restoreNativeDialogs();
       overlay.style.opacity = '0';
       overlay.style.transition = 'opacity 0.2s ease';
       setTimeout(() => overlay.remove(), 200);
@@ -2193,15 +2204,6 @@ NLM.BatchDelete = (() => {
         cancelled = true;
         closeWizard();
       };
-
-      // 1. 临时通过 CSS 隐藏原生的“管理来源”模态对话框，露出背景的笔记本页面
-      const nativeDialogs = document.querySelectorAll('mat-dialog-container, .mat-mdc-dialog-container, .cdk-overlay-pane');
-      nativeDialogs.forEach(dlg => {
-        if (!dlg.closest('.nlm-merge-wizard-overlay') && !dlg.closest('.nlm-delete-sources-modal-overlay')) {
-          dlg.classList.add('nlm-hidden-dialog');
-        }
-      });
-      await new Promise(r => setTimeout(r, 200));
 
       // 逐个提取来源内容
       mergedContents = [];
@@ -2384,13 +2386,10 @@ NLM.BatchDelete = (() => {
               if (statusText) statusText.textContent = '上传成功！正在清理原来源...';
               if (subText) subText.textContent = '正在逐一删除已合并的旧来源';
 
-              // 恢复被临时隐藏的原生大弹窗，准备执行删除
-              restoreNativeDialogs();
-
               // 关闭向导
               closeWizard();
 
-              // 使用物理批量删除引擎在原生大弹窗 panel 上清理
+              // 使用物理批量删除引擎清理
               const titlesToDelete = selectedSources.map(s => s.title);
               try {
                 await executeBatchDeleteSequence(panel, titlesToDelete, (current, total, title) => {

@@ -267,23 +267,6 @@ NLM.MermaidRender = (() => {
         renderBlock(codeEl, text);
       }
     });
-  }�则忽略 pre 并仅处理 code 子元素
-      if (codeEl.tagName.toLowerCase() === 'pre' && codeEl.querySelector('code')) {
-        return;
-      }
-
-      const text = codeEl.textContent || '';
-      // 检查语言标记
-      const langClass = Array.from(codeEl.classList).find((c) => c.startsWith('language-'));
-      if (langClass === 'language-mermaid') {
-        renderBlock(codeEl, text);
-        return;
-      }
-      // 内容检测
-      if (isMermaidCode(text)) {
-        renderBlock(codeEl, text);
-      }
-    });
   }
 
   // === 公开 API ===
