@@ -107,6 +107,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     batchDeleteEnabled: true,
     sourceCitationEnabled: true,
     mermaidEnabled: true,
+    mermaidPrefix: '',
     formulaCopyFormat: 'latex',
     chatWidthPercent: 70,
     fontSizePercent: 100,
@@ -127,6 +128,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       chrome.storage.sync.set({ [key]: input.checked });
     });
   });
+
+  // === 初始化 Mermaid 预定义前缀输入框 ===
+  const prefixInput = document.getElementById('mermaidPrefixInput');
+  if (prefixInput) {
+    prefixInput.value = settings.mermaidPrefix || '';
+    prefixInput.placeholder = getMsg('mermaidPrefixPlaceholder') || '例如: %%{init: {\'theme\': \'default\'}}%%';
+    prefixInput.addEventListener('input', () => {
+      chrome.storage.sync.set({ mermaidPrefix: prefixInput.value });
+    });
+  }
 
   // === 初始化公式格式单选 ===
   const formatRadios = document.querySelectorAll('input[name="formulaFormat"]');
@@ -181,6 +192,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     const uiToggle = document.querySelector('[data-key="uiTweaksEnabled"]');
     if (uiGroup && uiToggle) {
       uiGroup.style.display = uiToggle.checked ? '' : 'none';
+    }
+
+    // Mermaid 预设前缀组
+    const mermaidPrefixGroup = document.getElementById('mermaid-prefix-group');
+    const mermaidToggle = document.querySelector('[data-key="mermaidEnabled"]');
+    if (mermaidPrefixGroup && mermaidToggle) {
+      mermaidPrefixGroup.style.display = mermaidToggle.checked ? 'flex' : 'none';
     }
   }
 

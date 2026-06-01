@@ -14,6 +14,15 @@ NLM.MermaidRender = (() => {
   let observer = null;
   let isInitialized = false;
 
+  // 缓存的用户预定义前缀
+  let userMermaidPrefix = '';
+
+  function handleStorageChange(changes, area) {
+    if (area === 'sync' && changes.mermaidPrefix) {
+      userMermaidPrefix = changes.mermaidPrefix.newValue || '';
+    }
+  }
+
   // Mermaid 图表类型关键字
   const MERMAID_KEYWORDS = [
     'graph', 'flowchart', 'sequenceDiagram', 'classDiagram',
@@ -141,7 +150,7 @@ NLM.MermaidRender = (() => {
 
       const diagram = siblingContainer.querySelector('.nlm-mermaid-diagram');
       if (diagram) {
-        const MERMAID_CONFIG_HEADER = `%%{init: {
+        const DEFAULT_CONFIG_HEADER = `%%{init: {
   'theme': 'base',
   'themeVariables': {
     'fontFamily': 'system-ui, -apple-system, \\"Segoe UI\\", Roboto, Helvetica, Arial, sans-serif',
@@ -157,9 +166,12 @@ NLM.MermaidRender = (() => {
   }
 }}%%\n`;
 
+        // 如果用户配置了预定义前缀，则使用用户的；否则使用系统默认配置前缀
+        const configHeader = userMermaidPrefix ? userMermaidPrefix + '\n' : DEFAULT_CONFIG_HEADER;
+
         let processedCode = normalizedCode;
         if (!processedCode.toLowerCase().includes('%%{init:')) {
-          processedCode = MERMAID_CONFIG_HEADER + processedCode;
+          processedCode = configHeader + processedCode;
         }
 
         // 绑定复制按钮事件，使用闭包复制包含字体及直角配置头的 processedCode
@@ -273,6 +285,11 @@ NLM.MermaidRender = (() => {
   function init() {
     if (isInitialized) return;
 
+    chrome.storage.sync.get({ mermaidPrefix: '' }, (res) => {
+      userMermaidPrefix = res.mermaidPrefix || '';
+    });
+    chrome.storage.onChanged.addListener(handleStorageChange);
+
     processCodeBlocks();
 
     // 1. 每 2 秒进行一次轻量级的轮询处理，解决路由切换与流式打字结束后可能发生的事件丢失
@@ -300,6 +317,7 @@ NLM.MermaidRender = (() => {
     if (isInitialized && isInitialized.pollTimer) {
       clearInterval(isInitialized.pollTimer);
     }
+    chrome.storage.onChanged.removeListener(handleStorageChange);
     observer = null;
     isInitialized = false;
   }

@@ -615,5 +615,7 @@
   "featureMermaid": { "message": "Mermaid 圖表預覽" },
   "featureMermaidDesc": { "message": "自動識別對話中的 Mermaid 語法並渲染為流程圖、時序圖等視覺化圖表" },
   "sourceCitationTooltip": { "message": "快捷引用來源文檔（可在輸入框內輸入 @ 或 / 快捷喚起）" },
-  "sourceCitationTip": { "message": "💡 提示：在提問框內輸入 @ 或 / 即可快速喚起此引用清單。" }
+  "sourceCitationTip": { "message": "💡 提示：在提問框內輸入 @ 或 / 即可快速喚起此引用清單。" },
+  "mermaidPrefixTitle": { "message": "Mermaid 預定義前缀" },
+  "mermaidPrefixPlaceholder": { "message": "例如: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\n自定義樣式將自動應用到所有渲染的關係圖中。" }
 }

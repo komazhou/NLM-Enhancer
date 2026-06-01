@@ -652,5 +652,7 @@
   },
   "sourceCitationTip": {
     "message": "💡 提示：在提问框内输入 @ 或 / 即可快速唤起此引用列表。"
-  }
+  },
+  "mermaidPrefixTitle": { "message": "Mermaid 预定义前缀" },
+  "mermaidPrefixPlaceholder": { "message": "例如: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\n自定义样式将自动应用到所有渲染的关系图中。" }
 }

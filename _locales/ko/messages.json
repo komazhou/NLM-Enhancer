@@ -618,5 +618,7 @@
   "featureMermaid": { "message": "Mermaid 미리보기" },
   "featureMermaidDesc": { "message": "대화 메시지에서 Mermaid 구문을 자동으로 감지하여 시각적 다이어그램으로 렌더링합니다" },
   "sourceCitationTooltip": { "message": "소스 문서를 빠르게 인용 (입력 창에서 @ 또는 /를 입력하여 호출)" },
-  "sourceCitationTip": { "message": "💡 팁: 질문 입력란에 @ 또는 /를 입력하면 이 인용 목록을 빠르게 불러올 수 있습니다." }
+  "sourceCitationTip": { "message": "💡 팁: 질문 입력란에 @ 또는 /를 입력하면 이 인용 목록을 빠르게 불러올 수 있습니다." },
+  "mermaidPrefixTitle": { "message": "Mermaid 사전 정의 접두사" },
+  "mermaidPrefixPlaceholder": { "message": "예: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\n사용자 정의 스타일은 렌더링되는 모든 관계 다이어그램에 자동으로 적용됩니다." }
 }

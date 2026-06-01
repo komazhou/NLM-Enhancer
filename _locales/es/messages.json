@@ -618,5 +618,7 @@
   "featureMermaid": { "message": "Vista previa de Mermaid" },
   "featureMermaidDesc": { "message": "Detecta automáticamente la sintaxis de Mermaid en los mensajes y los renderiza como diagramas visuales" },
   "sourceCitationTooltip": { "message": "Citar rápidamente documentos fuente (escriba @ o / en el campo de entrada para activar)" },
-  "sourceCitationTip": { "message": "💡 Sugerencia: Escriba @ o / en el cuadro de entrada para abrir rápidamente esta lista de citas." }
+  "sourceCitationTip": { "message": "💡 Sugerencia: Escriba @ o / en el cuadro de entrada para abrir rápidamente esta lista de citas." },
+  "mermaidPrefixTitle": { "message": "Prefijo predefinido de Mermaid" },
+  "mermaidPrefixPlaceholder": { "message": "Ej.: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\nEl estilo personalizado se antepondrá automáticamente a todos los diagramas renderizados." }
 }

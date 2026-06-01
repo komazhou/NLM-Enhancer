@@ -653,5 +653,7 @@
   "featureMermaid": { "message": "Mermaid Preview" },
   "featureMermaidDesc": { "message": "Automatically detect Mermaid syntax in messages and render them as visual diagrams" },
   "sourceCitationTooltip": { "message": "Quickly cite source documents (type @ or / in the input field to trigger)" },
-  "sourceCitationTip": { "message": "💡 Tip: Type @ or / in the prompt input to quickly summon this citation list." }
+  "sourceCitationTip": { "message": "💡 Tip: Type @ or / in the prompt input to quickly summon this citation list." },
+  "mermaidPrefixTitle": { "message": "Mermaid Predefined Prefix" },
+  "mermaidPrefixPlaceholder": { "message": "e.g.: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\nCustom styling will be automatically prepended to all rendered diagrams." }
 }

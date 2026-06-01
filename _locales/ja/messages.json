@@ -618,5 +618,7 @@
   "featureMermaid": { "message": "Mermaidプレビュー" },
   "featureMermaidDesc": { "message": "メッセージ内のMermaid構文を自動的に検出し、ビジュアルダイアグラムとしてレンダリングします" },
   "sourceCitationTooltip": { "message": "ソースドキュメントを素早く引用（入力欄で @ または / を入力して呼び出し）" },
-  "sourceCitationTip": { "message": "💡 ヒント：質問入力ボックスに @ または / を入力すると、この引用リストをすばやく呼び出せます。" }
+  "sourceCitationTip": { "message": "💡 ヒント：質問入力ボックスに @ または / を入力すると、この引用リストをすばやく呼び出せます。" },
+  "mermaidPrefixTitle": { "message": "Mermaid 事前定義プレフィックス" },
+  "mermaidPrefixPlaceholder": { "message": "例: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\nカスタムスタイルは、レンダリングされるすべての関係図に自動的に適用されます。" }
 }
