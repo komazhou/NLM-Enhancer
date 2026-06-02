@@ -111,10 +111,10 @@ NLM.MermaidRender = (() => {
 
         const diagramBtn = document.createElement('button');
         diagramBtn.textContent = NLM.i18n.get('btnMermaidDiagram');
-        diagramBtn.className = 'active';
 
         const codeBtn = document.createElement('button');
         codeBtn.textContent = NLM.i18n.get('btnMermaidCode');
+        codeBtn.className = 'active'; // 默认激活代码显示
 
         const copyBtn = document.createElement('button');
         copyBtn.textContent = '📋 ' + (NLM.i18n.get('copyMsgLabel') || '复制');
@@ -128,16 +128,12 @@ NLM.MermaidRender = (() => {
         // 图表容器
         const diagramContainer = document.createElement('div');
         diagramContainer.className = 'nlm-mermaid-diagram';
+        // 默认隐藏图表
+        diagramContainer.style.setProperty('display', 'none', 'important');
         siblingContainer.appendChild(diagramContainer);
 
-        // 默认显示图表，隐藏 parent 节点 (使用 important 样式防止被原生框架改动覆盖)
-        parent.style.setProperty('display', 'none', 'important');
-
         diagramBtn.addEventListener('click', () => {
-          parent.style.setProperty('display', 'none', 'important');
-          diagramContainer.style.setProperty('display', 'block', 'important');
-          diagramBtn.classList.add('active');
-          codeBtn.classList.remove('active');
+          triggerMermaidRender();
         });
 
         codeBtn.addEventListener('click', () => {
@@ -146,11 +142,27 @@ NLM.MermaidRender = (() => {
           codeBtn.classList.add('active');
           diagramBtn.classList.remove('active');
         });
+      } else {
+        // 如果已存在且代码发生更新，重置状态为“代码状态”并清空已渲染标记
+        if (container.dataset.mermaidCode !== normalizedCode) {
+          delete siblingContainer.dataset.rendered;
+          const dBtn = siblingContainer.querySelector('.nlm-mermaid-toggle button:first-child');
+          const cBtn = siblingContainer.querySelector('.nlm-mermaid-toggle button:nth-child(2)');
+          const dContainer = siblingContainer.querySelector('.nlm-mermaid-diagram');
+          if (dBtn && cBtn && dContainer) {
+            dBtn.classList.remove('active');
+            cBtn.classList.add('active');
+            parent.style.removeProperty('display');
+            dContainer.style.setProperty('display', 'none', 'important');
+          }
+        }
       }
 
       const diagram = siblingContainer.querySelector('.nlm-mermaid-diagram');
-      if (diagram) {
-        const DEFAULT_CONFIG_HEADER = `%%{init: {
+      const diagramBtn = siblingContainer.querySelector('.nlm-mermaid-toggle button:first-child');
+      const codeBtn = siblingContainer.querySelector('.nlm-mermaid-toggle button:nth-child(2)');
+
+      const DEFAULT_CONFIG_HEADER = `%%{init: {
   'theme': 'base',
   'themeVariables': {
     'fontFamily': 'system-ui, -apple-system, \\"Segoe UI\\", Roboto, Helvetica, Arial, sans-serif',
@@ -166,34 +178,49 @@ NLM.MermaidRender = (() => {
   }
 }}%%\n`;
 
-        // 如果用户配置了预定义前缀，则使用用户的；否则使用系统默认配置前缀
-        const configHeader = userMermaidPrefix ? userMermaidPrefix + '\n' : DEFAULT_CONFIG_HEADER;
+      // 如果用户配置了预定义前缀，则使用用户的；否则使用系统默认配置前缀
+      const configHeader = userMermaidPrefix ? userMermaidPrefix + '\n' : DEFAULT_CONFIG_HEADER;
 
-        let processedCode = normalizedCode;
-        if (!processedCode.toLowerCase().includes('%%{init:')) {
-          processedCode = configHeader + processedCode;
-        }
+      let processedCode = normalizedCode;
+      if (!processedCode.toLowerCase().includes('%%{init:')) {
+        processedCode = configHeader + processedCode;
+      }
 
-        // 绑定复制按钮事件，使用闭包复制包含字体及直角配置头的 processedCode
-        const copyBtn = siblingContainer.querySelector('.nlm-mermaid-copy-btn');
-        if (copyBtn) {
-          // 替换掉原有的 click 监听，使用 cloneNode 快速清除旧事件
-          const newCopyBtn = copyBtn.cloneNode(true);
-          copyBtn.replaceWith(newCopyBtn);
-          newCopyBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            navigator.clipboard.writeText(processedCode).then(() => {
-              newCopyBtn.textContent = '✓ ' + (NLM.i18n.get('copiedLabel') || '已复制');
-              setTimeout(() => {
-                newCopyBtn.textContent = '📋 ' + (NLM.i18n.get('copyMsgLabel') || '复制');
-              }, 1500);
-            }).catch(err => {
-              console.error('Clipboard copy failed:', err);
-            });
+      // 绑定复制按钮事件，使用闭包复制包含字体及直角配置头的 processedCode
+      const copyBtn = siblingContainer.querySelector('.nlm-mermaid-copy-btn');
+      if (copyBtn) {
+        // 替换掉原有的 click 监听，使用 cloneNode 快速清除旧事件
+        const newCopyBtn = copyBtn.cloneNode(true);
+        copyBtn.replaceWith(newCopyBtn);
+        newCopyBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          navigator.clipboard.writeText(processedCode).then(() => {
+            newCopyBtn.textContent = '✓ ' + (NLM.i18n.get('copiedLabel') || '已复制');
+            setTimeout(() => {
+              newCopyBtn.textContent = '📋 ' + (NLM.i18n.get('copyMsgLabel') || '复制');
+            }, 1500);
+          }).catch(err => {
+            console.error('Clipboard copy failed:', err);
           });
+        });
+      }
+
+      // 延迟与按需渲染流程
+      function triggerMermaidRender() {
+        if (siblingContainer.dataset.rendered === 'true') {
+          parent.style.setProperty('display', 'none', 'important');
+          diagram.style.setProperty('display', 'block', 'important');
+          diagramBtn.classList.add('active');
+          codeBtn.classList.remove('active');
+          return;
         }
 
-        // 显示加载状态
+        // 显示加载状态，并标记正进行渲染
+        parent.style.setProperty('display', 'none', 'important');
+        diagram.style.setProperty('display', 'block', 'important');
+        diagramBtn.classList.add('active');
+        codeBtn.classList.remove('active');
+
         diagram.innerHTML = `
           <div class="nlm-mermaid-loading">
             <div class="nlm-mermaid-loading-spinner"></div>
@@ -201,7 +228,6 @@ NLM.MermaidRender = (() => {
           </div>
         `;
 
-        // 延迟一帧渲染，防止阻塞 UI
         setTimeout(() => {
           try {
             if (!mermaidInstance && window.mermaid) {
@@ -220,6 +246,7 @@ NLM.MermaidRender = (() => {
               mermaidInstance.render(renderId, processedCode).then(({ svg }) => {
                 diagram.innerHTML = svg;
                 container.dataset.mermaidCode = normalizedCode;
+                siblingContainer.dataset.rendered = 'true';
                 container.dataset.mermaidProcessing = 'false';
               }).catch(err => {
                 console.error(LOG, 'Mermaid 本地渲染错误:', err);
@@ -233,26 +260,34 @@ NLM.MermaidRender = (() => {
             showErrorUI();
           }
         }, 50);
-
-        function showErrorUI() {
-          diagram.innerHTML = `
-            <div class="nlm-mermaid-error">
-              <span>⚠️ 图表本地生成失败，请检查语法</span>
-              <button class="nlm-mermaid-retry-btn">重新生成</button>
-            </div>
-          `;
-          const retryBtn = diagram.querySelector('.nlm-mermaid-retry-btn');
-          if (retryBtn) {
-            retryBtn.addEventListener('click', (e) => {
-              e.stopPropagation();
-              container.dataset.mermaidProcessing = 'false';
-              executeRender(container, codeEl, normalizedCode, originalCode);
-            });
-          }
-          container.dataset.mermaidProcessing = 'false';
-        }
       }
+
+      function showErrorUI() {
+        diagram.innerHTML = `
+          <div class="nlm-mermaid-error">
+            <span>⚠️ 图表本地生成失败，请检查语法</span>
+            <button class="nlm-mermaid-retry-btn">重新生成</button>
+          </div>
+        `;
+        const retryBtn = diagram.querySelector('.nlm-mermaid-retry-btn');
+        if (retryBtn) {
+          retryBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            delete siblingContainer.dataset.rendered;
+            triggerMermaidRender();
+          });
+        }
+        container.dataset.mermaidProcessing = 'false';
+      }
+
+      // 同步属性以防止 processCodeBlocks 重复触发 executeRender
+      container.dataset.mermaidCode = normalizedCode;
+      container.dataset.mermaidProcessing = 'false';
+
     } catch (e) {
+      console.error(LOG, e);
+      container.dataset.mermaidProcessing = 'false';
+    }
       console.error(LOG, e);
       container.dataset.mermaidProcessing = 'false';
     }
