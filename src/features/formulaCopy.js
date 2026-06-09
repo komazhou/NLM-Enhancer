@@ -757,8 +757,15 @@ NLM.FormulaCopy = (() => {
     }
 
     for (const [ph, mmlObj] of Object.entries(htmlPlaceholders)) {
-      const val = (typeof mmlObj === 'object') ? (mmlObj.html || mmlObj.text) : mmlObj;
+      // 优先使用 Word MathML（mml: 前缀格式），使 MathType 能在粘贴时拦截并转换
+      const val = (typeof mmlObj === 'object') ? (mmlObj.text || mmlObj.html) : mmlObj;
       htmlContent = htmlContent.replace(ph, val);
+    }
+
+    // 将整段复制的 HTML 包装为完整文档并声明 mml 命名空间，
+    // 使 Word/MathType 能像单击复制一样识别其中的 mml:math 公式
+    if (effectiveFormat === 'mathml') {
+      htmlContent = wrapMathMLForWordHtml(htmlContent);
     }
 
     const textWrapper = document.createElement('div');
