@@ -497,8 +497,8 @@
   "updateFeature1Desc": { "message": "채팅창에서 @ 또는 /를 입력하여 소스 문서 자동 완성을 활성화합니다. 입력창 상단에 바로가기 패널이 추가되어 편리하게 소스를 지정할 수 있습니다." },
   "updateFeature2": { "message": "📊 Mermaid 다이어그램 자동 렌더링 및 복사" },
   "updateFeature2Desc": { "message": "메시지에서 Mermaid 구문을 자동으로 감지하여 순서도나 시퀀스 다이어그램으로 표시합니다. 한 번의 클릭으로 원본 코드를 복사할 수 있습니다." },
-  "updateFeature3": { "message": "⚡ 소스 병합 엔진 재구축 (버그 수정)" },
-  "updateFeature3Desc": { "message": "대용량 파일 및 PDF의 텍스트 추출 알고리즘을 다시 작성하고 브라우저 프리징을 방지하기 위한 스크롤 데드락 보호 기능을 추가했습니다." },
+  "updateFeature3": { "message": "⚡ 소스 관리 툴킷 및 UI 최적화" },
+  "updateFeature3Desc": { "message": "원클릭 병합, 일괄 삭제 및 목록 내보내기 도구가 추가되었습니다. 자동 중복 제거를 통한 문서 통합을 지원하며 버튼 레이아웃, 검색 UI 및 복사 후 이름 변경 동작이 개선되었습니다." },
   "updateBtn": { "message": "확인" },
   "wmOptTitle": { "message": "매개변수 설정" },
   "wmTrimName": { "message": "엔딩 자르기" },
@@ -620,5 +620,8 @@
   "sourceCitationTooltip": { "message": "소스 문서를 빠르게 인용 (입력 창에서 @ 또는 /를 입력하여 호출)" },
   "sourceCitationTip": { "message": "💡 팁: 질문 입력란에 @ 또는 /를 입력하면 이 인용 목록을 빠르게 불러올 수 있습니다." },
   "mermaidPrefixTitle": { "message": "Mermaid 사전 정의 접두사" },
-  "mermaidPrefixPlaceholder": { "message": "예: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\n사용자 정의 스타일은 렌더링되는 모든 관계 다이어그램에 자동으로 적용됩니다." }
+  "mermaidPrefixPlaceholder": { "message": "예: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\n사용자 정의 스타일은 렌더링되는 모든 관계 다이어그램에 자동으로 적용됩니다." },
+  "exportSourcesTitle": { "message": "소스 목록" },
+  "btnCopySourceName": { "message": "파일명 복사" },
+  "toastSourceNameCopied": { "message": "✓ 파일명 복사됨" }
 }

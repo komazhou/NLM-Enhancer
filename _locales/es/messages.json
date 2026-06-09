@@ -497,8 +497,8 @@
   "updateFeature1Desc": { "message": "Escriba @ o / en el cuadro de chat para sugerir el autocompletado de documentos de origen. Se añade un panel de acceso directo sobre la entrada de texto." },
   "updateFeature2": { "message": "📊 Renderizado automático y copia de Mermaid" },
   "updateFeature2Desc": { "message": "Detecta automáticamente la sintaxis de Mermaid en los mensajes y la dibuja como diagramas de flujo o de secuencia. Copie el código original con un clic." },
-  "updateFeature3": { "message": "⚡ Reconstrucción del motor de fusión (Solución de error)" },
-  "updateFeature3Desc": { "message": "Se reescribió el algoritmo de extracción de texto para archivos grandes y PDF, añadiendo protección contra bloqueos de desplazamiento." },
+  "updateFeature3": { "message": "⚡ Caja de herramientas de fuentes y pulido de UI" },
+  "updateFeature3Desc": { "message": "Se agregaron herramientas de fusión con un clic, eliminación por lotes y exportación de listas. Admite la integración de documentos con deduplicación automática y optimiza el diseño de los botones y el flujo de renombrado." },
   "updateBtn": { "message": "Entendido" },
   "wmOptTitle": { "message": "Configuración" },
   "wmTrimName": { "message": "Recortar final" },
@@ -620,5 +620,8 @@
   "sourceCitationTooltip": { "message": "Citar rápidamente documentos fuente (escriba @ o / en el campo de entrada para activar)" },
   "sourceCitationTip": { "message": "💡 Sugerencia: Escriba @ o / en el cuadro de entrada para abrir rápidamente esta lista de citas." },
   "mermaidPrefixTitle": { "message": "Prefijo predefinido de Mermaid" },
-  "mermaidPrefixPlaceholder": { "message": "Ej.: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\nEl estilo personalizado se antepondrá automáticamente a todos los diagramas renderizados." }
+  "mermaidPrefixPlaceholder": { "message": "Ej.: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\nEl estilo personalizado se antepondrá automáticamente a todos los diagramas renderizados." },
+  "exportSourcesTitle": { "message": "Lista de fuentes" },
+  "btnCopySourceName": { "message": "Copiar nombre de archivo" },
+  "toastSourceNameCopied": { "message": "✓ Nombre de archivo copiado" }
 }

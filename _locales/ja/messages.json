@@ -497,8 +497,8 @@
   "updateFeature1Desc": { "message": "チャットボックスで @ または / を入力してソースドキュメントの自動補完をトリガーします。入力ボックスの上部にショートカットパネルも追加されました。" },
   "updateFeature2": { "message": "📊 Mermaid関係図の自動レンダリングとコピー" },
   "updateFeature2Desc": { "message": "メッセージ内の Mermaid 構文を自動検出し、フローチャートまたはシーケンス図として表示します。ワンクリックでオリジナルコードをコピーできます。" },
-  "updateFeature3": { "message": "⚡ ソース統合エンジンの再構築（バグ修正）" },
-  "updateFeature3Desc": { "message": "大きなファイルや PDF のテキスト抽出アルゴリズムを書き直し、ブラウザのフリーズを防ぐスクロールデッドロック保護を追加しました。" },
+  "updateFeature3": { "message": "⚡ ソース管理ツールキットと UI の磨き上げ" },
+  "updateFeature3Desc": { "message": "ワンクリックマージ、一括削除、リストエクスポートツールを追加しました。自動重複排除による複数ドキュメントの統合、ボタンレイアウトや検索 UI 、コピー後の手動リネームの改善を行いました。" },
   "updateBtn": { "message": "了解しました" },
   "wmOptTitle": { "message": "パラメータ設定" },
   "wmTrimName": { "message": "末尾をカット" },
@@ -620,5 +620,8 @@
   "sourceCitationTooltip": { "message": "ソースドキュメントを素早く引用（入力欄で @ または / を入力して呼び出し）" },
   "sourceCitationTip": { "message": "💡 ヒント：質問入力ボックスに @ または / を入力すると、この引用リストをすばやく呼び出せます。" },
   "mermaidPrefixTitle": { "message": "Mermaid 事前定義プレフィックス" },
-  "mermaidPrefixPlaceholder": { "message": "例: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\nカスタムスタイルは、レンダリングされるすべての関係図に自動的に適用されます。" }
+  "mermaidPrefixPlaceholder": { "message": "例: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\nカスタムスタイルは、レンダリングされるすべての関係図に自動的に適用されます。" },
+  "exportSourcesTitle": { "message": "ソース一覧" },
+  "btnCopySourceName": { "message": "ファイル名をコピー" },
+  "toastSourceNameCopied": { "message": "✓ ファイル名がコピーされました" }
 }

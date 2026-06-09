@@ -497,8 +497,8 @@
   "updateFeature1Desc": { "message": "支援在對話框中鍵入 @ 或 / 聯想插入來源文檔名稱；新增輸入框上方的來源引用快捷面板，助您精準指定參考材料。" },
   "updateFeature2": { "message": "📊 Mermaid 關係圖自動渲染與複製" },
   "updateFeature2Desc": { "message": "識別對話中的 Mermaid 語法并一鍵繪製為流程圖/時序圖；深度適配流式輸出，追加複製原代碼到剪貼簿功能。" },
-  "updateFeature3": { "message": "⚡ 來源合併提取引擎重構 (Bug 修復)" },
-  "updateFeature3Desc": { "message": "重寫大文件/PDF 提取正文演算法，增加防滾動死锁控制，徹底解決了提取大文件時瀏覽器假死崩潰的頑疾。" },
+  "updateFeature3": { "message": "⚡ 來源管理增強工具箱與 UI 優化" },
+  "updateFeature3Desc": { "message": "新增一鍵合併、批量刪除和匯出清單工具，支援將新文檔智能去重後合併下載/自動上傳，同時對佈局、搜尋文案以及複製重命名交互進行了深度打磨。" },
   "updateBtn": { "message": "好的" },
   "wmOptTitle": { "message": "參數配置" },
   "wmTrimName": { "message": "剪掉片尾" },
@@ -617,5 +617,8 @@
   "sourceCitationTooltip": { "message": "快捷引用來源文檔（可在輸入框內輸入 @ 或 / 快捷喚起）" },
   "sourceCitationTip": { "message": "💡 提示：在提問框內輸入 @ 或 / 即可快速喚起此引用清單。" },
   "mermaidPrefixTitle": { "message": "Mermaid 預定義前缀" },
-  "mermaidPrefixPlaceholder": { "message": "例如: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\n自定義樣式將自動應用到所有渲染的關係圖中。" }
+  "mermaidPrefixPlaceholder": { "message": "例如: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\n自定義樣式將自動应用到所有渲染的關係圖中。" },
+  "exportSourcesTitle": { "message": "來源列表" },
+  "btnCopySourceName": { "message": "複製檔案名稱" },
+  "toastSourceNameCopied": { "message": "✓ 檔案名稱已複製" }
 }

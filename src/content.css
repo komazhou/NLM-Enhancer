@@ -4500,3 +4500,197 @@ body.nlm-studio-expanded .nlm-source-cite-trigger {
   transition: opacity 0.2s ease;
 }
 
+/* 限制用户提问气泡内因 Markdown 误解析或原生的 H1/H2/H3 标题字体大小 */
+.from-user-message-card-content h1,
+.from-user-message-card-content h2,
+.from-user-message-card-content h3 {
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  margin: 6px 0 !important;
+  line-height: 1.5 !important;
+}
+
+/* ==========================================
+ * 来源管理侧边栏就地增强 (Sidebar Enhancements)
+ * ========================================== */
+
+/* 被过滤隐藏的卡片样式 */
+.single-source-container.nlm-source-hidden {
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+}
+
+/* 侧边栏搜索框容器 */
+.nlm-sidebar-search-container {
+  display: flex;
+  align-items: center;
+  position: relative;
+  width: 100%;
+  margin: 8px 0 10px;
+  box-sizing: border-box;
+}
+
+/* 搜索框输入域 */
+.nlm-sidebar-search-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 32px 0 12px;
+  font-size: 13px;
+  color: #3c4043;
+  background-color: #f1f3f4;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  outline: none;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.nlm-sidebar-search-input:focus {
+  background-color: #ffffff;
+  border-color: #1a73e8;
+  box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+}
+
+.nlm-sidebar-search-input::placeholder {
+  color: #5f6368;
+  opacity: 0.8;
+}
+
+/* 搜索框清除按钮 */
+.nlm-sidebar-search-clear {
+  position: absolute;
+  right: 8px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: transparent;
+  color: #5f6368;
+  cursor: pointer;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.nlm-sidebar-search-clear:hover {
+  background-color: rgba(0, 0, 0, 0.08);
+  color: #202124;
+}
+
+.nlm-sidebar-search-clear svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* 侧边栏平铺按钮组工具栏 */
+.nlm-sidebar-actions-toolbar {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  margin: 0 0 10px;
+  box-sizing: border-box;
+}
+
+/* 侧边栏平铺动作按钮 */
+.nlm-sidebar-action-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 500;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #ffffff;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+/* 批量删除按钮配色 */
+.nlm-sidebar-btn-delete {
+  background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.2);
+}
+
+.nlm-sidebar-btn-delete:hover {
+  background: linear-gradient(135deg, #fca5a5 0%, #f87171 100%);
+  box-shadow: 0 4px 10px rgba(239, 68, 68, 0.35);
+  transform: translateY(-1px);
+}
+
+/* 导出清单按钮配色 */
+.nlm-sidebar-btn-export {
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.2);
+}
+
+.nlm-sidebar-btn-export:hover {
+  background: linear-gradient(135deg, #6ee7b7 0%, #34d399 100%);
+  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.35);
+  transform: translateY(-1px);
+}
+
+/* 合并来源按钮配色 */
+.nlm-sidebar-btn-merge {
+  background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+  box-shadow: 0 2px 6px rgba(139, 92, 246, 0.2);
+}
+
+.nlm-sidebar-btn-merge:hover {
+  background: linear-gradient(135deg, #c084fc 0%, #a78bfa 100%);
+  box-shadow: 0 4px 10px rgba(139, 92, 246, 0.35);
+  transform: translateY(-1px);
+}
+
+.nlm-sidebar-action-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.nlm-sidebar-action-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* 暗黑模式自适应适配 */
+@media (prefers-color-scheme: dark) {
+  .nlm-sidebar-search-input {
+    color: #e8eaed;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .nlm-sidebar-search-input:focus {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: #8ab4f8;
+    box-shadow: 0 1px 3px 0 rgba(0,0,0,0.4);
+  }
+
+  .nlm-sidebar-search-input::placeholder {
+    color: #9aa0a6;
+  }
+
+  .nlm-sidebar-search-clear {
+    color: #9aa0a6;
+  }
+
+  .nlm-sidebar-search-clear:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #e8eaed;
+  }
+}
+

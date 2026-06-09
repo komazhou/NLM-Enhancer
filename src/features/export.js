@@ -237,6 +237,22 @@ NLM.Export = (() => {
       lines.push('> ' + metaEl.innerText);
     }
     lines.push('');
+    
+    // 检查并导出来源列表
+    const sourcesContainer = doc.querySelector('.nlm-export-sources-container');
+    if (sourcesContainer) {
+      const sourceItems = sourcesContainer.querySelectorAll('.nlm-export-source-item-title');
+      if (sourceItems.length > 0) {
+        const sourcesTitle = NLM.i18n.get('exportSourcesTitle') || '来源列表';
+        lines.push('### ' + sourcesTitle);
+        lines.push('');
+        sourceItems.forEach(item => {
+          lines.push(`- ${item.innerText.trim()}`);
+        });
+        lines.push('');
+      }
+    }
+    
     lines.push('---');
     lines.push('');
     
@@ -276,6 +292,25 @@ NLM.Export = (() => {
     const contentHtml = containerClone.innerHTML;
     const metaText = doc.querySelector('.meta') ? doc.querySelector('.meta').innerText : '';
     
+    // 检测并克隆来源列表
+    let sourcesContentHtml = '';
+    const sourcesContainer = doc.querySelector('.nlm-export-sources-container');
+    if (sourcesContainer) {
+      const sourceItems = sourcesContainer.querySelectorAll('.nlm-export-source-item-title');
+      if (sourceItems.length > 0) {
+        const sourcesTitle = NLM.i18n.get('exportSourcesTitle') || '来源列表';
+        sourcesContentHtml = `
+          <div class="nlm-export-sources-container">
+            <h3 class="nlm-export-sources-title">📌 ${sourcesTitle}</h3>
+            <ul>
+              ${Array.from(sourceItems).map(item => `
+                <li>${item.innerText.trim()}</li>
+              `).join('')}
+            </ul>
+          </div>`;
+      }
+    }
+
     // 构建 Word 兼容的 HTML 模板
     const html = `
       <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
@@ -287,6 +322,10 @@ NLM.Export = (() => {
           body { font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.5; color: #1f1f1f; }
           h1 { text-align: center; color: #1a73e8; font-size: 22pt; margin-bottom: 5pt; }
           .meta { text-align: center; color: #70757a; font-size: 10pt; margin-bottom: 30pt; }
+          .nlm-export-sources-container { background-color: #f8f9fa; border: 1pt solid #dadce0; padding: 10pt; margin-bottom: 15pt; border-radius: 4pt; }
+          .nlm-export-sources-title { font-weight: bold; color: #3c4043; font-size: 11pt; margin-bottom: 8pt; margin-top: 0; }
+          .nlm-export-sources-container ul { margin-left: 20pt; margin-top: 0; margin-bottom: 0; }
+          .nlm-export-sources-container li { font-size: 10pt; color: #3c4043; }
           .msg-pair { margin-bottom: 15pt; border-bottom: 0.5pt solid #dadce0; padding-bottom: 10pt; }
           .role { font-weight: bold; color: #5f6368; font-size: 9pt; text-transform: uppercase; margin-bottom: 4pt; }
           .user { background-color: #f8f9fa; padding: 10pt; border-left: 3pt solid #1a73e8; }
@@ -300,6 +339,7 @@ NLM.Export = (() => {
       <body>
         <h1>${currentTitle}</h1>
         <div class="meta">${metaText}</div>
+        ${sourcesContentHtml}
         <div id="messages-container">${contentHtml}</div>
       </body>
       </html>
@@ -315,11 +355,159 @@ NLM.Export = (() => {
     a.click();
   }
 
+  /**
+   * 折叠面板兼容的来源抓取函数
+   */
+  function extractSourcesForExport() {
+    const sources = [];
+    
+    // 1. 寻找可能包含来源的面板
+    const panelSelectors = [
+      '.source-panel',
+      '.sources-list-container',
+      '.sources-panel',
+      'aside',
+      '[role="complementary"]',
+      '[role="navigation"]'
+    ];
+    
+    let sourcePanel = null;
+    for (const sel of panelSelectors) {
+      const el = document.querySelector(sel);
+      if (el) {
+        // 优先使用可见的，若无可见的则使用隐藏的
+        if (el.offsetWidth > 0) {
+          sourcePanel = el;
+          break;
+        }
+        if (!sourcePanel) {
+          sourcePanel = el;
+        }
+      }
+    }
+    
+    if (!sourcePanel) {
+      // 通过 "添加来源" 按钮反向寻找
+      const buttons = document.querySelectorAll('button');
+      for (const btn of buttons) {
+        const text = (btn.textContent || btn.innerText || '').trim().toLowerCase();
+        if (text.includes('添加来源') || text.includes('add source') || text.includes('add sources')) {
+          sourcePanel = btn.closest('aside, [role="complementary"], [role="navigation"], div') || btn.parentElement;
+          break;
+        }
+      }
+    }
+    
+    if (!sourcePanel) return sources;
+    
+    // 2. 寻找来源卡片项
+    const itemSelectors = [
+      'single-source-container',
+      '.single-source-container',
+      'mat-list-item',
+      '.mat-mdc-list-item',
+      '.source-card',
+      '.source-item',
+      '[role="listitem"]'
+    ];
+    
+    let items = [];
+    for (const sel of itemSelectors) {
+      items = Array.from(sourcePanel.querySelectorAll(sel));
+      if (items.length > 0) break;
+    }
+    
+    // 3. 启发式微按钮关联寻找
+    if (items.length === 0) {
+      const buttons = Array.from(sourcePanel.querySelectorAll('button'));
+      const foundItems = new Set();
+      for (const btn of buttons) {
+        const hasMoreVert = Array.from(btn.querySelectorAll('mat-icon, .material-symbols-outlined'))
+          .some(i => (i.textContent || '').includes('more_vert'));
+        if (hasMoreVert) {
+          const item = btn.closest('single-source-container, .single-source-container, mat-list-item, .mat-mdc-list-item, .source-card, [role="listitem"]') || btn.parentElement;
+          if (item && item !== sourcePanel) foundItems.add(item);
+        }
+      }
+      items = Array.from(foundItems);
+    }
+    
+    // 4. 提取标题和图标
+    for (const item of items) {
+      let title = '';
+      const titleEl = item.querySelector('.source-title, .title, h4, [class*="title"], [class*="name"]');
+      if (titleEl) {
+        title = titleEl.innerText.trim();
+      } else {
+        let cloned = item.cloneNode(true);
+        cloned.querySelectorAll('mat-icon, button, img, .material-symbols-outlined').forEach(el => el.remove());
+        title = cloned.innerText.trim().split('\n')[0].trim();
+      }
+      
+      if (!title) continue;
+      
+      let icon = 'description';
+      const imgEl = item.querySelector('img');
+      if (imgEl && imgEl.getAttribute('src')) {
+        icon = imgEl.getAttribute('src');
+      } else {
+        const iconEl = item.querySelector('mat-icon, .google-symbols, .material-symbols-outlined');
+        if (iconEl) icon = (iconEl.textContent || 'description').trim();
+      }
+      
+      sources.push({ title, icon });
+    }
+    
+    // 去重
+    const seen = new Set();
+    return sources.filter(s => {
+      if (seen.has(s.title)) return false;
+      seen.add(s.title);
+      return true;
+    });
+  }
+
   function openExportPreview() {
     const messages = NLM.DOM.findAllMessages();
     if (messages.length === 0) {
       NLM.DOM.showToast(NLM.i18n.get('toastNoConversation'), window.innerWidth / 2, 100, false);
       return;
+    }
+    
+    // 提取来源列表
+    let sources = [];
+    try {
+      sources = extractSourcesForExport();
+    } catch (e) {
+      console.warn('Failed to extract sources for export:', e);
+    }
+
+    let sourcesHtml = '';
+    if (sources && sources.length > 0) {
+      const sourcesTitle = NLM.i18n.get('exportSourcesTitle') || '来源列表';
+      let itemsHtml = '';
+      sources.forEach(src => {
+        let iconHtml = '';
+        if (src.icon) {
+          if (src.icon.startsWith('http') || src.icon.startsWith('data:') || src.icon.startsWith('chrome-extension:')) {
+            iconHtml = `<img class="nlm-export-source-icon" src="${src.icon}" />`;
+          } else {
+            iconHtml = `<span class="nlm-export-source-icon">📄</span>`;
+          }
+        }
+        itemsHtml += `
+          <li class="nlm-export-source-item">
+            ${iconHtml}
+            <span class="nlm-export-source-item-title">${src.title}</span>
+          </li>`;
+      });
+      sourcesHtml = `
+        <div class="nlm-export-sources-container">
+          <h3 class="nlm-export-sources-title">📌 ${sourcesTitle} (${sources.length})</h3>
+          <ul class="nlm-export-sources-list">
+            ${itemsHtml}
+          </ul>
+        </div>`;
     }
     
     // 尝试获取笔记本标题
@@ -392,6 +580,57 @@ NLM.Export = (() => {
               cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%23ea4335" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>') 12 12, crosshair !important;
             }
             
+            /* 来源列表样式 */
+            .nlm-export-sources-container {
+              background: #f8f9fa;
+              border: 1px solid #dadce0;
+              border-radius: 8px;
+              padding: 16px;
+              margin-bottom: 24px;
+              font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+              transition: background 0.2s;
+            }
+            .nlm-export-sources-title {
+              font-size: 14px;
+              font-weight: 600;
+              color: #3c4043;
+              margin-top: 0;
+              margin-bottom: 12px;
+              display: flex;
+              align-items: center;
+              gap: 6px;
+            }
+            .nlm-export-sources-list {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin: 0;
+              padding: 0;
+              list-style: none;
+            }
+            .nlm-export-source-item {
+              background: #fff;
+              border: 1px solid #dadce0;
+              border-radius: 16px;
+              padding: 6px 12px;
+              font-size: 13px;
+              color: #3c4043;
+              display: flex;
+              align-items: center;
+              gap: 6px;
+            }
+            .nlm-export-source-icon {
+              width: 16px;
+              height: 16px;
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+            }
+            img.nlm-export-source-icon {
+              border-radius: 2px;
+              object-fit: cover;
+            }
+            
             @media print {
               .toolbar, .nlm-delete-mask { display: none !important; }
               .preview-container { box-shadow: none; margin: 0; padding: 20px; width: 100%; max-width: none; }
@@ -403,7 +642,7 @@ NLM.Export = (() => {
           <div class="toolbar">
             <div class="toolbar-title">${NLM.i18n.get('exportToolbarTitle')}</div>
             <div class="btn-group">
-              <button id="toggleDeleteMode" class="btn-mode-toggle active" title="${NLM.i18n.get('btnPreciseDeleteDesc')}">${NLM.i18n.get('btnPreciseDelete')}</button>
+              <button id="toggleDeleteMode" class="btn-mode-toggle" title="${NLM.i18n.get('btnPreciseDeleteDesc')}">${NLM.i18n.get('btnPreciseDelete')}</button>
               <button class="btn-md" id="downloadMdBtn">${NLM.i18n.get('btnDownloadMd')}</button>
               <button class="btn-word" id="downloadWordBtn">${NLM.i18n.get('btnSaveWord')}</button>
               <button class="btn-pdf" id="downloadPdfBtn">${NLM.i18n.get('btnSavePdf')}</button>
@@ -412,6 +651,7 @@ NLM.Export = (() => {
           <div class="preview-container">
             <h1 id="editableTitle" contenteditable="true" title="${NLM.i18n.get('clickToEditTitle')}">${defaultTitle}</h1>
             <div class="meta">${NLM.i18n.get('exportTime', [new Date().toLocaleString()])}</div>
+            ${sourcesHtml}
             <div id="messages-container">
     `;
     
@@ -469,7 +709,7 @@ NLM.Export = (() => {
     label.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>${NLM.i18n.get('btnDeleteMessage') || 'Click to delete'}`;
     doc.body.appendChild(label);
 
-    let isDeleteMode = true; 
+    let isDeleteMode = false; 
     let currentTarget = null;
 
     const toggleBtn = doc.getElementById('toggleDeleteMode');
@@ -483,21 +723,33 @@ NLM.Export = (() => {
           label.style.display = 'none';
         }
       });
-      doc.body.style.cursor = 'crosshair';
+      doc.body.style.cursor = 'default';
     }
 
     doc.addEventListener('mouseover', (e) => {
       if (!isDeleteMode) return;
       
       const target = e.target;
-      const isInside = target.closest('#messages-container') || target.closest('.preview-container h1') || target.closest('.preview-container .meta');
       
-      if (isInside && target.id !== 'messages-container') {
-        if (currentTarget) currentTarget.classList.remove('nlm-delete-target-hover');
-        currentTarget = target;
+      // 精准整体删除来源容器
+      const sourcesContainer = target.closest('.nlm-export-sources-container');
+      
+      let actualTarget = null;
+      if (sourcesContainer) {
+        actualTarget = sourcesContainer;
+      } else {
+        const isInside = target.closest('#messages-container') || target.closest('.preview-container h1') || target.closest('.preview-container .meta');
+        if (isInside && target.id !== 'messages-container') {
+          actualTarget = target;
+        }
+      }
+      
+      if (actualTarget) {
+        if (currentTarget && currentTarget !== actualTarget) currentTarget.classList.remove('nlm-delete-target-hover');
+        currentTarget = actualTarget;
         currentTarget.classList.add('nlm-delete-target-hover');
         
-        const rect = target.getBoundingClientRect();
+        const rect = currentTarget.getBoundingClientRect();
         mask.style.display = 'block';
         mask.style.top = (rect.top + win.scrollY) + 'px';
         mask.style.left = (rect.left + win.scrollX) + 'px';

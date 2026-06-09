@@ -502,8 +502,8 @@
   "updateFeature1Desc": { "message": "Type @ or / in the chat box to trigger source document autocomplete. A shortcut panel is also added above the input box to help you refer to sources easily." },
   "updateFeature2": { "message": "📊 Automatic Mermaid Rendering & Copying" },
   "updateFeature2Desc": { "message": "Auto-detect Mermaid syntax in messages and render them as flowcharts or sequence diagrams. Copy original codes with one click." },
-  "updateFeature3": { "message": "⚡ Rebuild of Source Merging Engine (Bug Fix)" },
-  "updateFeature3Desc": { "message": "Rewrote the text extraction algorithm for large files and PDFs, adding scroll deadlock protection to prevent browser freezing." },
+  "updateFeature3": { "message": "⚡ Source Management Toolkit & UI Polish" },
+  "updateFeature3Desc": { "message": "Added one-click merge, batch delete, and list export tools. Supports merging multiple documents into one with auto-deduplication, and polished button layouts, search UI, and copy-rename interactions." },
   "updateBtn": { "message": "OK" },
   "wmOptTitle": { "message": "Configuration" },
   "wmTrimName": { "message": "Trim End" },
@@ -655,5 +655,8 @@
   "sourceCitationTooltip": { "message": "Quickly cite source documents (type @ or / in the input field to trigger)" },
   "sourceCitationTip": { "message": "💡 Tip: Type @ or / in the prompt input to quickly summon this citation list." },
   "mermaidPrefixTitle": { "message": "Mermaid Predefined Prefix" },
-  "mermaidPrefixPlaceholder": { "message": "e.g.: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\nCustom styling will be automatically prepended to all rendered diagrams." }
+  "mermaidPrefixPlaceholder": { "message": "e.g.: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\nCustom styling will be automatically prepended to all rendered diagrams." },
+  "exportSourcesTitle": { "message": "Sources List" },
+  "btnCopySourceName": { "message": "Copy File Name" },
+  "toastSourceNameCopied": { "message": "✓ File name copied" }
 }

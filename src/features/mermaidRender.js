@@ -50,17 +50,49 @@ NLM.MermaidRender = (() => {
   function isMermaidCode(code) {
     const trimmed = code.trim();
     if (trimmed.length < 10) return false;
-    const startsWithKeyword = trimmed.startsWith('%%') ||
+    let startsWithKeyword = trimmed.startsWith('%%') ||
       MERMAID_KEYWORDS.some((kw) => {
         const lower = trimmed.toLowerCase();
         return lower.startsWith(kw.toLowerCase()) && 
                (lower.length === kw.length || /[\s\r\n\t\[\(\{]/.test(lower.charAt(kw.length)));
       });
+
+    // 如果不符合上述，但在前缀配置中以 --- 开头
+    if (!startsWithKeyword && trimmed.startsWith('---')) {
+      const lines = trimmed.split('\n');
+      for (const line of lines) {
+        const lineTrimmed = line.trim();
+        const matchesKeyword = MERMAID_KEYWORDS.some((kw) => {
+          const lower = lineTrimmed.toLowerCase();
+          return lower.startsWith(kw.toLowerCase()) && 
+                 (lower.length === kw.length || /[\s\r\n\t\[\(\{]/.test(lower.charAt(kw.length)));
+        });
+        if (matchesKeyword) {
+          startsWithKeyword = true;
+          break;
+        }
+      }
+    }
+
     if (!startsWithKeyword) return false;
 
     const lines = trimmed.split('\n').filter((l) => l.trim().length > 0);
     if (lines.length < 2) return false;
     return true;
+  }
+
+  /**
+   * 判断代码中是否已包含 Mermaid 配置前缀（如 %%{init: ... }%% 或者是 --- 头部）
+   */
+  function hasMermaidConfigPrefix(code) {
+    const trimmed = code.trim();
+    if (trimmed.toLowerCase().includes('%%{init:') || trimmed.toLowerCase().includes('%%{')) {
+      return true;
+    }
+    if (trimmed.startsWith('---')) {
+      return true;
+    }
+    return false;
   }
 
   const debounceTimers = new Map();
@@ -73,7 +105,11 @@ NLM.MermaidRender = (() => {
     const preEl = codeEl.closest('pre');
     const container = preEl ? (preEl.closest('code-block-element-view') || preEl) : (codeEl.closest('code-block-element-view') || codeEl.parentElement);
 
-    if (container.dataset.mermaidCode === normalizedCode) return;
+    // 检查兄弟节点是否还在。如果不在，即便代码未变也允许重新渲染以重新生成控制按钮
+    const siblingContainer = container.previousElementSibling;
+    const hasSibling = siblingContainer && siblingContainer.classList.contains('nlm-mermaid-sibling-container');
+
+    if (container.dataset.mermaidCode === normalizedCode && hasSibling) return;
 
     if (debounceTimers.has(container)) {
       clearTimeout(debounceTimers.get(container));
@@ -111,10 +147,10 @@ NLM.MermaidRender = (() => {
 
         const diagramBtn = document.createElement('button');
         diagramBtn.textContent = NLM.i18n.get('btnMermaidDiagram');
+        diagramBtn.className = 'active'; // 默认激活图表显示
 
         const codeBtn = document.createElement('button');
         codeBtn.textContent = NLM.i18n.get('btnMermaidCode');
-        codeBtn.className = 'active'; // 默认激活代码显示
 
         const copyBtn = document.createElement('button');
         copyBtn.textContent = '📋 ' + (NLM.i18n.get('copyMsgLabel') || '复制');
@@ -128,8 +164,9 @@ NLM.MermaidRender = (() => {
         // 图表容器
         const diagramContainer = document.createElement('div');
         diagramContainer.className = 'nlm-mermaid-diagram';
-        // 默认隐藏图表
-        diagramContainer.style.setProperty('display', 'none', 'important');
+        // 默认显示图表，隐藏代码
+        diagramContainer.style.setProperty('display', 'block', 'important');
+        parent.style.setProperty('display', 'none', 'important');
         siblingContainer.appendChild(diagramContainer);
 
         diagramBtn.addEventListener('click', () => {
@@ -143,17 +180,17 @@ NLM.MermaidRender = (() => {
           diagramBtn.classList.remove('active');
         });
       } else {
-        // 如果已存在且代码发生更新，重置状态为“代码状态”并清空已渲染标记
+        // 如果已存在且代码发生更新，重置状态为“图表状态”并清空已渲染标记
         if (container.dataset.mermaidCode !== normalizedCode) {
           delete siblingContainer.dataset.rendered;
           const dBtn = siblingContainer.querySelector('.nlm-mermaid-toggle button:first-child');
           const cBtn = siblingContainer.querySelector('.nlm-mermaid-toggle button:nth-child(2)');
           const dContainer = siblingContainer.querySelector('.nlm-mermaid-diagram');
           if (dBtn && cBtn && dContainer) {
-            dBtn.classList.remove('active');
-            cBtn.classList.add('active');
-            parent.style.removeProperty('display');
-            dContainer.style.setProperty('display', 'none', 'important');
+            dBtn.classList.add('active');
+            cBtn.classList.remove('active');
+            parent.style.setProperty('display', 'none', 'important');
+            dContainer.style.setProperty('display', 'block', 'important');
           }
         }
       }
@@ -182,7 +219,7 @@ NLM.MermaidRender = (() => {
       const configHeader = userMermaidPrefix ? userMermaidPrefix + '\n' : DEFAULT_CONFIG_HEADER;
 
       let processedCode = normalizedCode;
-      if (!processedCode.toLowerCase().includes('%%{init:')) {
+      if (!hasMermaidConfigPrefix(processedCode)) {
         processedCode = configHeader + processedCode;
       }
 
@@ -280,14 +317,14 @@ NLM.MermaidRender = (() => {
         container.dataset.mermaidProcessing = 'false';
       }
 
+      // 自动触发渲染流程
+      triggerMermaidRender();
+
       // 同步属性以防止 processCodeBlocks 重复触发 executeRender
       container.dataset.mermaidCode = normalizedCode;
       container.dataset.mermaidProcessing = 'false';
 
     } catch (e) {
-      console.error(LOG, e);
-      container.dataset.mermaidProcessing = 'false';
-    }
       console.error(LOG, e);
       container.dataset.mermaidProcessing = 'false';
     }
@@ -297,6 +334,11 @@ NLM.MermaidRender = (() => {
     // 查找代码块 (支持 pre, code, 以及特定 data-test-id 属性)
     const codeEls = document.querySelectorAll('pre, code, [data-test-id="code-content"]');
     codeEls.forEach((codeEl) => {
+      // 排除用户发送的消息：若处于用户消息容器内，则跳过不渲染
+      if (codeEl.closest('.from-user-message-card-content, .from-user-container')) {
+        return;
+      }
+
       // 避免重复处理：如果 el 是 pre，且它包含 code 子元素，则忽略 pre 并仅处理 code 子元素
       if (codeEl.tagName.toLowerCase() === 'pre' && codeEl.querySelector('code')) {
         return;
