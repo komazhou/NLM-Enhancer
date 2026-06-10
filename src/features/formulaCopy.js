@@ -844,6 +844,11 @@ NLM.FormulaCopy = (() => {
     if (effectiveFormat === 'latex') {
       replaceFormulasWithLatexOld(htmlFrag);
       replaceFormulasWithLatex(textFrag, { forceLatex: true });
+    } else if (effectiveFormat === 'mathml') {
+      htmlPlaceholders = replaceFormulasWithLatex(htmlFrag, { isHtmlClipboard: true });
+      // 针对纯文本模式，即便当前是 mathml 也强制使用 LaTeX 格式 (forceLatex: true)
+      // 从而防止纯文本剪贴板里写进 <mml:math> XML 源码文本
+      replaceFormulasWithLatex(textFrag, { forceLatex: true });
     } else {
       htmlPlaceholders = replaceFormulasWithLatex(htmlFrag, { isHtmlClipboard: true });
       replaceFormulasWithLatex(textFrag, { forceLatex: false });
@@ -869,19 +874,12 @@ NLM.FormulaCopy = (() => {
     for (const [ph, mmlObj] of Object.entries(htmlPlaceholders)) {
       let val;
       if (typeof mmlObj === 'object') {
-        const mmlSrc = mmlObj.html || mmlObj.text;
-        const omml = convertMathMLToOMML(mmlSrc);
-        if (omml) {
-          // 关键：用 Word 条件注释包装 OMML
-          // Word 的 HTML 解析器仅在 <!--[if gte msEquation 12]> 条件注释内才会识别 OMML 标签，
-          // 直接放在 HTML 中会被当作未知元素并渲染为纯文本
-          val = `<!--[if gte msEquation 12]>${omml}<![endif]-->`;
-        } else {
-          // OMML 转换失败时回退到标准 MathML
-          val = mmlSrc;
-          if (typeof val === 'string') {
-            val = val.replace(/&#x([0-9A-Fa-f]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
-          }
+        // 使用标准 MathML (<math xmlns="...">) 而非 Word MathML (<mml:math>) 或 OMML
+        val = mmlObj.html || mmlObj.text;
+        // 将实体编码 (如 &#x03B8;) 还原为 Unicode 字符 (如 θ)
+        // Word 的 MathML 解析器对原始 Unicode 字符的识别和转换稳定性更好
+        if (typeof val === 'string') {
+          val = val.replace(/&#x([0-9A-Fa-f]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
         }
       } else {
         val = mmlObj;
@@ -889,10 +887,10 @@ NLM.FormulaCopy = (() => {
       htmlContent = htmlContent.replace(ph, val);
     }
 
-    // MathML 模式：包装为 Word 兼容的 HTML 文档
-    // 包含 Word 所需的所有命名空间声明和元数据，使 Word 将此 HTML 视为 Office 来源
+    // MathML 模式：包装为标准 HTML5 文档
+    // Word 在解析完整的标准 HTML 文档时能极为稳定地将标准的 <math> 元素转换为 OMML 方程对象
     if (effectiveFormat === 'mathml') {
-      htmlContent = `<html xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><meta name="ProgId" content="Word.Document"><meta name="Generator" content="Microsoft Word 15"></head><body>${htmlContent}</body></html>`;
+      htmlContent = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${htmlContent}</body></html>`;
     }
 
     const textWrapper = document.createElement('div');
