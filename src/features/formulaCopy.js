@@ -442,6 +442,116 @@ NLM.FormulaCopy = (() => {
     return `<html xmlns:mml="${MATHML_NS}"><head><meta charset="utf-8"></head><body>${mathml}</body></html>`;
   }
 
+  /**
+   * 将 MathML 字符串转换为 Word OMML (Office Math Markup Language) 格式
+   * 使粘贴到 Word 时直接创建可被 MathType 识别的 OMML 方程对象
+   */
+  function convertMathMLToOMML(mathmlStr) {
+    try {
+      // 先解码实体编码
+      const decoded = mathmlStr.replace(/&#x([0-9A-Fa-f]+);/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+      const doc = new DOMParser().parseFromString(decoded, 'application/xml');
+      if (doc.querySelector('parsererror')) return null;
+
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const run = (t, italic) => t ? `<m:r>${italic ? '<m:rPr><m:sty m:val="i"/></m:rPr>' : ''}<m:t>${esc(t)}</m:t></m:r>` : '';
+      const kids = n => Array.from(n.children);
+
+      function cvtAll(n) {
+        return Array.from(n.childNodes).map(c =>
+          c.nodeType === 1 ? cvt(c) : (c.nodeType === 3 && c.textContent.trim() ? run(c.textContent, false) : '')
+        ).join('');
+      }
+
+      function cvt(el) {
+        if (!el || el.nodeType !== 1) return '';
+        const tag = el.localName.toLowerCase();
+        const ch = kids(el);
+
+        switch (tag) {
+          case 'math': case 'mrow': case 'semantics': case 'mstyle': case 'mpadded':
+            return cvtAll(el);
+
+          case 'mi': {
+            const t = el.textContent.trim();
+            return run(t, el.getAttribute('mathvariant') !== 'normal' && t.length === 1);
+          }
+          case 'mn': return run(el.textContent.trim(), false);
+          case 'mo': {
+            const t = el.textContent.trim();
+            if ('\u2061\u2062\u2063\u2064'.includes(t)) return ''; // 不可见运算符
+            return run(t, false);
+          }
+          case 'mtext': return run(el.textContent, false);
+          case 'mspace': case 'annotation': case 'annotation-xml': return '';
+
+          case 'msub':
+            return `<m:sSub><m:sSubPr><m:ctrlPr/></m:sSubPr><m:e>${cvt(ch[0])}</m:e><m:sub>${cvt(ch[1])}</m:sub></m:sSub>`;
+          case 'msup':
+            return `<m:sSup><m:sSupPr><m:ctrlPr/></m:sSupPr><m:e>${cvt(ch[0])}</m:e><m:sup>${cvt(ch[1])}</m:sup></m:sSup>`;
+          case 'msubsup':
+            return `<m:sSubSup><m:sSubSupPr><m:ctrlPr/></m:sSubSupPr><m:e>${cvt(ch[0])}</m:e><m:sub>${cvt(ch[1])}</m:sub><m:sup>${cvt(ch[2])}</m:sup></m:sSubSup>`;
+
+          case 'mfrac':
+            return `<m:f><m:fPr><m:ctrlPr/></m:fPr><m:num>${cvt(ch[0])}</m:num><m:den>${cvt(ch[1])}</m:den></m:f>`;
+          case 'msqrt':
+            return `<m:rad><m:radPr><m:degHide m:val="1"/><m:ctrlPr/></m:radPr><m:deg/><m:e>${cvtAll(el)}</m:e></m:rad>`;
+          case 'mroot':
+            return `<m:rad><m:radPr><m:ctrlPr/></m:radPr><m:deg>${cvt(ch[1])}</m:deg><m:e>${cvt(ch[0])}</m:e></m:rad>`;
+
+          case 'mover': {
+            const ot = ch[1]?.textContent?.trim() || '';
+            if (ot.length <= 2 && '\u0302\u0303\u0304\u0305\u0307\u0308\u20D7\u2192\u00AF\u02C6\u02DC\u02D9\u00A8\u0060\u02C7\u0305\u0332'.indexOf(ot) >= 0) {
+              return `<m:acc><m:accPr><m:chr m:val="${esc(ot)}"/><m:ctrlPr/></m:accPr><m:e>${cvt(ch[0])}</m:e></m:acc>`;
+            }
+            return `<m:limUpp><m:limUppPr><m:ctrlPr/></m:limUppPr><m:e>${cvt(ch[0])}</m:e><m:lim>${cvt(ch[1])}</m:lim></m:limUpp>`;
+          }
+          case 'munder': {
+            const bt = ch[0]?.textContent?.trim() || '';
+            if ('lim min max inf sup'.split(' ').includes(bt)) {
+              return `<m:func><m:funcPr><m:ctrlPr/></m:funcPr><m:fName><m:limLow><m:limLowPr><m:ctrlPr/></m:limLowPr><m:e>${cvt(ch[0])}</m:e><m:lim>${cvt(ch[1])}</m:lim></m:limLow></m:fName><m:e/></m:func>`;
+            }
+            return `<m:limLow><m:limLowPr><m:ctrlPr/></m:limLowPr><m:e>${cvt(ch[0])}</m:e><m:lim>${cvt(ch[1])}</m:lim></m:limLow>`;
+          }
+          case 'munderover': {
+            const bTxt = ch[0]?.textContent?.trim() || '';
+            if ('\u2211\u222B\u220F\u222E\u22C3\u22C2'.includes(bTxt)) {
+              return `<m:nary><m:naryPr><m:chr m:val="${esc(bTxt)}"/><m:limLoc m:val="undOvr"/><m:ctrlPr/></m:naryPr><m:sub>${cvt(ch[1])}</m:sub><m:sup>${cvt(ch[2])}</m:sup><m:e/></m:nary>`;
+            }
+            return `<m:limUpp><m:limUppPr><m:ctrlPr/></m:limUppPr><m:e><m:limLow><m:limLowPr><m:ctrlPr/></m:limLowPr><m:e>${cvt(ch[0])}</m:e><m:lim>${cvt(ch[1])}</m:lim></m:limLow></m:e><m:lim>${cvt(ch[2])}</m:lim></m:limUpp>`;
+          }
+
+          case 'mtable': {
+            const rows = kids(el).filter(c => c.localName === 'mtr');
+            const nCols = rows[0] ? kids(rows[0]).length : 1;
+            const mr = rows.map(r =>
+              `<m:mr>${kids(r).filter(c => c.localName === 'mtd').map(c => `<m:e>${cvtAll(c)}</m:e>`).join('')}</m:mr>`
+            ).join('');
+            return `<m:m><m:mPr><m:mcs><m:mc><m:mcPr><m:count m:val="${nCols}"/><m:mcJc m:val="center"/></m:mcPr></m:mc></m:mcs><m:ctrlPr/></m:mPr>${mr}</m:m>`;
+          }
+
+          case 'mfenced': {
+            const open = el.getAttribute('open') || '(';
+            const close = el.getAttribute('close') || ')';
+            return `<m:d><m:dPr><m:begChr m:val="${esc(open)}"/><m:endChr m:val="${esc(close)}"/><m:ctrlPr/></m:dPr><m:e>${cvtAll(el)}</m:e></m:d>`;
+          }
+
+          default:
+            return cvtAll(el);
+        }
+      }
+
+      const root = doc.documentElement;
+      const isBlock = root.getAttribute('display') === 'block';
+      const body = cvt(root);
+      if (!body) return null;
+      return isBlock ? `<m:oMathPara><m:oMath>${body}</m:oMath></m:oMathPara>` : `<m:oMath>${body}</m:oMath>`;
+    } catch (e) {
+      console.warn(LOG, 'OMML 转换失败:', e);
+      return null;
+    }
+  }
+
   function isDisplayMode(el) {
     if (!el) return false;
     if (el.classList?.contains('katex-display') || el.classList?.contains('math-block')) return true;
@@ -759,14 +869,17 @@ NLM.FormulaCopy = (() => {
     for (const [ph, mmlObj] of Object.entries(htmlPlaceholders)) {
       let val;
       if (typeof mmlObj === 'object') {
-        // 必须使用标准 MathML (<math xmlns="...">) 而非 Word MathML (<mml:math>)
-        // 原因：HTML5 解析器仅识别无前缀的 <math> 标签，mml: 前缀会被当作未知元素，
-        //       导致 Word 无法触发 MathML→OMML 转换，生成的公式 MathType 也无法识别
-        val = mmlObj.html || mmlObj.text;
-        // 将实体编码 (&#x03B8; 等) 还原为 Unicode 字符 (θ 等)
-        // Word 的 MathML 解析器对原始 Unicode 字符的支持更好
-        if (typeof val === 'string') {
-          val = val.replace(/&#x([0-9A-Fa-f]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+        // 将 MathML 转换为 OMML，直接在 Word 中创建可被 MathType 识别的方程对象
+        const mmlSrc = mmlObj.html || mmlObj.text;
+        const omml = convertMathMLToOMML(mmlSrc);
+        if (omml) {
+          val = omml;
+        } else {
+          // OMML 转换失败时回退到标准 MathML（解码实体编码）
+          val = mmlSrc;
+          if (typeof val === 'string') {
+            val = val.replace(/&#x([0-9A-Fa-f]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+          }
         }
       } else {
         val = mmlObj;
@@ -774,11 +887,10 @@ NLM.FormulaCopy = (() => {
       htmlContent = htmlContent.replace(ph, val);
     }
 
-    // MathML 模式：包装为完整 HTML5 文档
-    // Word 在解析完整 HTML 文档时，能更准确地识别 <math> 元素并转换为 OMML 方程对象，
-    // 之后可通过 MathType 的「转换公式」功能将 OMML 批量转为 MathType 格式
+    // MathML 模式：包装为 Word 兼容的 HTML 文档，声明 OMML 命名空间
+    // Word 的 HTML 解析器识别 m: 命名空间下的 OMML 标签并创建原生方程对象
     if (effectiveFormat === 'mathml') {
-      htmlContent = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${htmlContent}</body></html>`;
+      htmlContent = `<html xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:o="urn:schemas-microsoft-com:office:office"><head><meta charset="utf-8"><meta name="Generator" content="Microsoft Word 15"></head><body>${htmlContent}</body></html>`;
     }
 
     const textWrapper = document.createElement('div');
