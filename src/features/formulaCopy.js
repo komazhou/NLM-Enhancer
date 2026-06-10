@@ -757,15 +757,28 @@ NLM.FormulaCopy = (() => {
     }
 
     for (const [ph, mmlObj] of Object.entries(htmlPlaceholders)) {
-      // 优先使用 Word MathML（mml: 前缀格式），使 MathType 能在粘贴时拦截并转换
-      const val = (typeof mmlObj === 'object') ? (mmlObj.text || mmlObj.html) : mmlObj;
+      let val;
+      if (typeof mmlObj === 'object') {
+        // 必须使用标准 MathML (<math xmlns="...">) 而非 Word MathML (<mml:math>)
+        // 原因：HTML5 解析器仅识别无前缀的 <math> 标签，mml: 前缀会被当作未知元素，
+        //       导致 Word 无法触发 MathML→OMML 转换，生成的公式 MathType 也无法识别
+        val = mmlObj.html || mmlObj.text;
+        // 将实体编码 (&#x03B8; 等) 还原为 Unicode 字符 (θ 等)
+        // Word 的 MathML 解析器对原始 Unicode 字符的支持更好
+        if (typeof val === 'string') {
+          val = val.replace(/&#x([0-9A-Fa-f]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+        }
+      } else {
+        val = mmlObj;
+      }
       htmlContent = htmlContent.replace(ph, val);
     }
 
-    // 将整段复制的 HTML 包装为完整文档并声明 mml 命名空间，
-    // 使 Word/MathType 能像单击复制一样识别其中的 mml:math 公式
+    // MathML 模式：包装为完整 HTML5 文档
+    // Word 在解析完整 HTML 文档时，能更准确地识别 <math> 元素并转换为 OMML 方程对象，
+    // 之后可通过 MathType 的「转换公式」功能将 OMML 批量转为 MathType 格式
     if (effectiveFormat === 'mathml') {
-      htmlContent = wrapMathMLForWordHtml(htmlContent);
+      htmlContent = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${htmlContent}</body></html>`;
     }
 
     const textWrapper = document.createElement('div');
