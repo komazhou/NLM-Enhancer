@@ -33,7 +33,7 @@
     "message": "LaTeX $...$ [Recomendado]"
   },
   "formatMathmlExperimental": {
-    "message": "MathML (Word) [Experimental]"
+    "message": "Ecuación nativa de Word"
   },
   "formatPlainText": {
     "message": "Texto plano (sin $)"

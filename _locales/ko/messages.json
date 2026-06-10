@@ -33,7 +33,7 @@
     "message": "LaTeX $...$ [권장]"
   },
   "formatMathmlExperimental": {
-    "message": "MathML (Word) [실험적]"
+    "message": "Word 기본 수식"
   },
   "formatPlainText": {
     "message": "일반 텍스트 ($ 제외)"

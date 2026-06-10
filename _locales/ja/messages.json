@@ -33,7 +33,7 @@
     "message": "LaTeX $...$ [推奨]"
   },
   "formatMathmlExperimental": {
-    "message": "MathML (Word) [試験的]"
+    "message": "Word標準数式"
   },
   "formatPlainText": {
     "message": "プレーンテキスト ($ なし)"

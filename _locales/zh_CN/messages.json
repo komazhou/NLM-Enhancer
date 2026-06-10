@@ -33,7 +33,7 @@
     "message": "LaTeX $...$ [推荐]"
   },
   "formatMathmlExperimental": {
-    "message": "MathML (Word) [试验]"
+    "message": "Word原生公式"
   },
   "formatPlainText": {
     "message": "纯文本 (无 $)"
