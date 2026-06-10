@@ -869,13 +869,15 @@ NLM.FormulaCopy = (() => {
     for (const [ph, mmlObj] of Object.entries(htmlPlaceholders)) {
       let val;
       if (typeof mmlObj === 'object') {
-        // 将 MathML 转换为 OMML，直接在 Word 中创建可被 MathType 识别的方程对象
         const mmlSrc = mmlObj.html || mmlObj.text;
         const omml = convertMathMLToOMML(mmlSrc);
         if (omml) {
-          val = omml;
+          // 关键：用 Word 条件注释包装 OMML
+          // Word 的 HTML 解析器仅在 <!--[if gte msEquation 12]> 条件注释内才会识别 OMML 标签，
+          // 直接放在 HTML 中会被当作未知元素并渲染为纯文本
+          val = `<!--[if gte msEquation 12]>${omml}<![endif]-->`;
         } else {
-          // OMML 转换失败时回退到标准 MathML（解码实体编码）
+          // OMML 转换失败时回退到标准 MathML
           val = mmlSrc;
           if (typeof val === 'string') {
             val = val.replace(/&#x([0-9A-Fa-f]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
@@ -887,10 +889,10 @@ NLM.FormulaCopy = (() => {
       htmlContent = htmlContent.replace(ph, val);
     }
 
-    // MathML 模式：包装为 Word 兼容的 HTML 文档，声明 OMML 命名空间
-    // Word 的 HTML 解析器识别 m: 命名空间下的 OMML 标签并创建原生方程对象
+    // MathML 模式：包装为 Word 兼容的 HTML 文档
+    // 包含 Word 所需的所有命名空间声明和元数据，使 Word 将此 HTML 视为 Office 来源
     if (effectiveFormat === 'mathml') {
-      htmlContent = `<html xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:o="urn:schemas-microsoft-com:office:office"><head><meta charset="utf-8"><meta name="Generator" content="Microsoft Word 15"></head><body>${htmlContent}</body></html>`;
+      htmlContent = `<html xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><meta name="ProgId" content="Word.Document"><meta name="Generator" content="Microsoft Word 15"></head><body>${htmlContent}</body></html>`;
     }
 
     const textWrapper = document.createElement('div');
