@@ -41,6 +41,9 @@
   "formatNotion": {
     "message": "Notion $$...$$"
   },
+  "formatWordHybrid": {
+    "message": "MathType+LaTeX (Word混合)"
+  },
   "featureTimeline": {
     "message": "チャットタイムライン"
   },

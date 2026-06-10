@@ -671,9 +671,12 @@ NLM.FormulaCopy = (() => {
     const isBlock = isDisplayMode(mathEl);
     let text = '', html = '';
 
+    let format = currentFormat;
+    if (format === 'word-hybrid') format = 'mathml';
+
     // 双轨并行：如果开启了 V2 引擎，则走新流水线
     if (NLM.FormulaV2 && NLM.FormulaV2.Engine.isActive()) {
-      const wrapped = NLM.FormulaV2.Engine.process(mathEl, currentFormat, isBlock);
+      const wrapped = NLM.FormulaV2.Engine.process(mathEl, format, isBlock);
       if (!wrapped) { NLM.DOM.showToast(I18N.noLatex, event.clientX, event.clientY, false); return; }
       text = wrapped.text;
       html = wrapped.html;
@@ -681,7 +684,10 @@ NLM.FormulaCopy = (() => {
       // V1 原有逻辑
       const latex = extractLatex(mathEl);
       if (!latex) { NLM.DOM.showToast(I18N.noLatex, event.clientX, event.clientY, false); return; }
+      const oldFmt = currentFormat;
+      currentFormat = format;
       const wrapped = wrapFormula(latex, isBlock);
+      currentFormat = oldFmt;
       text = wrapped.text;
       html = wrapped.html;
     }
@@ -836,6 +842,7 @@ NLM.FormulaCopy = (() => {
 
     let effectiveFormat = currentFormat;
     if (effectiveFormat === 'no-dollar') effectiveFormat = 'latex';
+    if (effectiveFormat === 'word-hybrid') effectiveFormat = 'latex';
 
     const originalFormat = currentFormat;
     currentFormat = effectiveFormat;

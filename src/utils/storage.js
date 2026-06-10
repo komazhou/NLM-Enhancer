@@ -26,7 +26,7 @@ NLM.Storage = (() => {
     sourceCitationEnabled: true,
     mermaidEnabled: true,
 
-    // 公式复制格式: 'latex' | 'mathml' | 'no-dollar' | 'notion'
+    // 公式复制格式: 'latex' | 'mathml' | 'no-dollar' | 'notion' | 'word-hybrid'
     formulaCopyFormat: 'latex',
 
     // 界面自定义
