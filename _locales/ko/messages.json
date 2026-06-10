@@ -42,7 +42,7 @@
     "message": "Notion $$...$$"
   },
   "formatWordHybrid": {
-    "message": "MathType+LaTeX (Word 혼합)"
+    "message": "기본+LaTeX (Word 혼합)"
   },
   "featureTimeline": {
     "message": "대화 타임라인"

@@ -42,7 +42,7 @@
     "message": "Notion $$...$$"
   },
   "formatWordHybrid": {
-    "message": "MathType+LaTeX (Word Híbrido)"
+    "message": "Nativo+LaTeX (Word Híbrido)"
   },
   "featureTimeline": {
     "message": "Línea de tiempo del chat"

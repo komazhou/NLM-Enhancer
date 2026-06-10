@@ -44,7 +44,7 @@
     "message": "Notion $$...$$"
   },
   "formatWordHybrid": {
-    "message": "MathType+LaTeX (Word Hybrid)"
+    "message": "Native+LaTeX (Word Hybrid)"
   },
   "featureTimeline": {
     "message": "Chat Timeline"
