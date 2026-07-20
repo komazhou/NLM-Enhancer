@@ -626,5 +626,10 @@
   "mermaidPrefixPlaceholder": { "message": "Ej.: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\nEl estilo personalizado se antepondrá automáticamente a todos los diagramas renderizados." },
   "exportSourcesTitle": { "message": "Lista de fuentes" },
   "btnCopySourceName": { "message": "Copiar nombre de archivo" },
-  "toastSourceNameCopied": { "message": "✓ Nombre de archivo copiado" }
+  "toastSourceNameCopied": { "message": "✓ Nombre de archivo copiado" },
+  "sourceCitationTriggerLabel": { "message": "Disparador:" },
+  "sourceCitationTriggerBoth": { "message": "@ o /" },
+  "sourceCitationTriggerAt": { "message": "@" },
+  "sourceCitationTriggerSlash": { "message": "/" },
+  "sourceCitationTriggerNone": { "message": "Desactivar" }
 }

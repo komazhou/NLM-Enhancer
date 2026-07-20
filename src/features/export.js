@@ -512,11 +512,19 @@ NLM.Export = (() => {
     
     // 尝试获取笔记本标题
     let notebookTitle = document.title;
-    const notebookNameEl = document.querySelector('.notebook-name, [aria-label="Notebook name"]');
+    const notebookNameEl = document.querySelector('.notebook-name, [aria-label="Notebook name"], .title-label-inner, input.title-input, .title-label');
     if (notebookNameEl) {
-      notebookTitle = notebookNameEl.innerText.trim();
-    } else if (notebookTitle.includes(' - NotebookLM')) {
-      notebookTitle = notebookTitle.replace(' - NotebookLM', '');
+      if (notebookNameEl.tagName === 'INPUT') {
+        notebookTitle = notebookNameEl.value.trim() || notebookTitle;
+      } else {
+        notebookTitle = notebookNameEl.innerText.trim() || notebookTitle;
+      }
+    }
+    const stripSuffixes = [' - NotebookLM', ' - Gemini notebook', ' - Gemini Notebook'];
+    for (const suffix of stripSuffixes) {
+      if (notebookTitle.includes(suffix)) {
+        notebookTitle = notebookTitle.replace(suffix, '');
+      }
     }
     
     const defaultTitle = notebookTitle || NLM.i18n.get('exportDefaultTitle');
@@ -925,11 +933,19 @@ NLM.Export = (() => {
 
     // 尝试获取笔记本标题
     let notebookTitle = document.title;
-    const notebookNameEl = document.querySelector('.notebook-name, [aria-label="Notebook name"]');
+    const notebookNameEl = document.querySelector('.notebook-name, [aria-label="Notebook name"], .title-label-inner, input.title-input, .title-label');
     if (notebookNameEl) {
-      notebookTitle = notebookNameEl.innerText.trim();
-    } else if (notebookTitle.includes(' - NotebookLM')) {
-      notebookTitle = notebookTitle.replace(' - NotebookLM', '');
+      if (notebookNameEl.tagName === 'INPUT') {
+        notebookTitle = notebookNameEl.value.trim() || notebookTitle;
+      } else {
+        notebookTitle = notebookNameEl.innerText.trim() || notebookTitle;
+      }
+    }
+    const stripSuffixes = [' - NotebookLM', ' - Gemini notebook', ' - Gemini Notebook'];
+    for (const suffix of stripSuffixes) {
+      if (notebookTitle.includes(suffix)) {
+        notebookTitle = notebookTitle.replace(suffix, '');
+      }
     }
     
     // 初始预览标题：笔记本名称 + 知识购物车

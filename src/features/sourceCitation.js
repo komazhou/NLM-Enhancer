@@ -15,6 +15,7 @@ NLM.SourceCitation = (() => {
   let posTimer = null;
   let cachedSources = []; // 缓存来源列表
   let panelSize = { width: 320, height: 420 };
+  let triggerCharConfig = 'both'; // 触发字符设定: 'both' | 'at' | 'slash' | 'none'
 
   // === 联想提示相关私有变量 ===
   let autocompleteDropdown = null;
@@ -108,12 +109,28 @@ NLM.SourceCitation = (() => {
 
     renderSourceList('');
     setupSearchHandler();
+
+    // 绑定快捷键切换事件
+    const triggerSelect = panel.querySelector('.nlm-cite-config-select');
+    if (triggerSelect) {
+      triggerSelect.addEventListener('change', (e) => {
+        triggerCharConfig = e.target.value;
+        NLM.Storage.set('sourceCitationTriggerChar', triggerCharConfig);
+        console.log(LOG, '更新唤起键设定:', triggerCharConfig);
+      });
+    }
   }
 
   /**
    * 构建面板 HTML 骨架
    */
   function buildPanelHtml(sourcesHtml, isLoading) {
+    const triggerLabel = NLM.i18n.get('sourceCitationTriggerLabel') || '唤起键:';
+    const triggerBoth = NLM.i18n.get('sourceCitationTriggerBoth') || '@ 或 /';
+    const triggerAt = NLM.i18n.get('sourceCitationTriggerAt') || '@';
+    const triggerSlash = NLM.i18n.get('sourceCitationTriggerSlash') || '/';
+    const triggerNone = NLM.i18n.get('sourceCitationTriggerNone') || '禁用';
+
     return `
       <div class="nlm-resize-handle-tr" title="拖动右上角调整大小">
         <svg width="12" height="12" viewBox="0 0 12 12">
@@ -124,6 +141,15 @@ NLM.SourceCitation = (() => {
       </div>
       <div class="nlm-cite-header">
         <h3>${NLM.i18n.get('sourceCitationPanelTitle')}</h3>
+        <div class="nlm-cite-config-select-wrapper">
+          <span class="nlm-cite-config-label">${triggerLabel}</span>
+          <select class="nlm-cite-config-select" title="配置在提问框内输入什么字符来快捷呼出此列表">
+            <option value="both" ${triggerCharConfig === 'both' ? 'selected' : ''}>${triggerBoth}</option>
+            <option value="at" ${triggerCharConfig === 'at' ? 'selected' : ''}>${triggerAt}</option>
+            <option value="slash" ${triggerCharConfig === 'slash' ? 'selected' : ''}>${triggerSlash}</option>
+            <option value="none" ${triggerCharConfig === 'none' ? 'selected' : ''}>${triggerNone}</option>
+          </select>
+        </div>
       </div>
       <div class="nlm-cite-search-wrapper">
         <input type="text" class="nlm-cite-search-input" placeholder="${NLM.i18n.get('sourceCitationSearchPlaceholder')}" />
@@ -538,8 +564,8 @@ NLM.SourceCitation = (() => {
     }
 
     // 寻找最近的触发字符 @ 或 /
-    const lastAt = text.lastIndexOf('@');
-    const lastSlash = text.lastIndexOf('/');
+    let lastAt = triggerCharConfig !== 'slash' ? text.lastIndexOf('@') : -1;
+    let lastSlash = triggerCharConfig !== 'at' ? text.lastIndexOf('/') : -1;
     const index = Math.max(lastAt, lastSlash);
 
     if (index === -1) return null;
@@ -585,6 +611,11 @@ NLM.SourceCitation = (() => {
       return;
     }
 
+    if (triggerCharConfig === 'none') {
+      closeAutocompleteDropdown();
+      return;
+    }
+
     const triggerInfo = getTriggerInfo(input);
     if (!triggerInfo) {
       closeAutocompleteDropdown();
@@ -599,7 +630,9 @@ NLM.SourceCitation = (() => {
    * 执行联想与过滤渲染
    */
   async function triggerAutocomplete(input, triggerInfo) {
-    if (cachedSources.length === 0) {
+    // 只有当联想框刚要创建时（此前不存在），才去扫描 DOM 更新来源缓存
+    // 这样既能保证每次新打出触发字符时都获取最新来源，又不会在打字过滤时产生高频 DOM 查询开销
+    if (!autocompleteDropdown) {
       try {
         cachedSources = await fetchSourceList();
       } catch (err) {
@@ -918,6 +951,10 @@ NLM.SourceCitation = (() => {
     try {
       const sizeData = await NLM.Storage.get('sourceCitationPanelSize');
       if (sizeData) panelSize = sizeData;
+    } catch {}
+    try {
+      const savedTrigger = await NLM.Storage.get('sourceCitationTriggerChar');
+      if (savedTrigger) triggerCharConfig = savedTrigger;
     } catch {}
 
     createTriggerButton();

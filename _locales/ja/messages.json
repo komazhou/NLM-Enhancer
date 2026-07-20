@@ -626,5 +626,10 @@
   "mermaidPrefixPlaceholder": { "message": "例: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\nカスタムスタイルは、レンダリングされるすべての関係図に自動的に適用されます。" },
   "exportSourcesTitle": { "message": "ソース一覧" },
   "btnCopySourceName": { "message": "ファイル名をコピー" },
-  "toastSourceNameCopied": { "message": "✓ ファイル名がコピーされました" }
+  "toastSourceNameCopied": { "message": "✓ ファイル名がコピーされました" },
+  "sourceCitationTriggerLabel": { "message": "起動キー:" },
+  "sourceCitationTriggerBoth": { "message": "@ または /" },
+  "sourceCitationTriggerAt": { "message": "@" },
+  "sourceCitationTriggerSlash": { "message": "/" },
+  "sourceCitationTriggerNone": { "message": "無効" }
 }

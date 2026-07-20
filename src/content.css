@@ -4694,3 +4694,44 @@ body.nlm-studio-expanded .nlm-source-cite-trigger {
   }
 }
 
+/* ============================
+ * 来源引用唤起配置样式 (Trigger Configuration)
+ * ============================ */
+.nlm-cite-config-select-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.nlm-cite-config-label {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+.nlm-cite-config-select {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: #bdc1c6;
+  font-size: 11px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  outline: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.nlm-cite-config-select:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #e8eaed;
+}
+
+.nlm-cite-config-select option {
+  background: #202124;
+  color: #e8eaed;
+}
+

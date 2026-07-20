@@ -626,5 +626,10 @@
   "mermaidPrefixPlaceholder": { "message": "예: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\n사용자 정의 스타일은 렌더링되는 모든 관계 다이어그램에 자동으로 적용됩니다." },
   "exportSourcesTitle": { "message": "소스 목록" },
   "btnCopySourceName": { "message": "파일명 복사" },
-  "toastSourceNameCopied": { "message": "✓ 파일명 복사됨" }
+  "toastSourceNameCopied": { "message": "✓ 파일명 복사됨" },
+  "sourceCitationTriggerLabel": { "message": "단축키:" },
+  "sourceCitationTriggerBoth": { "message": "@ 또는 /" },
+  "sourceCitationTriggerAt": { "message": "@" },
+  "sourceCitationTriggerSlash": { "message": "/" },
+  "sourceCitationTriggerNone": { "message": "비활성화" }
 }

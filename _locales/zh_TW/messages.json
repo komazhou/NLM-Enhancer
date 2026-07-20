@@ -623,5 +623,10 @@
   "mermaidPrefixPlaceholder": { "message": "例如: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\n自定義樣式將自動应用到所有渲染的關係圖中。" },
   "exportSourcesTitle": { "message": "來源列表" },
   "btnCopySourceName": { "message": "複製檔案名稱" },
-  "toastSourceNameCopied": { "message": "✓ 檔案名稱已複製" }
+  "toastSourceNameCopied": { "message": "✓ 檔案名稱已複製" },
+  "sourceCitationTriggerLabel": { "message": "喚起鍵:" },
+  "sourceCitationTriggerBoth": { "message": "@ 或 /" },
+  "sourceCitationTriggerAt": { "message": "@" },
+  "sourceCitationTriggerSlash": { "message": "/" },
+  "sourceCitationTriggerNone": { "message": "禁用" }
 }

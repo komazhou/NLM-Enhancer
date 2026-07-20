@@ -660,5 +660,10 @@
   "mermaidPrefixPlaceholder": { "message": "例如: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\n自定义样式将自动应用到所有渲染的关系图中。" },
   "exportSourcesTitle": { "message": "来源列表" },
   "btnCopySourceName": { "message": "复制文件名" },
-  "toastSourceNameCopied": { "message": "✓ 文件名已复制" }
+  "toastSourceNameCopied": { "message": "✓ 文件名已复制" },
+  "sourceCitationTriggerLabel": { "message": "唤起键:" },
+  "sourceCitationTriggerBoth": { "message": "@ 或 /" },
+  "sourceCitationTriggerAt": { "message": "@" },
+  "sourceCitationTriggerSlash": { "message": "/" },
+  "sourceCitationTriggerNone": { "message": "禁用" }
 }

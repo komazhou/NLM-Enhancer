@@ -25,6 +25,7 @@ NLM.Storage = (() => {
     batchDeleteEnabled: true,
     sourceCitationEnabled: true,
     mermaidEnabled: true,
+    sourceCitationTriggerChar: 'both',
 
     // 公式复制格式: 'latex' | 'mathml' | 'no-dollar' | 'notion' | 'word-hybrid'
     formulaCopyFormat: 'latex',
