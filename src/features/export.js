@@ -689,7 +689,7 @@ NLM.Export = (() => {
       return;
     }
     
-    win.document.write(html);
+    win.document.write(html.trim());
     win.document.close();
     const doc = win.document;
 
@@ -1070,7 +1070,7 @@ NLM.Export = (() => {
       return;
     }
 
-    win.document.write(html);
+    win.document.write(html.trim());
     win.document.close();
     const doc = win.document;
 
@@ -1717,7 +1717,7 @@ NLM.Export = (() => {
       return;
     }
     
-    win.document.write(html);
+    win.document.write(html.trim());
     win.document.close();
     const doc = win.document;
 
