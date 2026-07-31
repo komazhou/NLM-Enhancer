@@ -108,7 +108,14 @@ NLM.VideoWatermark = (() => {
       const titleInput = viewer.querySelector('input.artifact-title');
       videoTitle = titleInput ? titleInput.value.trim() : '';
       if (!videoTitle) {
-        videoTitle = document.title.replace(' - NotebookLM', '') || 'video';
+        let t = document.title;
+        const stripSuffixes = [' - NotebookLM', ' - Gemini notebook', ' - Gemini Notebook'];
+        for (const suffix of stripSuffixes) {
+          if (t.includes(suffix)) {
+            t = t.replace(suffix, '');
+          }
+        }
+        videoTitle = t.trim() || 'video';
       }
     }
 

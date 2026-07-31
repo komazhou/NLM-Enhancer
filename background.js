@@ -18,7 +18,7 @@ chrome.webRequest.onHeadersReceived.addListener(
 
 // NotebookLM CSP 解除：移除 CSP 头以允许扩展脚本正常运行
 chrome.declarativeNetRequest.updateDynamicRules({
-  removeRuleIds: [1, 2],
+  removeRuleIds: [1, 2, 3],
   addRules: [
     {
       id: 2,
@@ -32,6 +32,21 @@ chrome.declarativeNetRequest.updateDynamicRules({
       },
       condition: {
         urlFilter: "||notebooklm.google.com/*",
+        resourceTypes: ["main_frame", "sub_frame"]
+      }
+    },
+    {
+      id: 3,
+      priority: 1,
+      action: {
+        type: "modifyHeaders",
+        responseHeaders: [
+          { header: "Content-Security-Policy", operation: "remove" },
+          { header: "X-Content-Security-Policy", operation: "remove" }
+        ]
+      },
+      condition: {
+        urlFilter: "||notebook.google.com/*",
         resourceTypes: ["main_frame", "sub_frame"]
       }
     }
