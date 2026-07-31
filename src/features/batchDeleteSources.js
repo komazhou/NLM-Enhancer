@@ -2245,6 +2245,9 @@ NLM.BatchDelete = (() => {
    * @returns {Promise<boolean>} 是否上传成功
    */
   async function autoUploadMergedText(panel, sourceTitle, content) {
+    if (!panel) {
+      panel = findPanelContainer();
+    }
     // Step 0: 确保回到来源列表视图，使"添加来源"按钮可见
     await navigateBackToSourceList();
     await new Promise(r => setTimeout(r, 400));
@@ -3042,6 +3045,6 @@ NLM.BatchDelete = (() => {
     console.log(LOG, '❌ 模块已成功注销');
   }
 
-  return { init, destroy };
+  return { init, destroy, autoUploadMergedText };
 })();
 

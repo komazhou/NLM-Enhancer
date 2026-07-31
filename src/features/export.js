@@ -228,7 +228,7 @@ NLM.Export = (() => {
     }, 0);
   }
 
-  function downloadMarkdownFromPreview(doc, defaultTitle) {
+  function generateMarkdownFromPreview(doc, defaultTitle) {
     const currentTitle = doc.getElementById('editableTitle').innerText.trim() || defaultTitle;
     const lines = [];
     const metaEl = doc.querySelector('.meta');
@@ -271,13 +271,17 @@ NLM.Export = (() => {
       lines.push('');
     });
     
-    const finalMd = lines.join('\n');
-    const blob = new Blob([finalMd], { type: 'text/markdown;charset=utf-8' });
+    return { title: currentTitle, markdown: lines.join('\n') };
+  }
+
+  function downloadMarkdownFromPreview(doc, defaultTitle) {
+    const { title, markdown } = generateMarkdownFromPreview(doc, defaultTitle);
+    const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
     const a = doc.createElement('a'); 
     a.href = URL.createObjectURL(blob); 
     
     const date = new Date().toISOString().slice(0, 10);
-    const safeFilename = currentTitle.replace(/[^a-zA-Z0-9\u4e00-\u9fff]/g, '_').slice(0, 50);
+    const safeFilename = title.replace(/[^a-zA-Z0-9\u4e00-\u9fff]/g, '_').slice(0, 50);
     a.download = `${safeFilename}_${date}.md`; 
     a.click();
   }
@@ -548,6 +552,8 @@ NLM.Export = (() => {
             .btn-word:hover { background: #d2e3fc; }
             .btn-pdf { background: #1a73e8; color: white; }
             .btn-pdf:hover { background: #1765cc; }
+            .btn-add-source { background: #e6fffa; border: 1px solid #319795; color: #319795; }
+            .btn-add-source:hover { background: #b2f5ea; }
             
             .preview-container { max-width: 850px; margin: 30px auto; background: #fff; padding: 50px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-radius: 8px; position: relative; }
             h1 { text-align: center; font-size: 24px; margin-bottom: 8px; font-weight: 700; border-radius: 4px; padding: 4px; transition: background 0.2s; outline: none; }
@@ -647,15 +653,13 @@ NLM.Export = (() => {
           </style>
         </head>
         <body>
-          <div class="toolbar">
-            <div class="toolbar-title">${NLM.i18n.get('exportToolbarTitle')}</div>
             <div class="btn-group">
               <button id="toggleDeleteMode" class="btn-mode-toggle" title="${NLM.i18n.get('btnPreciseDeleteDesc')}">${NLM.i18n.get('btnPreciseDelete')}</button>
               <button class="btn-md" id="downloadMdBtn">${NLM.i18n.get('btnDownloadMd')}</button>
               <button class="btn-word" id="downloadWordBtn">${NLM.i18n.get('btnSaveWord')}</button>
+              <button class="btn-add-source" id="addSourceBtn" title="直接作为新文档添加到当前笔记本来源">${NLM.i18n.get('btnAddSource') || '添加到来源'}</button>
               <button class="btn-pdf" id="downloadPdfBtn">${NLM.i18n.get('btnSavePdf')}</button>
             </div>
-          </div>
           <div class="preview-container">
             <h1 id="editableTitle" contenteditable="true" title="${NLM.i18n.get('clickToEditTitle')}">${defaultTitle}</h1>
             <div class="meta">${NLM.i18n.get('exportTime', [new Date().toLocaleString()])}</div>
@@ -794,6 +798,40 @@ NLM.Export = (() => {
     if (mdBtn) {
       mdBtn.addEventListener('click', () => {
         downloadMarkdownFromPreview(doc, defaultTitle);
+      });
+    }
+
+    const addSourceBtn = doc.getElementById('addSourceBtn');
+    if (addSourceBtn) {
+      addSourceBtn.addEventListener('click', async () => {
+        addSourceBtn.disabled = true;
+        const originalText = addSourceBtn.innerText;
+        addSourceBtn.innerText = '⌛ ' + (NLM.i18n.get('btnUploading') || '正在上传...');
+        
+        const { title, markdown } = generateMarkdownFromPreview(doc, defaultTitle);
+        
+        if (NLM.BatchDelete && typeof NLM.BatchDelete.autoUploadMergedText === 'function') {
+          try {
+            const success = await NLM.BatchDelete.autoUploadMergedText(null, title, markdown);
+            if (success) {
+              NLM.DOM.showToast('✓ ' + (NLM.i18n.get('toastUploadSuccess') || '已成功添加到来源'), window.innerWidth / 2, 100, true);
+              addSourceBtn.innerText = '✓ ' + (NLM.i18n.get('btnUploaded') || '已添加');
+            } else {
+              NLM.DOM.showToast('❌ ' + (NLM.i18n.get('toastUploadFailed') || '添加到来源失败，请重试'), window.innerWidth / 2, 100, false);
+              addSourceBtn.disabled = false;
+              addSourceBtn.innerText = originalText;
+            }
+          } catch (err) {
+            console.error('Add to sources error:', err);
+            NLM.DOM.showToast('❌ ' + (NLM.i18n.get('toastUploadFailed') || '添加到来源失败，请重试'), window.innerWidth / 2, 100, false);
+            addSourceBtn.disabled = false;
+            addSourceBtn.innerText = originalText;
+          }
+        } else {
+          NLM.DOM.showToast('❌ 未激活来源管理模块，无法自动上传', window.innerWidth / 2, 100, false);
+          addSourceBtn.disabled = false;
+          addSourceBtn.innerText = originalText;
+        }
       });
     }
 
@@ -969,6 +1007,8 @@ NLM.Export = (() => {
             .btn-word:hover { background: #d2e3fc; }
             .btn-pdf { background: #1a73e8; color: white; }
             .btn-pdf:hover { background: #1765cc; }
+            .btn-add-source { background: #e6fffa; border: 1px solid #319795; color: #319795; }
+            .btn-add-source:hover { background: #b2f5ea; }
             .preview-container { max-width: 850px; margin: 30px auto; background: #fff; padding: 50px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-radius: 8px; position: relative; }
             h1 { text-align: center; font-size: 24px; margin-bottom: 8px; font-weight: 700; border-radius: 4px; padding: 4px; transition: background 0.2s; outline: none; }
             h1[contenteditable="true"]:hover { background: #f1f3f4; cursor: text; }
@@ -1022,6 +1062,7 @@ NLM.Export = (() => {
               <button id="toggleDeleteMode" class="btn-mode-toggle active" title="${NLM.i18n.get('btnPreciseDeleteDesc')}">${NLM.i18n.get('btnPreciseDelete')}</button>
               <button class="btn-md" id="downloadMdBtn">${NLM.i18n.get('btnDownloadMd')}</button>
               <button class="btn-word" id="downloadWordBtn">${NLM.i18n.get('btnSaveWord')}</button>
+              <button class="btn-add-source" id="addSourceBtn" title="直接作为新文档添加到当前笔记本来源">${NLM.i18n.get('btnAddSource') || '添加到来源'}</button>
               <button class="btn-pdf" id="downloadPdfBtn">${NLM.i18n.get('btnSavePdf')}</button>
             </div>
           </div>
@@ -1161,6 +1202,40 @@ NLM.Export = (() => {
     if (mdBtn) {
       mdBtn.addEventListener('click', () => {
         downloadMarkdownFromPreview(doc, defaultTitle);
+      });
+    }
+
+    const addSourceBtn = doc.getElementById('addSourceBtn');
+    if (addSourceBtn) {
+      addSourceBtn.addEventListener('click', async () => {
+        addSourceBtn.disabled = true;
+        const originalText = addSourceBtn.innerText;
+        addSourceBtn.innerText = '⌛ ' + (NLM.i18n.get('btnUploading') || '正在上传...');
+        
+        const { title, markdown } = generateMarkdownFromPreview(doc, defaultTitle);
+        
+        if (NLM.BatchDelete && typeof NLM.BatchDelete.autoUploadMergedText === 'function') {
+          try {
+            const success = await NLM.BatchDelete.autoUploadMergedText(null, title, markdown);
+            if (success) {
+              NLM.DOM.showToast('✓ ' + (NLM.i18n.get('toastUploadSuccess') || '已成功添加到来源'), window.innerWidth / 2, 100, true);
+              addSourceBtn.innerText = '✓ ' + (NLM.i18n.get('btnUploaded') || '已添加');
+            } else {
+              NLM.DOM.showToast('❌ ' + (NLM.i18n.get('toastUploadFailed') || '添加到来源失败，请重试'), window.innerWidth / 2, 100, false);
+              addSourceBtn.disabled = false;
+              addSourceBtn.innerText = originalText;
+            }
+          } catch (err) {
+            console.error('Add to sources error:', err);
+            NLM.DOM.showToast('❌ ' + (NLM.i18n.get('toastUploadFailed') || '添加到来源失败，请重试'), window.innerWidth / 2, 100, false);
+            addSourceBtn.disabled = false;
+            addSourceBtn.innerText = originalText;
+          }
+        } else {
+          NLM.DOM.showToast('❌ 未激活来源管理模块，无法自动上传', window.innerWidth / 2, 100, false);
+          addSourceBtn.disabled = false;
+          addSourceBtn.innerText = originalText;
+        }
       });
     }
   }
@@ -1544,7 +1619,7 @@ NLM.Export = (() => {
     return btn;
   }
 
-  function downloadNoteMarkdown(doc, defaultTitle) {
+  function generateNoteMarkdown(doc, defaultTitle) {
     const currentTitle = doc.getElementById('editableTitle').innerText.trim() || defaultTitle;
     const contentEl = doc.querySelector('.content').cloneNode(true);
     const mdText = htmlToMarkdown(contentEl);
@@ -1554,12 +1629,16 @@ NLM.Export = (() => {
     lines.push('');
     lines.push(mdText);
     
-    const finalMd = lines.join('\n');
-    const blob = new Blob([finalMd], { type: 'text/markdown;charset=utf-8' });
+    return { title: currentTitle, markdown: lines.join('\n') };
+  }
+
+  function downloadNoteMarkdown(doc, defaultTitle) {
+    const { title, markdown } = generateNoteMarkdown(doc, defaultTitle);
+    const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
     const a = doc.createElement('a'); 
     a.href = URL.createObjectURL(blob); 
     const date = new Date().toISOString().slice(0, 10);
-    const safeFilename = currentTitle.replace(/[^a-zA-Z0-9\u4e00-\u9fff]/g, '_').slice(0, 50);
+    const safeFilename = title.replace(/[^a-zA-Z0-9\u4e00-\u9fff]/g, '_').slice(0, 50);
     a.download = `${safeFilename}_${date}.md`; 
     a.click();
   }
@@ -1695,8 +1774,11 @@ NLM.Export = (() => {
             <div class="toolbar-title">${NLM.i18n.get('exportToolbarTitle') || '笔记导出'}</div>
             <div class="btn-group">
               <button id="toggleDeleteMode" class="btn-mode-toggle active" title="开启后可通过红色遮罩精准删除内容">✂️ 精准删除模式</button>
+            <div class="btn-group">
+              <button id="toggleDeleteMode" class="btn-mode-toggle active" title="开启后可通过红色遮罩精准删除内容">✂️ 精准删除模式</button>
               <button class="btn-md" id="downloadMdBtn">${NLM.i18n.get('btnDownloadMd')}</button>
               <button class="btn-word" id="downloadWordBtn">${NLM.i18n.get('btnSaveWord')}</button>
+              <button class="btn-add-source" id="addSourceBtn" title="直接作为新文档添加到当前笔记本来源">${NLM.i18n.get('btnAddSource') || '添加到来源'}</button>
               <button class="btn-pdf" id="downloadPdfBtn">${NLM.i18n.get('btnSavePdf')}</button>
             </div>
           </div>
@@ -1729,6 +1811,40 @@ NLM.Export = (() => {
 
     const mdBtn = doc.getElementById('downloadMdBtn');
     if (mdBtn) mdBtn.addEventListener('click', () => downloadNoteMarkdown(doc, noteTitle));
+
+    const addSourceBtn = doc.getElementById('addSourceBtn');
+    if (addSourceBtn) {
+      addSourceBtn.addEventListener('click', async () => {
+        addSourceBtn.disabled = true;
+        const originalText = addSourceBtn.innerText;
+        addSourceBtn.innerText = '⌛ ' + (NLM.i18n.get('btnUploading') || '正在上传...');
+        
+        const { title, markdown } = generateNoteMarkdown(doc, noteTitle);
+        
+        if (NLM.BatchDelete && typeof NLM.BatchDelete.autoUploadMergedText === 'function') {
+          try {
+            const success = await NLM.BatchDelete.autoUploadMergedText(null, title, markdown);
+            if (success) {
+              NLM.DOM.showToast('✓ ' + (NLM.i18n.get('toastUploadSuccess') || '已成功添加到来源'), window.innerWidth / 2, 100, true);
+              addSourceBtn.innerText = '✓ ' + (NLM.i18n.get('btnUploaded') || '已添加');
+            } else {
+              NLM.DOM.showToast('❌ ' + (NLM.i18n.get('toastUploadFailed') || '添加到来源失败，请重试'), window.innerWidth / 2, 100, false);
+              addSourceBtn.disabled = false;
+              addSourceBtn.innerText = originalText;
+            }
+          } catch (err) {
+            console.error('Add to sources error:', err);
+            NLM.DOM.showToast('❌ ' + (NLM.i18n.get('toastUploadFailed') || '添加到来源失败，请重试'), window.innerWidth / 2, 100, false);
+            addSourceBtn.disabled = false;
+            addSourceBtn.innerText = originalText;
+          }
+        } else {
+          NLM.DOM.showToast('❌ 未激活来源管理模块，无法自动上传', window.innerWidth / 2, 100, false);
+          addSourceBtn.disabled = false;
+          addSourceBtn.innerText = originalText;
+        }
+      });
+    }
 
     // 精准删除模式
     const mask = doc.createElement('div');

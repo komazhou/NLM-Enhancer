@@ -631,5 +631,10 @@
   "sourceCitationTriggerBoth": { "message": "@ o /" },
   "sourceCitationTriggerAt": { "message": "@" },
   "sourceCitationTriggerSlash": { "message": "/" },
-  "sourceCitationTriggerNone": { "message": "Desactivar" }
+  "sourceCitationTriggerNone": { "message": "Desactivar" },
+  "btnAddSource": { "message": "Añadir a fuentes" },
+  "btnUploading": { "message": "Subiendo..." },
+  "btnUploaded": { "message": "Añadido" },
+  "toastUploadSuccess": { "message": "Añadido con éxito a las fuentes" },
+  "toastUploadFailed": { "message": "Error al añadir a las fuentes, por favor intente de nuevo" }
 }

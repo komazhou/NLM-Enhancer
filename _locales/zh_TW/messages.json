@@ -628,5 +628,10 @@
   "sourceCitationTriggerBoth": { "message": "@ 或 /" },
   "sourceCitationTriggerAt": { "message": "@" },
   "sourceCitationTriggerSlash": { "message": "/" },
-  "sourceCitationTriggerNone": { "message": "禁用" }
+  "sourceCitationTriggerNone": { "message": "禁用" },
+  "btnAddSource": { "message": "新增至來源" },
+  "btnUploading": { "message": "正在上傳..." },
+  "btnUploaded": { "message": "已新增" },
+  "toastUploadSuccess": { "message": "已成功新增至來源" },
+  "toastUploadFailed": { "message": "新增至來源失敗，請重試" }
 }

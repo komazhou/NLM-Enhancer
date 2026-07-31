@@ -666,5 +666,10 @@
   "sourceCitationTriggerBoth": { "message": "@ or /" },
   "sourceCitationTriggerAt": { "message": "@" },
   "sourceCitationTriggerSlash": { "message": "/" },
-  "sourceCitationTriggerNone": { "message": "None" }
+  "sourceCitationTriggerNone": { "message": "None" },
+  "btnAddSource": { "message": "Add to Sources" },
+  "btnUploading": { "message": "Uploading..." },
+  "btnUploaded": { "message": "Added" },
+  "toastUploadSuccess": { "message": "Successfully added to sources" },
+  "toastUploadFailed": { "message": "Failed to add to sources, please try again" }
 }
