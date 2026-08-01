@@ -247,7 +247,7 @@ NLM.QuoteReply = (() => {
 
     // 插入引用到输入框
     setTimeout(() => {
-      NLM.DOM.appendToInput(input, quoteBody + '\n');
+      NLM.DOM.appendToInput(input, quoteBody + '\n\n');
       input.focus();
     }, 150);
 

@@ -499,12 +499,12 @@
     "message": "🚀 NLM Enhancer 新版本升级 (v[VERSION])",
     "placeholders": { "VERSION": { "content": "$1" } }
   },
-  "updateFeature1": { "message": "📎 智能快捷来源引用 (@/)" },
-  "updateFeature1Desc": { "message": "支持在对话框中键入 @ 或 / 联想插入来源文档名称；新增输入框上方的来源引用快捷面板，助您精准指定参考材料。" },
-  "updateFeature2": { "message": "📊 Mermaid 关系图自动渲染与复制" },
-  "updateFeature2Desc": { "message": "识别对话中的 Mermaid 语法并一键绘制为流程图/时序图；深度适配流式输出，追加复制原代码到剪贴板功能。" },
-  "updateFeature3": { "message": "⚡ 来源管理增强工具箱与 UI 优化" },
-  "updateFeature3Desc": { "message": "新增一键合并、批量删除和导出清单工具，支持将新文档智能去重后合并下载/自动上传，同时对布局、搜索文案以及复制重命名交互进行了深度打磨。" },
+  "updateFeature1": { "message": "📎 适配 Gemini Notebook 新域名" },
+  "updateFeature1Desc": { "message": "完美兼容 notebook.google.com 新网址及内容安全策略(CSP)，彻底修复公式和图表渲染受阻报错；并规范页面输出消除 Quirks 模式。" },
+  "updateFeature2": { "message": "📊 导出预览一键“添加到来源”" },
+  "updateFeature2Desc": { "message": "在全量对话、笔记及购物车预览界面提供一键“添加到来源”直连按钮，无需先下载再拖拽，即可后台模拟全套粘贴流程并快速合并入当前笔记本来源。" },
+  "updateFeature3": { "message": "⚡ 划词菜单光标智能定位与收藏复制增强" },
+  "updateFeature3Desc": { "message": "选中文本后悬浮栏升级为三按钮：支持一键引用、一键收藏段落到购物车、一键复制（智能保留 LaTeX 公式且去噪格式）；且功能栏随鼠标抬起最终位置智能展现。" },
   "updateBtn": { "message": "好的" },
   "wmOptTitle": { "message": "参数配置" },
   "wmTrimName": { "message": "剪掉片尾" },
@@ -672,5 +672,6 @@
   "toastUploadSuccess": { "message": "已成功添加到来源" },
   "toastUploadFailed": { "message": "添加到来源失败，请重试" },
   "btnStashSelection": { "message": "收藏" },
-  "btnCopySelection": { "message": "复制" }
+  "btnCopySelection": { "message": "复制" },
+  "toastCopied": { "message": "✓ 已复制到剪贴板" }
 }

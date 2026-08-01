@@ -496,12 +496,12 @@
     "message": "🚀 NLM Enhancer 新バージョンアップグレード (v[VERSION])",
     "placeholders": { "VERSION": { "content": "$1" } }
   },
-  "updateFeature1": { "message": "📎 スマート＆クイックなソース引用 (@/)" },
-  "updateFeature1Desc": { "message": "チャットボックスで @ または / を入力してソースドキュメントの自動補完をトリガーします。入力ボックスの上部にショートカットパネルも追加されました。" },
-  "updateFeature2": { "message": "📊 Mermaid関係図の自動レンダリングとコピー" },
-  "updateFeature2Desc": { "message": "メッセージ内の Mermaid 構文を自動検出し、フローチャートまたはシーケンス図として表示します。ワンクリックでオリジナルコードをコピーできます。" },
-  "updateFeature3": { "message": "⚡ ソース管理ツールキットと UI の磨き上げ" },
-  "updateFeature3Desc": { "message": "ワンクリックマージ、一括削除、リストエクスポートツールを追加しました。自動重複排除による複数ドキュメントの統合、ボタンレイアウトや検索 UI 、コピー後の手動リネームの改善を行いました。" },
+  "updateFeature1": { "message": "📎 Gemini Notebook 新ドメインへの適応" },
+  "updateFeature1Desc": { "message": "新ドメイン notebook.google.com および CSP ポリシーと完全に互換性があります。図と数式のレンダリングエラーを修正し、Quirksモードエラーを解消します。" },
+  "updateFeature2": { "message": "📊 エクスポートプレビューから「ソースに追加」" },
+  "updateFeature2Desc": { "message": "会話、メモ、カートプレビューで「ソースに追加」ボタンを提供します。ダウンロードしてドラッグすることなく、バックグラウンドで自動的に現在のノートのソースにインポートします。" },
+  "updateFeature3": { "message": "⚡ 選択メニューのカーソル追跡とコピー・保存の強化" },
+  "updateFeature3Desc": { "message": "テキスト選択時に「引用・保存（カートへ）・コピー（数式をLaTeXで保持）」の3つのボタンにアップグレードされます。メニューは常にマウスを離した座標に表示されます。" },
   "updateBtn": { "message": "了解しました" },
   "wmOptTitle": { "message": "パラメータ設定" },
   "wmTrimName": { "message": "末尾をカット" },
@@ -638,5 +638,6 @@
   "toastUploadSuccess": { "message": "ソースに追加しました" },
   "toastUploadFailed": { "message": "ソースへの追加に失敗しました。再試行してください" },
   "btnStashSelection": { "message": "保存" },
-  "btnCopySelection": { "message": "コピー" }
+  "btnCopySelection": { "message": "コピー" },
+  "toastCopied": { "message": "✓ クリップボードにコピーされました" }
 }

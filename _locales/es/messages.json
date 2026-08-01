@@ -496,12 +496,12 @@
     "message": "🚀 NLM Enhancer Actualización de nueva versión (v[VERSION])",
     "placeholders": { "VERSION": { "content": "$1" } }
   },
-  "updateFeature1": { "message": "📎 Cita de fuente inteligente y rápida (@/)" },
-  "updateFeature1Desc": { "message": "Escriba @ o / en el cuadro de chat para sugerir el autocompletado de documentos de origen. Se añade un panel de acceso directo sobre la entrada de texto." },
-  "updateFeature2": { "message": "📊 Renderizado automático y copia de Mermaid" },
-  "updateFeature2Desc": { "message": "Detecta automáticamente la sintaxis de Mermaid en los mensajes y la dibuja como diagramas de flujo o de secuencia. Copie el código original con un clic." },
-  "updateFeature3": { "message": "⚡ Caja de herramientas de fuentes y pulido de UI" },
-  "updateFeature3Desc": { "message": "Se agregaron herramientas de fusión con un clic, eliminación por lotes y exportación de listas. Admite la integración de documentos con deduplicación automática y optimiza el diseño de los botones y el flujo de renombrado." },
+  "updateFeature1": { "message": "📎 Adaptación al nuevo dominio de Gemini Notebook" },
+  "updateFeature1Desc": { "message": "Totalmente compatible con el nuevo dominio notebook.google.com y las políticas CSP, corrigiendo errores de renderizado de fórmulas; elimina el modo Quirks." },
+  "updateFeature2": { "message": "📊 Añadir a Fuentes directo desde la Vista Previa" },
+  "updateFeature2Desc": { "message": "Agrega un botón directo de 'Añadir a fuentes' en las pantallas de vista previa, permitiendo importar contenidos al cuaderno sin necesidad de descargar y arrastrar manualmente." },
+  "updateFeature3": { "message": "⚡ Barra de selección con seguimiento de cursor y copiado inteligente" },
+  "updateFeature3Desc": { "message": "Menú flotante mejorado con tres acciones: Citar, Guardar en el carrito y Copiar (conserva fórmulas LaTeX limpias). La barra sigue de manera inteligente la posición de mouseup." },
   "updateBtn": { "message": "Entendido" },
   "wmOptTitle": { "message": "Configuración" },
   "wmTrimName": { "message": "Recortar final" },
@@ -638,5 +638,6 @@
   "toastUploadSuccess": { "message": "Añadido con éxito a las fuentes" },
   "toastUploadFailed": { "message": "Error al añadir a las fuentes, por favor intente de nuevo" },
   "btnStashSelection": { "message": "Guardar" },
-  "btnCopySelection": { "message": "Copiar" }
+  "btnCopySelection": { "message": "Copiar" },
+  "toastCopied": { "message": "✓ Copiado al portapapeles" }
 }

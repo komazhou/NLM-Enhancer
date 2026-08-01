@@ -496,12 +496,12 @@
     "message": "🚀 NLM Enhancer 新版本升級 (v[VERSION])",
     "placeholders": { "VERSION": { "content": "$1" } }
   },
-  "updateFeature1": { "message": "📎 智能快捷來源引用 (@/)" },
-  "updateFeature1Desc": { "message": "支援在對話框中鍵入 @ 或 / 聯想插入來源文檔名稱；新增輸入框上方的來源引用快捷面板，助您精準指定參考材料。" },
-  "updateFeature2": { "message": "📊 Mermaid 關係圖自動渲染與複製" },
-  "updateFeature2Desc": { "message": "識別對話中的 Mermaid 語法并一鍵繪製為流程圖/時序圖；深度適配流式輸出，追加複製原代碼到剪貼簿功能。" },
-  "updateFeature3": { "message": "⚡ 來源管理增強工具箱與 UI 優化" },
-  "updateFeature3Desc": { "message": "新增一鍵合併、批量刪除和匯出清單工具，支援將新文檔智能去重後合併下載/自動上傳，同時對佈局、搜尋文案以及複製重命名交互進行了深度打磨。" },
+  "updateFeature1": { "message": "📎 適配 Gemini Notebook 新域名" },
+  "updateFeature1Desc": { "message": "完美相容 notebook.google.com 新網址及內容安全策略(CSP)，徹底修復公式與圖表渲染受阻報錯；並規範頁面輸出消除 Quirks 模式。" },
+  "updateFeature2": { "message": "📊 匯出預覽一鍵“新增至來源”" },
+  "updateFeature2Desc": { "message": "在全量對話、筆記及購物車預覽介面提供一鍵“新增至來源”直連按鈕，無須先下載再拖曳，即可後台模擬全套貼上流程並快速合併入當前筆記本來源。" },
+  "updateFeature3": { "message": "⚡ 劃詞選單光標智能定位與收藏複製增強" },
+  "updateFeature3Desc": { "message": "選取文本後懸浮欄升級為三按鈕：支援一鍵引用、一键收藏段落到購物車、一鍵複製（智能保留 LaTeX 公式且去噪格式）；且功能欄隨滑鼠抬起最終位置智能展現。" },
   "updateBtn": { "message": "好的" },
   "wmOptTitle": { "message": "參數配置" },
   "wmTrimName": { "message": "剪掉片尾" },
@@ -635,5 +635,6 @@
   "toastUploadSuccess": { "message": "已成功新增至來源" },
   "toastUploadFailed": { "message": "新增至來源失敗，請重試" },
   "btnStashSelection": { "message": "收藏" },
-  "btnCopySelection": { "message": "複製" }
+  "btnCopySelection": { "message": "複製" },
+  "toastCopied": { "message": "✓ 已複製到剪貼簿" }
 }
