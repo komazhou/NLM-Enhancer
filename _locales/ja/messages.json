@@ -636,5 +636,7 @@
   "btnUploading": { "message": "アップロード中..." },
   "btnUploaded": { "message": "追加済み" },
   "toastUploadSuccess": { "message": "ソースに追加しました" },
-  "toastUploadFailed": { "message": "ソースへの追加に失敗しました。再試行してください" }
+  "toastUploadFailed": { "message": "ソースへの追加に失敗しました。再試行してください" },
+  "btnStashSelection": { "message": "保存" },
+  "btnCopySelection": { "message": "コピー" }
 }

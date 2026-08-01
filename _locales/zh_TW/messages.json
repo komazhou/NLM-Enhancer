@@ -633,5 +633,7 @@
   "btnUploading": { "message": "正在上傳..." },
   "btnUploaded": { "message": "已新增" },
   "toastUploadSuccess": { "message": "已成功新增至來源" },
-  "toastUploadFailed": { "message": "新增至來源失敗，請重試" }
+  "toastUploadFailed": { "message": "新增至來源失敗，請重試" },
+  "btnStashSelection": { "message": "收藏" },
+  "btnCopySelection": { "message": "複製" }
 }

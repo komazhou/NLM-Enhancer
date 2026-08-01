@@ -671,5 +671,7 @@
   "btnUploading": { "message": "Uploading..." },
   "btnUploaded": { "message": "Added" },
   "toastUploadSuccess": { "message": "Successfully added to sources" },
-  "toastUploadFailed": { "message": "Failed to add to sources, please try again" }
+  "toastUploadFailed": { "message": "Failed to add to sources, please try again" },
+  "btnStashSelection": { "message": "Stash" },
+  "btnCopySelection": { "message": "Copy" }
 }

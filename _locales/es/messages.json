@@ -636,5 +636,7 @@
   "btnUploading": { "message": "Subiendo..." },
   "btnUploaded": { "message": "Añadido" },
   "toastUploadSuccess": { "message": "Añadido con éxito a las fuentes" },
-  "toastUploadFailed": { "message": "Error al añadir a las fuentes, por favor intente de nuevo" }
+  "toastUploadFailed": { "message": "Error al añadir a las fuentes, por favor intente de nuevo" },
+  "btnStashSelection": { "message": "Guardar" },
+  "btnCopySelection": { "message": "Copiar" }
 }

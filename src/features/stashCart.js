@@ -710,5 +710,35 @@ NLM.StashCart = (() => {
     isInitialized = false;
   }
 
-  return { init, destroy, closeCartPanel };
+  async function stashText(text) {
+    if (!text || !text.trim()) return false;
+    try {
+      const cleanText = text.trim();
+      let summary = cleanText.split('\n')[0].substring(0, 40);
+      if (cleanText.length > 40) summary += '...';
+      
+      const stashItem = {
+        id: `stash_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+        type: 'selection',
+        summary: summary,
+        markdown: cleanText,
+        userMarkdown: '',
+        modelMarkdown: cleanText,
+        userHtml: '',
+        modelHtml: '',
+        timestamp: Date.now()
+      };
+      
+      const items = await loadStashData();
+      items.push(stashItem);
+      await saveStashData(items);
+      updateCartCount(items.length);
+      return true;
+    } catch (err) {
+      console.error(LOG, 'Stash text error:', err);
+      return false;
+    }
+  }
+
+  return { init, destroy, closeCartPanel, stashText };
 })();

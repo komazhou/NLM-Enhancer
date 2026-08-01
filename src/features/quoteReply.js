@@ -1,4 +1,4 @@
-﻿/**
+/**
  * NLM Enhancer 选中文本引用回复模块
  * 选中任意文本后弹出"引用"按钮，点击后将文本以【引用内容】格式插入输入框，避免 Markdown 符号被吞噬
  */
@@ -11,6 +11,10 @@ NLM.QuoteReply = (() => {
 
   // 引用图标 SVG
   const QUOTE_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"></path><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"></path></svg>`;
+  // 收藏图标 SVG
+  const STASH_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>`;
+  // 复制图标 SVG
+  const COPY_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
 
   let quoteBtn = null;
   let currentRange = null;
@@ -22,13 +26,42 @@ NLM.QuoteReply = (() => {
     if (quoteBtn) return;
     quoteBtn = document.createElement('div');
     quoteBtn.className = 'nlm-quote-btn nlm-hidden';
-    quoteBtn.innerHTML = `${QUOTE_ICON}<span>${NLM.i18n.get('btnQuote')}</span>`;
 
-    quoteBtn.addEventListener('mousedown', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
+    const quoteLabel = NLM.i18n.get('btnQuote') || '引用';
+    const stashLabel = NLM.i18n.get('btnStashSelection') || '收藏';
+    const copyLabel = NLM.i18n.get('btnCopySelection') || '复制';
+
+    quoteBtn.innerHTML = `
+      <button class="nlm-selection-item btn-quote" title="引用此文本到输入框">
+        ${QUOTE_ICON}<span>${quoteLabel}</span>
+      </button>
+      <button class="nlm-selection-item btn-stash" title="收藏此文本到知识购物车">
+        ${STASH_ICON}<span>${stashLabel}</span>
+      </button>
+      <button class="nlm-selection-item btn-copy" title="复制此文本到剪贴板">
+        ${COPY_ICON}<span>${copyLabel}</span>
+      </button>
+    `;
+
+    // 引用按钮监听
+    quoteBtn.querySelector('.btn-quote').addEventListener('mousedown', (e) => {
+      e.preventDefault(); e.stopPropagation();
       isInternalClick = true;
       handleQuote();
+    });
+
+    // 收藏按钮监听
+    quoteBtn.querySelector('.btn-stash').addEventListener('mousedown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      isInternalClick = true;
+      handleStash();
+    });
+
+    // 复制按钮监听
+    quoteBtn.querySelector('.btn-copy').addEventListener('mousedown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      isInternalClick = true;
+      handleCopy();
     });
 
     document.body.appendChild(quoteBtn);
@@ -205,6 +238,45 @@ NLM.QuoteReply = (() => {
       NLM.DOM.appendToInput(input, quoteBody + '\n');
       input.focus();
     }, 150);
+
+    hideButton();
+    currentRange = null;
+    window.getSelection()?.removeAllRanges();
+  }
+
+  async function handleStash() {
+    if (!currentRange) return;
+    const selectedText = extractTextWithLatex(currentRange).trim();
+    if (!selectedText) return;
+
+    if (NLM.StashCart && typeof NLM.StashCart.stashText === 'function') {
+      const success = await NLM.StashCart.stashText(selectedText);
+      if (success) {
+        NLM.DOM.showToast(NLM.i18n.get('toastStashed') || '✓ 已暂存到购物车', window.innerWidth / 2, 100, true);
+      } else {
+        NLM.DOM.showToast('❌ 暂存失败', window.innerWidth / 2, 100, false);
+      }
+    } else {
+      NLM.DOM.showToast('❌ 未激活购物车模块，无法暂存', window.innerWidth / 2, 100, false);
+    }
+
+    hideButton();
+    currentRange = null;
+    window.getSelection()?.removeAllRanges();
+  }
+
+  async function handleCopy() {
+    if (!currentRange) return;
+    const selectedText = extractTextWithLatex(currentRange).trim();
+    if (!selectedText) return;
+
+    try {
+      await navigator.clipboard.writeText(selectedText);
+      NLM.DOM.showToast(NLM.i18n.get('toastCopied') || '✓ 已复制到剪贴板', window.innerWidth / 2, 100, true);
+    } catch (err) {
+      console.error(LOG, 'Copy error:', err);
+      NLM.DOM.showToast('❌ 复制失败', window.innerWidth / 2, 100, false);
+    }
 
     hideButton();
     currentRange = null;

@@ -636,5 +636,7 @@
   "btnUploading": { "message": "업로드 중..." },
   "btnUploaded": { "message": "추가됨" },
   "toastUploadSuccess": { "message": "소스에 성공적으로 추가되었습니다" },
-  "toastUploadFailed": { "message": "소스 추가에 실패했습니다. 다시 시도해 주세요" }
+  "toastUploadFailed": { "message": "소스 추가에 실패했습니다. 다시 시도해 주세요" },
+  "btnStashSelection": { "message": "보관" },
+  "btnCopySelection": { "message": "복사" }
 }
