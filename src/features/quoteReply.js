@@ -216,8 +216,6 @@ NLM.QuoteReply = (() => {
       .replace(/[ \t]+\n/g, '\n')
       .replace(/\n[ \t]+/g, '\n')
       .replace(/\n{3,}/g, '\n\n')
-      .replace(/(\S)\n(\S)/g, '$1$2')
-      .replace(/。\n/g, '。\n\n')
       .replace(/\s*\$\s*/g, ' $')
       .replace(/\$\s+/g, '$')
       .replace(/\s+\$/g, '$')
