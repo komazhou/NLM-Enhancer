@@ -205,8 +205,14 @@ NLM.QuoteReply = (() => {
 
     // === 步骤3：提取文本 ===
     const temp = document.createElement('div');
-    temp.style.cssText = 'position:fixed;left:-9999px;opacity:0;pointer-events:none;';
+    temp.style.cssText = 'position:fixed;left:-9999px;opacity:0;pointer-events:none;white-space:pre-wrap !important;';
     temp.appendChild(fragment);
+    
+    // 强制克隆子树中所有元素保留换行样式，防止 innerText 折叠空白
+    temp.querySelectorAll('*').forEach(el => {
+      el.style.whiteSpace = 'pre-wrap';
+    });
+    
     document.body.appendChild(temp);
     let text = temp.innerText ?? temp.textContent ?? '';
     temp.remove();
