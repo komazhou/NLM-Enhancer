@@ -21,6 +21,7 @@ NLM.QuoteReply = (() => {
   let isInternalClick = false;
   let scrollRafId = null;
   let debounceTimer = null;
+  let lastMousePos = null;
 
   function createButton() {
     if (quoteBtn) return;
@@ -80,21 +81,32 @@ NLM.QuoteReply = (() => {
     quoteBtn.classList.remove('nlm-hidden');
 
     const btnRect = quoteBtn.getBoundingClientRect();
-    const firstRect = (typeof currentRange.getClientRects === 'function'
-      ? currentRange.getClientRects()[0]
-      : null) || rangeRect;
+    
+    let top, left;
 
-    const top = firstRect.top - btnRect.height - 12;
-    const left = rangeRect.left + rangeRect.width / 2 - btnRect.width / 2;
+    if (lastMousePos) {
+      top = lastMousePos.y - btnRect.height - 12;
+      left = lastMousePos.x - btnRect.width / 2;
+    } else {
+      const firstRect = (typeof currentRange.getClientRects === 'function'
+        ? currentRange.getClientRects()[0]
+        : null) || rangeRect;
+
+      top = firstRect.top - btnRect.height - 12;
+      left = rangeRect.left + rangeRect.width / 2 - btnRect.width / 2;
+    }
+
     const maxLeft = window.innerWidth - btnRect.width - 10;
+    const maxTop = window.innerHeight - btnRect.height - 10;
 
-    quoteBtn.style.top = `${Math.max(10, top)}px`;
+    quoteBtn.style.top = `${Math.min(maxTop, Math.max(10, top))}px`;
     quoteBtn.style.left = `${Math.min(maxLeft, Math.max(10, left))}px`;
   }
 
   function onScrollOrResize() {
     if (scrollRafId) return;
     scrollRafId = requestAnimationFrame(() => {
+      lastMousePos = null;
       updatePosition();
       scrollRafId = null;
     });
@@ -329,11 +341,17 @@ NLM.QuoteReply = (() => {
       isInternalClick = false;
       return;
     }
+    if (e && typeof e.clientX === 'number') {
+      lastMousePos = { x: e.clientX, y: e.clientY };
+    } else {
+      lastMousePos = null;
+    }
     handleSelectionChange();
   }
 
   function onKeyUp(e) {
     if (e.key === 'Shift' || e.key.startsWith('Arrow')) {
+      lastMousePos = null;
       handleSelectionChange();
     }
   }
