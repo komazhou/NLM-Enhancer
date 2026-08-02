@@ -1026,27 +1026,10 @@ NLM.BatchDelete = (() => {
 
     const { dialog, input } = dialogElements;
     
-    // 采用“物理清空 + execCommand 模拟打字”黄金三板斧，触发 Angular FormControl 并激活保存按钮
+    // 采用原生 Setter 写入新标题并分发标准事件，触发 Angular 校验以激活保存按钮
     const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-    try {
-      input.focus();
-      // 1. 物理清零，彻底将旧标题清除
-      nativeInputValueSetter.call(input, '');
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-      input.dispatchEvent(new Event('change', { bubbles: true }));
-      await new Promise(r => setTimeout(r, 50));
-
-      // 2. 模拟打字输入新标题，完美激活 Angular 监听器
-      document.execCommand('insertText', false, newTitle);
-      
-      // 3. 对比值做最终兜底
-      if (input.value !== newTitle) {
-        nativeInputValueSetter.call(input, newTitle);
-      }
-    } catch (e) {
-      console.warn(LOG, 'execCommand 写入失败，退回原生 Setter...', e);
-      nativeInputValueSetter.call(input, newTitle);
-    }
+    input.focus();
+    nativeInputValueSetter.call(input, newTitle);
 
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
