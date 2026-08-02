@@ -637,7 +637,19 @@
   "btnUploaded": { "message": "Añadido" },
   "toastUploadSuccess": { "message": "Añadido con éxito a las fuentes" },
   "toastUploadFailed": { "message": "Error al añadir a las fuentes, por favor intente de nuevo" },
-  "btnStashSelection": { "message": "Guardar" },
   "btnCopySelection": { "message": "Copiar" },
-  "toastCopied": { "message": "✓ Copiado al portapapeles" }
+  "toastCopied": { "message": "✓ Copiado al portapapeles" },
+  "sourceOrganizerRenameMode": { "message": "Modo renombrar" },
+  "sourceOrganizerRenameModeAdd": { "message": "Añadir prefijo y sufijo" },
+  "sourceOrganizerRenameModeReplace": { "message": "Buscar y reemplazar texto" },
+  "sourceOrganizerRenameModeNumeric": { "message": "Nombre con numeración automática" },
+  "sourceOrganizerRenamePrefix": { "message": "Texto prefijo" },
+  "sourceOrganizerRenameSuffix": { "message": "Texto sufijo" },
+  "sourceOrganizerRenameFind": { "message": "Buscar texto" },
+  "sourceOrganizerRenameReplace": { "message": "Reemplazar con" },
+  "sourceOrganizerRenameBase": { "message": "Nombre base del archivo" },
+  "sourceOrganizerRenameStartNum": { "message": "Número de inicio" },
+  "sourceOrganizerRenameDigits": { "message": "Dígitos del número" },
+  "sourceOrganizerRenameCancel": { "message": "Cancelar" },
+  "sourceOrganizerRenameConfirm": { "message": "Renombrar" }
 }

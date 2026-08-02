@@ -673,5 +673,18 @@
   "toastUploadFailed": { "message": "添加到来源失败，请重试" },
   "btnStashSelection": { "message": "收藏" },
   "btnCopySelection": { "message": "复制" },
-  "toastCopied": { "message": "✓ 已复制到剪贴板" }
+  "toastCopied": { "message": "✓ 已复制到剪贴板" },
+  "sourceOrganizerRenameMode": { "message": "重命名模式" },
+  "sourceOrganizerRenameModeAdd": { "message": "添加前缀与后缀" },
+  "sourceOrganizerRenameModeReplace": { "message": "查找并替换文本" },
+  "sourceOrganizerRenameModeNumeric": { "message": "统一命名 + 自动编号" },
+  "sourceOrganizerRenamePrefix": { "message": "置首文字 (前缀)" },
+  "sourceOrganizerRenameSuffix": { "message": "置尾文字 (后缀)" },
+  "sourceOrganizerRenameFind": { "message": "查找内容" },
+  "sourceOrganizerRenameReplace": { "message": "替换为" },
+  "sourceOrganizerRenameBase": { "message": "新文件名基准" },
+  "sourceOrganizerRenameStartNum": { "message": "起始编号" },
+  "sourceOrganizerRenameDigits": { "message": "编号位数" },
+  "sourceOrganizerRenameCancel": { "message": "取消" },
+  "sourceOrganizerRenameConfirm": { "message": "确定" }
 }

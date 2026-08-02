@@ -672,7 +672,19 @@
   "btnUploaded": { "message": "Added" },
   "toastUploadSuccess": { "message": "Successfully added to sources" },
   "toastUploadFailed": { "message": "Failed to add to sources, please try again" },
-  "btnStashSelection": { "message": "Stash" },
   "btnCopySelection": { "message": "Copy" },
-  "toastCopied": { "message": "✓ Copied to clipboard" }
+  "toastCopied": { "message": "✓ Copied to clipboard" },
+  "sourceOrganizerRenameMode": { "message": "Rename Mode" },
+  "sourceOrganizerRenameModeAdd": { "message": "Add Prefix & Suffix" },
+  "sourceOrganizerRenameModeReplace": { "message": "Find & Replace Text" },
+  "sourceOrganizerRenameModeNumeric": { "message": "Auto-numbered Naming" },
+  "sourceOrganizerRenamePrefix": { "message": "Prefix Text" },
+  "sourceOrganizerRenameSuffix": { "message": "Suffix Text" },
+  "sourceOrganizerRenameFind": { "message": "Find Text" },
+  "sourceOrganizerRenameReplace": { "message": "Replace With" },
+  "sourceOrganizerRenameBase": { "message": "Base File Name" },
+  "sourceOrganizerRenameStartNum": { "message": "Start Number" },
+  "sourceOrganizerRenameDigits": { "message": "Number Digits" },
+  "sourceOrganizerRenameCancel": { "message": "Cancel" },
+  "sourceOrganizerRenameConfirm": { "message": "Rename" }
 }

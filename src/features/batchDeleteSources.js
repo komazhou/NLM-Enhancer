@@ -1637,6 +1637,139 @@ NLM.BatchDelete = (() => {
       await batchSyncDriveSources(panel);
     };
 
+    function showBatchRenameModal(selectedTitles, onConfirm) {
+      const modal = document.createElement('div');
+      modal.className = 'nlm-merge-wizard-overlay';
+      modal.style.zIndex = '100005';
+      
+      const firstTitle = selectedTitles[0] || '';
+      const lastDotIdx = firstTitle.lastIndexOf('.');
+      const defaultBaseName = lastDotIdx > 0 ? firstTitle.substring(0, lastDotIdx) : firstTitle;
+      
+      modal.innerHTML = `
+        <div class="nlm-merge-wizard-panel" style="width: 420px; background: rgba(32, 33, 36, 0.94); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);">
+          <div class="nlm-merge-wizard-header" style="border-bottom: 1px solid rgba(255, 255, 255, 0.06); padding: 16px 20px;">
+            <div class="nlm-merge-wizard-title" style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; color: #e8eaed;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="title-icon" style="color:#a78bfa; width: 18px; height: 18px;">
+                <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+              </svg>
+              <span>${NLM.i18n.get('sourceOrganizerRename') || '批量重命名'}</span>
+            </div>
+            <button class="nlm-merge-wizard-close" style="width: 28px; height: 28px; border-radius: 8px; border: none; background: rgba(255, 255, 255, 0.06); color: #9aa0a6; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px;">&times;</button>
+          </div>
+          <div class="nlm-merge-wizard-body" style="padding: 20px; color:#e8eaed; display: flex; flex-direction: column; gap: 16px; overflow-y: auto;">
+            <!-- 模式选择 -->
+            <div class="nlm-merge-config-section">
+              <label class="nlm-merge-config-label" style="display: block; font-size: 12px; color: #9aa0a6; margin-bottom: 6px;">${NLM.i18n.get('sourceOrganizerRenameMode') || '重命名模式'}</label>
+              <select id="renameModeSelect" class="nlm-merge-title-input" style="background:#2d2d30; cursor:pointer; width: 100%; box-sizing: border-box;">
+                <option value="prefix_suffix" selected>${NLM.i18n.get('sourceOrganizerRenameModeAdd') || '添加前缀与后缀'}</option>
+                <option value="replace">${NLM.i18n.get('sourceOrganizerRenameModeReplace') || '查找并替换文本'}</option>
+                <option value="numeric">${NLM.i18n.get('sourceOrganizerRenameModeNumeric') || '统一命名 + 自动编号'}</option>
+              </select>
+            </div>
+            
+            <!-- 前后缀模式区域 -->
+            <div id="sectionPrefixSuffix" class="nlm-merge-config-section" style="display: flex; flex-direction: column; gap: 12px;">
+              <div>
+                <label class="nlm-merge-config-label" style="display: block; font-size: 12px; color: #9aa0a6; margin-bottom: 6px;">${NLM.i18n.get('sourceOrganizerRenamePrefix') || '置首文字 (前缀)'}</label>
+                <input type="text" id="renamePrefixInput" class="nlm-merge-title-input" placeholder="例如：【参考】" style="width: 100%; box-sizing: border-box;">
+              </div>
+              <div>
+                <label class="nlm-merge-config-label" style="display: block; font-size: 12px; color: #9aa0a6; margin-bottom: 6px;">${NLM.i18n.get('sourceOrganizerRenameSuffix') || '置尾文字 (后缀)'}</label>
+                <input type="text" id="renameSuffixInput" class="nlm-merge-title-input" placeholder="例如：_v1" style="width: 100%; box-sizing: border-box;">
+              </div>
+            </div>
+            
+            <!-- 替换模式区域 -->
+            <div id="sectionReplace" class="nlm-merge-config-section" style="display:none; flex-direction: column; gap: 12px;">
+              <div>
+                <label class="nlm-merge-config-label" style="display: block; font-size: 12px; color: #9aa0a6; margin-bottom: 6px;">${NLM.i18n.get('sourceOrganizerRenameFind') || '查找内容'}</label>
+                <input type="text" id="renameFindInput" class="nlm-merge-title-input" placeholder="请输入被替换的原文字" style="width: 100%; box-sizing: border-box;">
+              </div>
+              <div>
+                <label class="nlm-merge-config-label" style="display: block; font-size: 12px; color: #9aa0a6; margin-bottom: 6px;">${NLM.i18n.get('sourceOrganizerRenameReplace') || '替换为'}</label>
+                <input type="text" id="renameReplaceInput" class="nlm-merge-title-input" placeholder="请输入替换后的文字" style="width: 100%; box-sizing: border-box;">
+              </div>
+            </div>
+            
+            <!-- 自增编号模式区域 -->
+            <div id="sectionNumeric" class="nlm-merge-config-section" style="display:none; flex-direction: column; gap: 12px;">
+              <div>
+                <label class="nlm-merge-config-label" style="display: block; font-size: 12px; color: #9aa0a6; margin-bottom: 6px;">${NLM.i18n.get('sourceOrganizerRenameBase') || '新文件名基准'}</label>
+                <input type="text" id="renameBaseInput" class="nlm-merge-title-input" value="${defaultBaseName}" placeholder="例如：煤层瓦斯研究" style="width: 100%; box-sizing: border-box;">
+              </div>
+              <div style="display:flex; gap:12px;">
+                <div style="flex:1;">
+                  <label class="nlm-merge-config-label" style="display: block; font-size: 12px; color: #9aa0a6; margin-bottom: 6px;">${NLM.i18n.get('sourceOrganizerRenameStartNum') || '起始编号'}</label>
+                  <input type="number" id="renameStartNumInput" class="nlm-merge-title-input" value="1" min="0" style="width: 100%; box-sizing: border-box;">
+                </div>
+                <div style="flex:1;">
+                  <label class="nlm-merge-config-label" style="display: block; font-size: 12px; color: #9aa0a6; margin-bottom: 6px;">${NLM.i18n.get('sourceOrganizerRenameDigits') || '编号位数'}</label>
+                  <select id="renameDigitsSelect" class="nlm-merge-title-input" style="width: 100%; box-sizing: border-box; cursor: pointer;">
+                    <option value="1">1 (1, 2...)</option>
+                    <option value="2" selected>2 (01, 02...)</option>
+                    <option value="3">3 (001, 002...)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nlm-merge-wizard-footer" style="border-top: 1px solid rgba(255, 255, 255, 0.06); display: flex; justify-content: flex-end; gap: 10px; padding: 12px 20px;">
+            <button class="nlm-merge-btn-secondary" id="renameCancelBtn" style="padding: 8px 16px; border-radius: 8px; font-size: 13px;">${NLM.i18n.get('sourceOrganizerRenameCancel') || '取消'}</button>
+            <button class="nlm-merge-btn-primary" id="renameConfirmBtn" style="padding: 8px 20px; border-radius: 8px; border: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 12px rgba(102, 126, 234, 0.3);">${NLM.i18n.get('sourceOrganizerRenameConfirm') || '确定'}</button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      const modeSelect = modal.querySelector('#renameModeSelect');
+      const secPrefixSuffix = modal.querySelector('#sectionPrefixSuffix');
+      const secReplace = modal.querySelector('#sectionReplace');
+      const secNumeric = modal.querySelector('#sectionNumeric');
+
+      modeSelect.onchange = () => {
+        const mode = modeSelect.value;
+        secPrefixSuffix.style.display = mode === 'prefix_suffix' ? 'flex' : 'none';
+        secReplace.style.display = mode === 'replace' ? 'flex' : 'none';
+        secNumeric.style.display = mode === 'numeric' ? 'flex' : 'none';
+      };
+
+      const closeModal = () => modal.remove();
+      modal.querySelector('.nlm-merge-wizard-close').onclick = closeModal;
+      modal.querySelector('#renameCancelBtn').onclick = closeModal;
+      
+      modal.querySelector('#renameConfirmBtn').onclick = () => {
+        const mode = modeSelect.value;
+        const results = [];
+        
+        selectedTitles.forEach((oldTitle, index) => {
+          let newTitle = oldTitle;
+          if (mode === 'prefix_suffix') {
+            const prefix = modal.querySelector('#renamePrefixInput').value;
+            const suffix = modal.querySelector('#renameSuffixInput').value;
+            newTitle = prefix + oldTitle + suffix;
+          } else if (mode === 'replace') {
+            const findText = modal.querySelector('#renameFindInput').value;
+            const replaceText = modal.querySelector('#renameReplaceInput').value;
+            if (findText) {
+              newTitle = oldTitle.replaceAll(findText, replaceText);
+            }
+          } else if (mode === 'numeric') {
+            const baseName = modal.querySelector('#renameBaseInput').value || '未命名来源';
+            const startNum = parseInt(modal.querySelector('#renameStartNumInput').value, 10) || 1;
+            const digits = parseInt(modal.querySelector('#renameDigitsSelect').value, 10) || 2;
+            const numStr = String(startNum + index).padStart(digits, '0');
+            newTitle = `${baseName}_${numStr}`;
+          }
+          results.push({ oldTitle, newTitle });
+        });
+
+        closeModal();
+        onConfirm(results);
+      };
+    }
+
     // 3. 批量命名
     renameBtn.onclick = async () => {
       const selectedTitles = Array.from(selectedSet);
@@ -1645,37 +1778,34 @@ NLM.BatchDelete = (() => {
         return;
       }
 
-      const prefix = prompt(NLM.i18n.get('sourceOrganizerRenamePrefixPrompt')) || '';
-      const suffix = prompt(NLM.i18n.get('sourceOrganizerRenameSuffixPrompt')) || '';
+      showBatchRenameModal(selectedTitles, async (renameTasks) => {
+        const validTasks = renameTasks.filter(t => t.oldTitle !== t.newTitle);
+        if (validTasks.length === 0) return;
 
-      if (prefix === '' && suffix === '') {
-        return;
-      }
+        progressOverlay.style.display = 'flex';
+        searchInput.disabled = true;
+        selectAllCb.disabled = true;
+        listItems.forEach(item => item.querySelector('.nlm-item-cb').disabled = true);
+        confirmDeleteBtn.disabled = true;
+        closeBtn.disabled = true;
 
-      progressOverlay.style.display = 'flex';
-      searchInput.disabled = true;
-      selectAllCb.disabled = true;
-      listItems.forEach(item => item.querySelector('.nlm-item-cb').disabled = true);
-      confirmDeleteBtn.disabled = true;
-      closeBtn.disabled = true;
+        try {
+          let successCount = 0;
+          for (let i = 0; i < validTasks.length; i++) {
+            const { oldTitle, newTitle } = validTasks[i];
+            progressText.textContent = `Renaming (${i + 1}/${validTasks.length}): ${oldTitle} -> ${newTitle}`;
 
-      try {
-        let successCount = 0;
-        for (let i = 0; i < selectedTitles.length; i++) {
-          const oldTitle = selectedTitles[i];
-          const newTitle = prefix + oldTitle + suffix;
-          progressText.textContent = `Renaming (${i + 1}/${selectedTitles.length}): ${oldTitle} -> ${newTitle}`;
-
-          const ok = await renameSource(panel, oldTitle, newTitle);
-          if (ok) successCount++;
+            const ok = await renameSource(panel, oldTitle, newTitle);
+            if (ok) successCount++;
+          }
+          alert(NLM.i18n.get('sourceOrganizerRenameSuccess', [successCount.toString()]) || `成功重命名了 ${successCount} 个来源。`);
+          closeModal();
+        } catch (err) {
+          console.error(LOG, '重命名出错:', err);
+          alert('部分重命名失败，请刷新网页重试。');
+          closeModal();
         }
-        alert(NLM.i18n.get('sourceOrganizerRenameSuccess', [successCount.toString()]));
-        closeModal();
-      } catch (err) {
-        console.error(LOG, '重命名出错:', err);
-        alert('部分重命名失败，请刷新网页重试。');
-        closeModal();
-      }
+      });
     };
 
     // 4. 导出清单 (只针对可见且勾选的项目)
@@ -1851,6 +1981,14 @@ NLM.BatchDelete = (() => {
         confirmDeleteBtn.removeAttribute('disabled');
       } else {
         confirmDeleteBtn.setAttribute('disabled', 'true');
+      }
+
+      // 动态显示/隐藏批量命名和批量合并按钮
+      if (renameBtn) {
+        renameBtn.style.display = visibleCheckedCount > 0 ? 'inline-flex' : 'none';
+      }
+      if (mergeBtn) {
+        mergeBtn.style.display = visibleCheckedCount >= 2 ? 'inline-flex' : 'none';
       }
     }
 

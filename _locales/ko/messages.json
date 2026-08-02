@@ -637,7 +637,19 @@
   "btnUploaded": { "message": "추가됨" },
   "toastUploadSuccess": { "message": "소스에 성공적으로 추가되었습니다" },
   "toastUploadFailed": { "message": "소스 추가에 실패했습니다. 다시 시도해 주세요" },
-  "btnStashSelection": { "message": "보관" },
   "btnCopySelection": { "message": "복사" },
-  "toastCopied": { "message": "✓ 클립보드에 복사되었습니다" }
+  "toastCopied": { "message": "✓ 클립보드에 복사되었습니다" },
+  "sourceOrganizerRenameMode": { "message": "이름 바꾸기 모드" },
+  "sourceOrganizerRenameModeAdd": { "message": "접두사 및 접미사 추가" },
+  "sourceOrganizerRenameModeReplace": { "message": "텍스트 찾기 및 바꾸기" },
+  "sourceOrganizerRenameModeNumeric": { "message": "일괄 이름 지정 + 일련번호" },
+  "sourceOrganizerRenamePrefix": { "message": "접두사" },
+  "sourceOrganizerRenameSuffix": { "message": "접미사" },
+  "sourceOrganizerRenameFind": { "message": "찾을 내용" },
+  "sourceOrganizerRenameReplace": { "message": "바꿀 내용" },
+  "sourceOrganizerRenameBase": { "message": "기본 파일 이름" },
+  "sourceOrganizerRenameStartNum": { "message": "시작 번호" },
+  "sourceOrganizerRenameDigits": { "message": "번호 자릿수" },
+  "sourceOrganizerRenameCancel": { "message": "취소" },
+  "sourceOrganizerRenameConfirm": { "message": "이름 바꾸기" }
 }

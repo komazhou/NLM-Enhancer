@@ -637,7 +637,19 @@
   "btnUploaded": { "message": "追加済み" },
   "toastUploadSuccess": { "message": "ソースに追加しました" },
   "toastUploadFailed": { "message": "ソースへの追加に失敗しました。再試行してください" },
-  "btnStashSelection": { "message": "保存" },
   "btnCopySelection": { "message": "コピー" },
-  "toastCopied": { "message": "✓ クリップボードにコピーされました" }
+  "toastCopied": { "message": "✓ クリップボードにコピーされました" },
+  "sourceOrganizerRenameMode": { "message": "リネームモード" },
+  "sourceOrganizerRenameModeAdd": { "message": "接頭辞と接尾辞を追加" },
+  "sourceOrganizerRenameModeReplace": { "message": "文字列を検索して置換" },
+  "sourceOrganizerRenameModeNumeric": { "message": "一括命名 + 自動連番" },
+  "sourceOrganizerRenamePrefix": { "message": "接頭辞（プレフィックス）" },
+  "sourceOrganizerRenameSuffix": { "message": "接尾辞（サフィックス）" },
+  "sourceOrganizerRenameFind": { "message": "検索する文字列" },
+  "sourceOrganizerRenameReplace": { "message": "置換後の文字列" },
+  "sourceOrganizerRenameBase": { "message": "基本ファイル名" },
+  "sourceOrganizerRenameStartNum": { "message": "開始番号" },
+  "sourceOrganizerRenameDigits": { "message": "連番の桁数" },
+  "sourceOrganizerRenameCancel": { "message": "キャンセル" },
+  "sourceOrganizerRenameConfirm": { "message": "リネーム" }
 }

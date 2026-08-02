@@ -634,7 +634,19 @@
   "btnUploaded": { "message": "已新增" },
   "toastUploadSuccess": { "message": "已成功新增至來源" },
   "toastUploadFailed": { "message": "新增至來源失敗，請重試" },
-  "btnStashSelection": { "message": "收藏" },
   "btnCopySelection": { "message": "複製" },
-  "toastCopied": { "message": "✓ 已複製到剪貼簿" }
+  "toastCopied": { "message": "✓ 已複製到剪貼簿" },
+  "sourceOrganizerRenameMode": { "message": "重命名模式" },
+  "sourceOrganizerRenameModeAdd": { "message": "添加前綴與後綴" },
+  "sourceOrganizerRenameModeReplace": { "message": "搜尋並取代文字" },
+  "sourceOrganizerRenameModeNumeric": { "message": "統一命名 + 自動編號" },
+  "sourceOrganizerRenamePrefix": { "message": "置首文字 (前綴)" },
+  "sourceOrganizerRenameSuffix": { "message": "置尾文字 (後綴)" },
+  "sourceOrganizerRenameFind": { "message": "搜尋內容" },
+  "sourceOrganizerRenameReplace": { "message": "取代為" },
+  "sourceOrganizerRenameBase": { "message": "新檔名基準" },
+  "sourceOrganizerRenameStartNum": { "message": "起始編號" },
+  "sourceOrganizerRenameDigits": { "message": "編號位數" },
+  "sourceOrganizerRenameCancel": { "message": "取消" },
+  "sourceOrganizerRenameConfirm": { "message": "確定" }
 }
