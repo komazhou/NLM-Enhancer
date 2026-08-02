@@ -902,6 +902,9 @@ NLM.BatchDelete = (() => {
   async function renameSource(panel, originalTitle, newTitle) {
     if (originalTitle === newTitle) return true;
 
+    // 0. 极重要前置防线：确保前一个对话框已彻底从 DOM 中销毁，避免幽灵 DOM 竞争
+    await pollForCondition(() => !document.querySelector('mat-dialog-container, .dialog-container:not(.nlm-merge-wizard-overlay *), [role="dialog"], .mat-mdc-dialog-container'), 2000);
+
     const scrollContainer = findScrollContainer(panel);
     let targetItem = null;
 
@@ -1022,20 +1025,26 @@ NLM.BatchDelete = (() => {
     }
 
     const { dialog, input } = dialogElements;
-    // 聚焦、全选并采用 execCommand 模拟物理键入，触发前端校验并激活保存按钮
+    
+    // 采用“物理清空 + execCommand 模拟打字”黄金三板斧，触发 Angular FormControl 并激活保存按钮
+    const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
     try {
       input.focus();
-      input.select();
+      // 1. 物理清零，彻底将旧标题清除
+      nativeInputValueSetter.call(input, '');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      await new Promise(r => setTimeout(r, 50));
+
+      // 2. 模拟打字输入新标题，完美激活 Angular 监听器
       document.execCommand('insertText', false, newTitle);
       
-      // 兼容兜底
+      // 3. 对比值做最终兜底
       if (input.value !== newTitle) {
-        const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
         nativeInputValueSetter.call(input, newTitle);
       }
     } catch (e) {
       console.warn(LOG, 'execCommand 写入失败，退回原生 Setter...', e);
-      const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
       nativeInputValueSetter.call(input, newTitle);
     }
 
@@ -1045,7 +1054,9 @@ NLM.BatchDelete = (() => {
     await new Promise(r => setTimeout(r, 250));
 
     // 寻找保存确认按钮 (优先使用 class="submit-button" 或 type="submit" 精准匹配)
-    let saveBtn = dialog.querySelector('button.submit-button') || dialog.querySelector('button[type="submit"]');
+    let saveBtn = dialog.querySelector('button.submit-button') || 
+                  dialog.querySelector('.submit-button') ||
+                  dialog.querySelector('button[type="submit"]');
     if (!saveBtn) {
       const dialogButtons = dialog.querySelectorAll('button');
       for (const btn of dialogButtons) {
@@ -1077,14 +1088,22 @@ NLM.BatchDelete = (() => {
       input.dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
     }
 
-    // 轮询等待对话框关闭
-    await pollForCondition(() => !document.querySelector('mat-dialog-container, .dialog-container:not(.nlm-merge-wizard-overlay *), [role="dialog"], .mat-mdc-dialog-container'), 3000);
+    // 轮询等待对话框从 DOM 中彻底移除 (加长到 5000ms 允许网络延迟)
+    await pollForCondition(() => !document.querySelector('mat-dialog-container, .dialog-container:not(.nlm-merge-wizard-overlay *), [role="dialog"], .mat-mdc-dialog-container'), 5000);
     
-    // 轮询等待该项在 DOM 中的名称更新完毕，代表重命名生效
+    // 轮询等待该项在 DOM 中的名称更新完毕，代表重命名生效 (加长到 3000ms 允许网络延迟)
     await pollForCondition(() => {
       const updatedTitle = extractSourceTitle(targetItem);
       return updatedTitle && updatedTitle.trim() === newTitle.trim();
-    }, 1500);
+    }, 3000);
+
+    // 最后的安全兜底：如果对话框因极端延迟等依旧赖着不走，强行分发 Escape 键关闭它，防止其残留遮挡或误导用户
+    const finalDialog = document.querySelector('mat-dialog-container, .dialog-container:not(.nlm-merge-wizard-overlay *), [role="dialog"], .mat-mdc-dialog-container');
+    if (finalDialog) {
+      console.warn(LOG, '重命名对话框在点击保存后未自动关闭，分发 Escape 强行关闭');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+      await new Promise(r => setTimeout(r, 200));
+    }
 
     targetItem.classList.remove('nlm-item-deleting');
     return true;
@@ -2977,6 +2996,8 @@ NLM.BatchDelete = (() => {
             console.error(LOG, '重命名出错:', err);
             alert('部分重命名失败，请刷新网页重试。');
           } finally {
+            // 给最后一个重命名的异步 API 响应及动画淡出留出足额安全稳定时间
+            await new Promise(r => setTimeout(r, 500));
             hideFloatingProgress();
             await navigateBackToSourceList();
           }
