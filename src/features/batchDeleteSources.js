@@ -952,27 +952,44 @@ NLM.BatchDelete = (() => {
     moreBtn.click();
 
     // 轮询等待“重命名”菜单项载入
+    const renameMenuStartTime = Date.now();
     const renameBtn = await pollForCondition(() => {
       const activeMenu = document.querySelector('.mat-mdc-menu-panel, .cdk-overlay-pane .mat-mdc-menu-panel, .mat-menu-panel');
       if (activeMenu) {
         // 1. 优先通过特定的类名定位
-        const classBtn = activeMenu.querySelector('.more-menu-edit-source-button');
+        const classBtn = activeMenu.querySelector('.more-menu-edit-source-button') || 
+                         activeMenu.querySelector('[jslog*="edit_source"]') || 
+                         activeMenu.querySelector('[aria-label*="编辑"]');
         if (classBtn) return classBtn;
 
         // 2. 备用：遍历所有选项
         const buttons = activeMenu.querySelectorAll('button, [role="menuitem"]');
         for (const btn of buttons) {
           const text = (btn.textContent || btn.innerText || '').trim().toLowerCase();
+          
+          // 检查是否有画笔图标或 edit/create 文字以进行匹配
+          const hasEditIcon = !!btn.querySelector('mat-icon[svgIcon*="edit"]') || 
+                              !!btn.querySelector('.google-symbols') ||
+                              btn.innerHTML.includes('edit') || 
+                              btn.innerHTML.includes('create');
+
           if (text.includes('重命名') || text.includes('rename') || 
               text.includes('edit name') || text.includes('edit source') || 
               text.includes('编辑') || text.includes('修改') || 
-              text.includes('edit') || text.includes('name')) {
+              text.includes('edit') || text.includes('name') ||
+              hasEditIcon) {
             return btn;
           }
         }
+
+        // 3. 终极位置兜底：如果展开菜单已渲染但 1.2 秒内文本仍为空（Angular 延迟），默认点击第一个选项
+        if (buttons.length > 0 && (Date.now() - renameMenuStartTime > 1200)) {
+          console.log(LOG, '轮询检测超时，直接将菜单第一个选项作为重命名按钮:', buttons[0]);
+          return buttons[0];
+        }
       }
       return null;
-    }, 2000);
+    }, 2500);
 
     if (!renameBtn) {
       console.warn(LOG, '未找到菜单中的重命名选项');
