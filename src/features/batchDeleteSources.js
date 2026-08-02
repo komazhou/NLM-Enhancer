@@ -1002,13 +1002,27 @@ NLM.BatchDelete = (() => {
     }
 
     const { dialog, input } = dialogElements;
-    
-    // 使用原生 Setter 精准写入新名称
-    const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-    nativeInputValueSetter.call(input, newTitle);
+    // 聚焦、全选并采用 execCommand 模拟物理键入，触发前端校验并激活保存按钮
+    try {
+      input.focus();
+      input.select();
+      document.execCommand('insertText', false, newTitle);
+      
+      // 兼容兜底
+      if (input.value !== newTitle) {
+        const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        nativeInputValueSetter.call(input, newTitle);
+      }
+    } catch (e) {
+      console.warn(LOG, 'execCommand 写入失败，退回原生 Setter...', e);
+      const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      nativeInputValueSetter.call(input, newTitle);
+    }
+
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
-    await new Promise(r => setTimeout(r, 200)); // 给输入事件框架一小段同步渲染时间
+    input.dispatchEvent(new Event('blur', { bubbles: true }));
+    await new Promise(r => setTimeout(r, 250));
 
     // 寻找保存确认按钮 (优先使用 class="submit-button" 或 type="submit" 精准匹配)
     let saveBtn = dialog.querySelector('button.submit-button') || dialog.querySelector('button[type="submit"]');
@@ -1016,7 +1030,9 @@ NLM.BatchDelete = (() => {
       const dialogButtons = dialog.querySelectorAll('button');
       for (const btn of dialogButtons) {
         const text = (btn.textContent || btn.innerText || '').trim();
-        if (text.includes('保存') || text.includes('确定') || text.includes('Save') || text.includes('Submit')) {
+        if (text.includes('保存') || text.includes('確定') || text.includes('确定') || 
+            text.includes('Save') || text.includes('Submit') || text.includes('OK') || 
+            text.includes('保存する') || text.includes('저장') || text.includes('Guardar')) {
           saveBtn = btn;
           break;
         }
@@ -1025,10 +1041,14 @@ NLM.BatchDelete = (() => {
 
     if (saveBtn) {
       console.log(LOG, '找到重命名"保存"按钮并点击...', saveBtn);
+      if (saveBtn.hasAttribute('disabled')) {
+        saveBtn.removeAttribute('disabled');
+      }
       simulateClick(saveBtn);
     } else {
       console.warn(LOG, '未找到保存按钮，尝试使用回车提交...');
       input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+      input.dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
     }
 
     // 轮询等待对话框关闭
