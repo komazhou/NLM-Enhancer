@@ -1026,10 +1026,23 @@ NLM.BatchDelete = (() => {
 
     const { dialog, input } = dialogElements;
     
-    // 采用原生 Setter 写入新标题并分发标准事件，触发 Angular 校验以激活保存按钮
+    // 采用“原生强写 + 物理微调”终极三板斧，强行击穿 Angular 脏检测并激活保存按钮
     const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
     input.focus();
+    // 1. 直接注入完美新标题，规避 Invalid 状态
     nativeInputValueSetter.call(input, newTitle);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise(r => setTimeout(r, 50));
+
+    // 2. 聚焦并移至末尾，物理插入并删除一个空格，强制把 Angular FormControl 状态唤醒为 Dirty
+    try {
+      input.selectionStart = input.selectionEnd = input.value.length;
+      document.execCommand('insertText', false, ' ');
+      document.execCommand('delete', false);
+    } catch (e) {
+      console.warn(LOG, '物理微调模拟失败:', e);
+    }
 
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
