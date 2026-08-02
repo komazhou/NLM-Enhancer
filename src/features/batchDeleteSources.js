@@ -2988,6 +2988,25 @@ NLM.BatchDelete = (() => {
 
     // 5. 联动原生全选
     bindNativeSelectAllListener(panel);
+
+    // 6. 监听侧边栏宽度，折叠状态下自动隐去工具栏和筛选搜索框，防止重叠和遮挡原生折叠/展开按钮
+    if (typeof ResizeObserver !== 'undefined' && panel) {
+      const observer = new ResizeObserver(entries => {
+        for (const entry of entries) {
+          const width = entry.contentRect.width;
+          const searchContainer = panel.querySelector('.nlm-sidebar-search-container');
+          
+          if (width > 0 && width < 150) {
+            if (toolbar) toolbar.style.setProperty('display', 'none', 'important');
+            if (searchContainer) searchContainer.style.setProperty('display', 'none', 'important');
+          } else {
+            if (toolbar) toolbar.style.setProperty('display', 'inline-flex', 'important');
+            if (searchContainer) searchContainer.style.setProperty('display', 'block', 'important');
+          }
+        }
+      });
+      observer.observe(panel);
+    }
   }
 
   /**
