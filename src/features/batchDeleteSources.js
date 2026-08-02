@@ -2046,7 +2046,7 @@ NLM.BatchDelete = (() => {
 
       // 动态显示/隐藏批量命名和批量合并按钮
       if (renameBtn) {
-        renameBtn.style.display = visibleCheckedCount > 0 ? 'inline-flex' : 'none';
+        renameBtn.style.display = 'none';
       }
       if (mergeBtn) {
         mergeBtn.style.display = visibleCheckedCount >= 2 ? 'inline-flex' : 'none';
@@ -2868,12 +2868,7 @@ NLM.BatchDelete = (() => {
           </svg>
           <span>删除</span>
         </button>
-        <button class="nlm-sidebar-action-btn nlm-sidebar-btn-rename-small" type="button" title="重命名当前勾选且可见的来源" style="height: 24px; padding: 0 6px; font-size: 11px; font-weight: 500; border: 1px solid rgba(59, 130, 246, 0.4); border-radius: 6px; background: rgba(59, 130, 246, 0.08); color: #3b82f6; cursor: pointer; display: flex; align-items: center; gap: 3px; box-shadow: none; line-height: 1; font-family: inherit; white-space: nowrap;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 11px; height: 11px; flex-shrink: 0;">
-            <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-          </svg>
-          <span>命名</span>
-        </button>
+
         <button class="nlm-sidebar-action-btn nlm-sidebar-btn-export-small" type="button" title="导出当前勾选且可见的来源清单" style="height: 24px; padding: 0 6px; font-size: 11px; font-weight: 500; border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 6px; background: rgba(16, 185, 129, 0.08); color: #10b981; cursor: pointer; display: flex; align-items: center; gap: 3px; box-shadow: none; line-height: 1; font-family: inherit; white-space: nowrap;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 11px; height: 11px; flex-shrink: 0;">
             <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/>
@@ -2923,15 +2918,17 @@ NLM.BatchDelete = (() => {
  
       // 3. 绑定 Hover 渐变效果
       const deleteBtn = toolbar.querySelector('.nlm-sidebar-btn-delete-small');
-      const renameBtn = toolbar.querySelector('.nlm-sidebar-btn-rename-small');
+      const renameBtn = null; // 调试期暂时隐去批量重命名入口，等未来完善
       const exportBtn = toolbar.querySelector('.nlm-sidebar-btn-export-small');
       const mergeBtn = toolbar.querySelector('.nlm-sidebar-btn-merge-small');
  
       deleteBtn.onmouseenter = () => { deleteBtn.style.background = '#ef4444'; deleteBtn.style.color = '#fff'; };
       deleteBtn.onmouseleave = () => { deleteBtn.style.background = 'rgba(239, 68, 68, 0.08)'; deleteBtn.style.color = '#ef4444'; };
       
-      renameBtn.onmouseenter = () => { renameBtn.style.background = '#3b82f6'; renameBtn.style.color = '#fff'; };
-      renameBtn.onmouseleave = () => { renameBtn.style.background = 'rgba(59, 130, 246, 0.08)'; renameBtn.style.color = '#3b82f6'; };
+      if (renameBtn) {
+        renameBtn.onmouseenter = () => { renameBtn.style.background = '#3b82f6'; renameBtn.style.color = '#fff'; };
+        renameBtn.onmouseleave = () => { renameBtn.style.background = 'rgba(59, 130, 246, 0.08)'; renameBtn.style.color = '#3b82f6'; };
+      }
  
       exportBtn.onmouseenter = () => { exportBtn.style.background = '#10b981'; exportBtn.style.color = '#fff'; };
       exportBtn.onmouseleave = () => { exportBtn.style.background = 'rgba(16, 185, 129, 0.08)'; exportBtn.style.color = '#10b981'; };
@@ -2964,7 +2961,8 @@ NLM.BatchDelete = (() => {
         }
       };
 
-      renameBtn.onclick = async () => {
+      if (renameBtn) {
+        renameBtn.onclick = async () => {
         const visibleSelected = getVisibleSelectedSources(panel);
         if (visibleSelected.length === 0) {
           alert('请先勾选需要重命名的可见来源。');
@@ -2998,7 +2996,7 @@ NLM.BatchDelete = (() => {
             await navigateBackToSourceList();
           }
         });
-      };
+      }
 
       exportBtn.onclick = () => {
         const visibleSelected = getVisibleSelectedSources(panel);
