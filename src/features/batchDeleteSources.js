@@ -962,8 +962,11 @@ NLM.BatchDelete = (() => {
         // 2. 备用：遍历所有选项
         const buttons = activeMenu.querySelectorAll('button, [role="menuitem"]');
         for (const btn of buttons) {
-          const text = (btn.textContent || btn.innerText || '').trim();
-          if (text.includes('重命名来源') || text.includes('重命名') || text.includes('Rename') || text.includes('Edit name')) {
+          const text = (btn.textContent || btn.innerText || '').trim().toLowerCase();
+          if (text.includes('重命名') || text.includes('rename') || 
+              text.includes('edit name') || text.includes('edit source') || 
+              text.includes('编辑') || text.includes('修改') || 
+              text.includes('edit') || text.includes('name')) {
             return btn;
           }
         }
@@ -1036,6 +1039,12 @@ NLM.BatchDelete = (() => {
           saveBtn = btn;
           break;
         }
+      }
+      
+      // 终极位置兜底：如果没通过文本找到，但对话框内有按钮，直接用最后一个
+      if (!saveBtn && dialogButtons.length > 0) {
+        saveBtn = dialogButtons[dialogButtons.length - 1];
+        console.log(LOG, '采用最后一个 button 作为重命名保存按钮兜底:', saveBtn);
       }
     }
 
