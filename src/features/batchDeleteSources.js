@@ -2944,7 +2944,7 @@ NLM.BatchDelete = (() => {
       mergeBtn.onmouseleave = () => { mergeBtn.style.background = 'rgba(139, 92, 246, 0.08)'; mergeBtn.style.color = '#8b5cf6'; };
  
       // 4. 绑定平铺按钮事件
-      deleteBtn.addEventListener('click', async () => {
+      deleteBtn.onclick = async () => {
         const visibleSelected = getVisibleSelectedSources(panel);
         if (visibleSelected.length === 0) {
           alert('请先勾选需要删除的可见来源。');
@@ -2966,9 +2966,9 @@ NLM.BatchDelete = (() => {
         } finally {
           hideFloatingProgress();
         }
-      });
+      };
 
-      renameBtn.addEventListener('click', async () => {
+      renameBtn.onclick = async () => {
         const visibleSelected = getVisibleSelectedSources(panel);
         if (visibleSelected.length === 0) {
           alert('请先勾选需要重命名的可见来源。');
@@ -3002,9 +3002,9 @@ NLM.BatchDelete = (() => {
             await navigateBackToSourceList();
           }
         });
-      });
+      };
 
-      exportBtn.addEventListener('click', () => {
+      exportBtn.onclick = () => {
         const visibleSelected = getVisibleSelectedSources(panel);
         if (visibleSelected.length === 0) {
           alert('请先勾选需要导出的可见来源。');
@@ -3023,9 +3023,9 @@ NLM.BatchDelete = (() => {
           alert('复制失败，请在控制台查看输出。');
           console.log(md);
         });
-      });
+      };
 
-      mergeBtn.addEventListener('click', async () => {
+      mergeBtn.onclick = async () => {
         const visibleSelected = getVisibleSelectedSources(panel);
         if (visibleSelected.length < 2) {
           alert('请至少勾选 2 个可见来源进行合并。');
@@ -3056,7 +3056,7 @@ NLM.BatchDelete = (() => {
         hideFloatingProgress();
         await navigateBackToSourceList();
         showMergeConfirmDialog(panel, visibleSelected, mergedContents);
-      });
+      };
     }
 
     // 2.3 独立且按需注入本地侧边栏搜索框（插在“添加来源”按钮行的上方，用于本地过滤文件）
