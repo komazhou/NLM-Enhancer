@@ -2842,15 +2842,76 @@ NLM.BatchDelete = (() => {
     showMainSettings();
   }
 
-  function injectSidebarEnhancements(panel) {
-    // 1. 寻找原生的“收起来源面板”按钮作为注入锚点
-    const collapseBtn = document.querySelector('.toggle-source-panel-button, button[aria-label*="收起"], button[aria-label*="Collapse"]');
-    if (!collapseBtn) {
-      console.warn(LOG, '未能在页面中找到原生“收起来源面板”按钮作为锚点，准备采用安全兜底...');
+    /**
+   * 将来源管理大弹窗按钮注入到侧边栏头部区域
+   */
+  function injectDeleteButton(panel) {
+    if (document.querySelector('.nlm-delete-sources-btn')) return;
+
+    const headerContent = panel.querySelector('.panel-header-content, h2, h3, .sources-title, .title') ||
+                          document.querySelector('.sources-panel h2, .sources-panel h3, [class*="source"] h2, [class*="source"] h3');
+    if (!headerContent) return;
+
+    let actionsContainer = headerContent.querySelector('.nlm-header-actions');
+    if (!actionsContainer) {
+      actionsContainer = document.createElement('span');
+      actionsContainer.className = 'nlm-header-actions';
+      headerContent.appendChild(actionsContainer);
     }
 
-    // 2. 独立注入平铺动作小按钮的工具栏
-    let toolbar = panel.querySelector('.nlm-sidebar-actions-toolbar');
+    const deleteBtn = document.createElement('button');
+    deleteBtn.className = 'nlm-delete-sources-btn';
+    deleteBtn.type = 'button';
+    deleteBtn.title = NLM.i18n.get('featureBatchDelete') || '来源管理';
+    deleteBtn.innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+        <path d="M12 11v6"></path>
+        <path d="M9 14h6"></path>
+      </svg>
+    `;
+
+    deleteBtn.onclick = async (e) => {
+      e.stopPropagation();
+      
+      const loadingOverlay = document.createElement('div');
+      loadingOverlay.className = 'nlm-delete-sources-modal-overlay';
+      loadingOverlay.innerHTML = `
+        <div class="nlm-delete-sources-modal nlm-loading-modal">
+          <div class="nlm-progress-content">
+            <div class="nlm-spinner"></div>
+            <div class="nlm-progress-text">${NLM.i18n.get('batchDeletePreloading') || '正在扫描源资料...'}</div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(loadingOverlay);
+
+      try {
+        const sources = await getAllSources(panel);
+        loadingOverlay.remove();
+
+        if (sources.length === 0) {
+          alert('未扫描到任何源资料，请先添加源资料。');
+          return;
+        }
+
+        showDeleteSourcesModal(panel, sources);
+      } catch (err) {
+        console.error(LOG, '扫描列表出错:', err);
+        loadingOverlay.remove();
+        alert('扫描源资料列表失败，请刷新重试。');
+      }
+    };
+
+    actionsContainer.appendChild(deleteBtn);
+  }
+
+  function injectSidebarEnhancements(panel) {
+    // 1. 寻找原生的“收起来源面板”按钮作为注入锚点
+    const collapseBtn = document.querySelector('.toggle-source-panel-button, button[aria-label*="收起"], button[aria-label*="Collapse"], button[mattooltip*="收起"], button[mattooltip*="Collapse"]');
+    
+    // 2. 独立注入平铺动作小按钮的工具栏 (全局唯一检测)
+    let toolbar = document.querySelector('.nlm-sidebar-actions-toolbar');
     if (!toolbar) {
       toolbar = document.createElement('div');
       toolbar.className = 'nlm-sidebar-actions-toolbar';
@@ -2887,7 +2948,7 @@ NLM.BatchDelete = (() => {
           <span>合并</span>
         </button>
       `;
- 
+
       let injected = false;
       if (collapseBtn && collapseBtn.parentElement) {
         const collapseContainer = collapseBtn.parentElement;
@@ -2897,7 +2958,7 @@ NLM.BatchDelete = (() => {
         collapseContainer.insertBefore(toolbar, collapseBtn);
         injected = true;
       }
- 
+
       // 2.2 安全兜底：如果完全找不到“收起”按钮，则自动插在“添加来源”下方
       if (!injected) {
         const addSourceBtn = findAddSourceButton();
@@ -2915,142 +2976,104 @@ NLM.BatchDelete = (() => {
           }
         }
       }
- 
-      // 3. 绑定 Hover 渐变效果
+
+      // 3. 绑定 Hover 渐变效果与单一 onclick 事件
       const deleteBtn = toolbar.querySelector('.nlm-sidebar-btn-delete-small');
-      const renameBtn = null; // 调试期暂时隐去批量重命名入口，等未来完善
       const exportBtn = toolbar.querySelector('.nlm-sidebar-btn-export-small');
       const mergeBtn = toolbar.querySelector('.nlm-sidebar-btn-merge-small');
- 
-      deleteBtn.onmouseenter = () => { deleteBtn.style.background = '#ef4444'; deleteBtn.style.color = '#fff'; };
-      deleteBtn.onmouseleave = () => { deleteBtn.style.background = 'rgba(239, 68, 68, 0.08)'; deleteBtn.style.color = '#ef4444'; };
-      
-      if (renameBtn) {
-        renameBtn.onmouseenter = () => { renameBtn.style.background = '#3b82f6'; renameBtn.style.color = '#fff'; };
-        renameBtn.onmouseleave = () => { renameBtn.style.background = 'rgba(59, 130, 246, 0.08)'; renameBtn.style.color = '#3b82f6'; };
+
+      if (deleteBtn) {
+        deleteBtn.onmouseenter = () => { deleteBtn.style.background = '#ef4444'; deleteBtn.style.color = '#fff'; };
+        deleteBtn.onmouseleave = () => { deleteBtn.style.background = 'rgba(239, 68, 68, 0.08)'; deleteBtn.style.color = '#ef4444'; };
+        
+        deleteBtn.onclick = async () => {
+          const visibleSelected = getVisibleSelectedSources(panel);
+          if (visibleSelected.length === 0) {
+            alert('请先勾选需要删除的可见来源。');
+            return;
+          }
+
+          if (!confirm(`确定要批量物理删除当前已勾选的 ${visibleSelected.length} 个来源吗？此操作不可撤销。`)) {
+            return;
+          }
+
+          const titlesToDelete = visibleSelected.map(s => s.title);
+          try {
+            await executeBatchDeleteSequence(panel, titlesToDelete, (current, total, title) => {
+              showFloatingProgress(current, total, title);
+            });
+          } catch (err) {
+            console.error(LOG, '删除时遇到错误:', err);
+            alert('部分删除失败，请刷新网页重试。');
+          } finally {
+            hideFloatingProgress();
+          }
+        };
       }
- 
-      exportBtn.onmouseenter = () => { exportBtn.style.background = '#10b981'; exportBtn.style.color = '#fff'; };
-      exportBtn.onmouseleave = () => { exportBtn.style.background = 'rgba(16, 185, 129, 0.08)'; exportBtn.style.color = '#10b981'; };
- 
-      mergeBtn.onmouseenter = () => { mergeBtn.style.background = '#8b5cf6'; mergeBtn.style.color = '#fff'; };
-      mergeBtn.onmouseleave = () => { mergeBtn.style.background = 'rgba(139, 92, 246, 0.08)'; mergeBtn.style.color = '#8b5cf6'; };
- 
-      // 4. 绑定平铺按钮事件
-      deleteBtn.onclick = async () => {
-        const visibleSelected = getVisibleSelectedSources(panel);
-        if (visibleSelected.length === 0) {
-          alert('请先勾选需要删除的可见来源。');
-          return;
-        }
- 
-        if (!confirm(`确定要批量物理删除当前已勾选的 ${visibleSelected.length} 个来源吗？此操作不可撤销。`)) {
-          return;
-        }
- 
-        const titlesToDelete = visibleSelected.map(s => s.title);
-        try {
-          await executeBatchDeleteSequence(panel, titlesToDelete, (current, total, title) => {
-            showFloatingProgress(current, total, title);
+
+      if (exportBtn) {
+        exportBtn.onmouseenter = () => { exportBtn.style.background = '#10b981'; exportBtn.style.color = '#fff'; };
+        exportBtn.onmouseleave = () => { exportBtn.style.background = 'rgba(16, 185, 129, 0.08)'; exportBtn.style.color = '#10b981'; };
+
+        exportBtn.onclick = () => {
+          const visibleSelected = getVisibleSelectedSources(panel);
+          if (visibleSelected.length === 0) {
+            alert('请先勾选需要导出的可见来源。');
+            return;
+          }
+
+          let md = `# NotebookLM Sources Export\n\n`;
+          visibleSelected.forEach((s, idx) => {
+            md += `${idx + 1}. [${s.title}] (${s.icon})\n`;
           });
-        } catch (err) {
-          console.error(LOG, '删除时遇到错误:', err);
-          alert('部分删除失败，请刷新网页重试。');
-        } finally {
-          hideFloatingProgress();
-        }
-      };
 
-      if (renameBtn) {
-        renameBtn.onclick = async () => {
-        const visibleSelected = getVisibleSelectedSources(panel);
-        if (visibleSelected.length === 0) {
-          alert('请先勾选需要重命名的可见来源。');
-          return;
-        }
+          navigator.clipboard.writeText(md).then(() => {
+            showToast(`✓ 已成功导出 ${visibleSelected.length} 个来源并复制到剪贴板`);
+          }).catch(err => {
+            console.error(LOG, '复制到剪贴板失败:', err);
+            alert('复制失败，请在控制台查看输出。');
+            console.log(md);
+          });
+        };
+      }
 
-        const selectedTitles = visibleSelected.map(s => s.title);
-        showBatchRenameModal(selectedTitles, async (renameTasks) => {
-          const validTasks = renameTasks.filter(t => t.oldTitle !== t.newTitle);
-          if (validTasks.length === 0) return;
+      if (mergeBtn) {
+        mergeBtn.onmouseenter = () => { mergeBtn.style.background = '#8b5cf6'; mergeBtn.style.color = '#fff'; };
+        mergeBtn.onmouseleave = () => { mergeBtn.style.background = 'rgba(139, 92, 246, 0.08)'; mergeBtn.style.color = '#8b5cf6'; };
 
-          showFloatingProgress(0, validTasks.length, '准备重命名来源...', 'direct');
+        mergeBtn.onclick = async () => {
+          const visibleSelected = getVisibleSelectedSources(panel);
+          if (visibleSelected.length < 2) {
+            alert('请至少勾选 2 个可见来源进行合并。');
+            return;
+          }
+
+          showFloatingProgress(0, visibleSelected.length, '准备提取来源内容...', 'direct');
+          const mergedContents = [];
 
           try {
-            let successCount = 0;
-            for (let i = 0; i < validTasks.length; i++) {
-              const { oldTitle, newTitle } = validTasks[i];
-              showFloatingProgress(i + 1, validTasks.length, `正在重命名 (${i + 1}/${validTasks.length}): ${oldTitle} -> ${newTitle}`, 'direct');
-
-              const ok = await renameSource(panel, oldTitle, newTitle);
-              if (ok) successCount++;
+            for (let i = 0; i < visibleSelected.length; i++) {
+              const src = visibleSelected[i];
+              showFloatingProgress(i + 1, visibleSelected.length, `正在提取 (${i + 1}/${visibleSelected.length}): ${src.title}`, 'direct');
+              const content = await fetchSingleSourceContent(panel, src.title);
+              mergedContents.push({ 
+                title: src.title, 
+                content: content || `[无法提取内容: ${src.title}]` 
+              });
             }
-            showToast(`✓ 成功重命名了 ${successCount} 个来源`);
           } catch (err) {
-            console.error(LOG, '重命名出错:', err);
-            alert('部分重命名失败，请刷新网页重试。');
-          } finally {
-            // 给最后一个重命名的异步 API 响应及动画淡出留出足额安全稳定时间
-            await new Promise(r => setTimeout(r, 500));
+            console.error(LOG, '合并提取内容出错:', err);
+            alert('提取内容失败，请刷新重试。');
             hideFloatingProgress();
             await navigateBackToSourceList();
+            return;
           }
-        });
-      }
 
-      exportBtn.onclick = () => {
-        const visibleSelected = getVisibleSelectedSources(panel);
-        if (visibleSelected.length === 0) {
-          alert('请先勾选需要导出的可见来源。');
-          return;
-        }
-
-        let md = `# NotebookLM Sources Export\n\n`;
-        visibleSelected.forEach((s, idx) => {
-          md += `${idx + 1}. [${s.title}] (${s.icon})\n`;
-        });
-
-        navigator.clipboard.writeText(md).then(() => {
-          showToast(`✓ 已成功导出 ${visibleSelected.length} 个来源并复制到剪贴板`);
-        }).catch(err => {
-          console.error(LOG, '复制到剪贴板失败:', err);
-          alert('复制失败，请在控制台查看输出。');
-          console.log(md);
-        });
-      };
-
-      mergeBtn.onclick = async () => {
-        const visibleSelected = getVisibleSelectedSources(panel);
-        if (visibleSelected.length < 2) {
-          alert('请至少勾选 2 个可见来源进行合并。');
-          return;
-        }
-
-        showFloatingProgress(0, visibleSelected.length, '准备提取来源内容...', 'direct');
-        const mergedContents = [];
-
-        try {
-          for (let i = 0; i < visibleSelected.length; i++) {
-            const src = visibleSelected[i];
-            showFloatingProgress(i + 1, visibleSelected.length, `正在提取 (${i + 1}/${visibleSelected.length}): ${src.title}`, 'direct');
-            const content = await fetchSingleSourceContent(panel, src.title);
-            mergedContents.push({ 
-              title: src.title, 
-              content: content || `[无法提取内容: ${src.title}]` 
-            });
-          }
-        } catch (err) {
-          console.error(LOG, '合并提取内容出错:', err);
-          alert('提取内容失败，请刷新重试。');
           hideFloatingProgress();
           await navigateBackToSourceList();
-          return;
-        }
-
-        hideFloatingProgress();
-        await navigateBackToSourceList();
-        showMergeConfirmDialog(panel, visibleSelected, mergedContents);
-      };
+          showMergeConfirmDialog(panel, visibleSelected, mergedContents);
+        };
+      }
     }
 
     // 2.3 独立且按需注入本地侧边栏搜索框（插在“添加来源”按钮行的上方，用于本地过滤文件）
@@ -3096,27 +3119,28 @@ NLM.BatchDelete = (() => {
 
     // 6. 监听侧边栏宽度，折叠状态下自动隐去工具栏和筛选搜索框，防止重叠和遮挡原生折叠/展开按钮
     if (typeof ResizeObserver !== 'undefined' && panel) {
-      const observer = new ResizeObserver(entries => {
-        for (const entry of entries) {
-          const width = entry.contentRect.width;
-          const searchContainer = panel.querySelector('.nlm-sidebar-search-container');
-          
-          if (width > 0 && width < 150) {
-            if (toolbar) toolbar.style.setProperty('display', 'none', 'important');
-            if (searchContainer) searchContainer.style.setProperty('display', 'none', 'important');
-          } else {
-            if (toolbar) toolbar.style.setProperty('display', 'inline-flex', 'important');
-            if (searchContainer) searchContainer.style.setProperty('display', 'block', 'important');
+      if (!panel._nlmResizeObserved) {
+        panel._nlmResizeObserved = true;
+        const observer = new ResizeObserver(entries => {
+          for (const entry of entries) {
+            const width = entry.contentRect.width;
+            const currentToolbar = document.querySelector('.nlm-sidebar-actions-toolbar');
+            const searchContainer = panel.querySelector('.nlm-sidebar-search-container');
+            
+            if (width > 0 && width < 150) {
+              if (currentToolbar) currentToolbar.classList.add('nlm-hidden-collapsed');
+              if (searchContainer) searchContainer.classList.add('nlm-hidden-collapsed');
+            } else if (width >= 150) {
+              if (currentToolbar) currentToolbar.classList.remove('nlm-hidden-collapsed');
+              if (searchContainer) searchContainer.classList.remove('nlm-hidden-collapsed');
+            }
           }
-        }
-      });
-      observer.observe(panel);
+        });
+        observer.observe(panel);
+      }
     }
   }
 
-  /**
-   * 应用侧边栏搜索过滤
-   */
   function applySidebarFilters(panel, q) {
     const cards = findSourceItems(panel);
     cards.forEach(card => {
@@ -3256,6 +3280,7 @@ NLM.BatchDelete = (() => {
     if (!panel) return;
 
     injectSidebarEnhancements(panel);
+    injectDeleteButton(panel);
   }
 
   /**

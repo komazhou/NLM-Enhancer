@@ -4769,3 +4769,8 @@ body.nlm-studio-expanded .nlm-source-cite-trigger {
   color: #e8eaed;
 }
 
+/* 侧边栏折叠响应式隐藏辅助类 */
+.nlm-hidden-collapsed {
+  display: none !important;
+}
+
