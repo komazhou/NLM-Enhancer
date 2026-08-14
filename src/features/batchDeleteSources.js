@@ -2907,8 +2907,9 @@ NLM.BatchDelete = (() => {
   }
 
   function injectSidebarEnhancements(panel) {
-    // 1. 寻找原生的“收起来源面板”按钮作为注入锚点
-    const collapseBtn = document.querySelector('.toggle-source-panel-button, button[aria-label*="收起"], button[aria-label*="Collapse"], button[mattooltip*="收起"], button[mattooltip*="Collapse"]');
+    // 1. 寻找原生的“收起来源面板”按钮作为注入锚点 (必须在当前 panel 内部或其直接父级查找，绝不能全局乱定位！)
+    const collapseBtn = panel.querySelector('.toggle-source-panel-button, button[aria-label*="收起"], button[aria-label*="Collapse"], button[mattooltip*="收起"], button[mattooltip*="Collapse"]') ||
+                        panel.parentElement?.querySelector('.toggle-source-panel-button, button[aria-label*="收起"], button[aria-label*="Collapse"], button[mattooltip*="收起"], button[mattooltip*="Collapse"]');
     
     // 2. 独立注入平铺动作小按钮的工具栏 (全局唯一检测)
     let toolbar = document.querySelector('.nlm-sidebar-actions-toolbar');
@@ -2949,13 +2950,18 @@ NLM.BatchDelete = (() => {
         </button>
       `;
 
+      // 每次扫描挂载时均清除折叠隐藏类，保证正常显现
+      toolbar.classList.remove('nlm-hidden-collapsed');
+
       let injected = false;
       if (collapseBtn && collapseBtn.parentElement) {
         const collapseContainer = collapseBtn.parentElement;
         collapseContainer.style.display = 'inline-flex';
         collapseContainer.style.alignItems = 'center';
         collapseContainer.style.gap = '4px';
-        collapseContainer.insertBefore(toolbar, collapseBtn);
+        if (toolbar.parentElement !== collapseContainer) {
+          collapseContainer.insertBefore(toolbar, collapseBtn);
+        }
         injected = true;
       }
 
@@ -2968,13 +2974,22 @@ NLM.BatchDelete = (() => {
             toolbar.style.margin = '10px 0';
             toolbar.style.width = '100%';
             toolbar.style.justifyContent = 'space-around';
-            if (buttonRow.nextSibling) {
-              buttonRow.parentNode.insertBefore(toolbar, buttonRow.nextSibling);
-            } else {
-              buttonRow.parentNode.appendChild(toolbar);
+            if (toolbar.parentElement !== buttonRow.parentNode) {
+              if (buttonRow.nextSibling) {
+                buttonRow.parentNode.insertBefore(toolbar, buttonRow.nextSibling);
+              } else {
+                buttonRow.parentNode.appendChild(toolbar);
+              }
             }
+            injected = true;
           }
         }
+      }
+
+      // 如果连安全兜底都找不到挂载位置，从 DOM 中物理清除以绝后患
+      if (!injected) {
+        toolbar.remove();
+        return;
       }
 
       // 3. 绑定 Hover 渐变效果与单一 onclick 事件
@@ -3277,7 +3292,20 @@ NLM.BatchDelete = (() => {
    */
   function scanAndInject() {
     const panel = findPanelContainer();
-    if (!panel) return;
+    
+    // 关键点：若 panel 不存在，或者其处于折叠收起状态(offsetWidth === 0)
+    if (!panel || panel.offsetWidth === 0) {
+      // 必须立刻从页面上移除所有的快捷工具栏和弹窗入口按钮，杜绝漂移和污染 Studio 面板
+      const oldToolbar = document.querySelector('.nlm-sidebar-actions-toolbar');
+      if (oldToolbar) oldToolbar.remove();
+      
+      const oldDeleteBtn = document.querySelector('.nlm-delete-sources-btn');
+      if (oldDeleteBtn) oldDeleteBtn.remove();
+      
+      const oldSearchContainer = document.querySelector('.nlm-sidebar-search-container');
+      if (oldSearchContainer) oldSearchContainer.remove();
+      return;
+    }
 
     injectSidebarEnhancements(panel);
     injectDeleteButton(panel);
