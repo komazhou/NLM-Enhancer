@@ -3308,7 +3308,10 @@ NLM.BatchDelete = (() => {
     }
 
     injectSidebarEnhancements(panel);
-    injectDeleteButton(panel);
+    
+    // 用户要求此大弹窗图标按钮无需展现，故不执行注入，且执行物理清除以绝后患
+    const oldDeleteBtn = document.querySelector('.nlm-delete-sources-btn');
+    if (oldDeleteBtn) oldDeleteBtn.remove();
   }
 
   /**
