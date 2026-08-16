@@ -281,7 +281,7 @@ NLM.Export = (() => {
     a.href = URL.createObjectURL(blob); 
     
     const date = new Date().toISOString().slice(0, 10);
-    const safeFilename = title.replace(/[^a-zA-Z0-9\u4e00-\u9fff]/g, '_').slice(0, 50);
+    const safeFilename = title.replace(/[^a-zA-Z0-9\u4e00-\u9fff-_]/g, '_').slice(0, 80);
     a.download = `${safeFilename}_${date}.md`; 
     a.click();
   }
@@ -354,7 +354,7 @@ NLM.Export = (() => {
     a.href = URL.createObjectURL(blob);
     
     const date = new Date().toISOString().slice(0, 10);
-    const safeFilename = currentTitle.replace(/[^a-zA-Z0-9\u4e00-\u9fff]/g, '_').slice(0, 50);
+    const safeFilename = currentTitle.replace(/[^a-zA-Z0-9\u4e00-\u9fff-_]/g, '_').slice(0, 80);
     a.download = `${safeFilename}_${date}.doc`;
     a.click();
   }
@@ -659,7 +659,8 @@ NLM.Export = (() => {
       }
     }
     
-    const defaultTitle = notebookTitle || NLM.i18n.get('exportDefaultTitle');
+    const cleanNotebookTitle = (notebookTitle || NLM.i18n.get('exportDefaultTitle') || '未命名笔记本').trim();
+    const defaultTitle = cleanNotebookTitle.startsWith('GNB对话-') ? cleanNotebookTitle : `GNB对话-${cleanNotebookTitle}`;
     const date = new Date().toISOString().slice(0, 10);
     
     let html = `
@@ -1139,8 +1140,9 @@ NLM.Export = (() => {
       }
     }
     
-    // 初始预览标题：笔记本名称 + 知识购物车
-    const defaultTitle = `${notebookTitle} - ${NLM.i18n.get('cartPanelTitle')}`;
+    // 初始预览标题：GNB暂存-笔记本名称
+    const cleanNotebookTitle = (notebookTitle || NLM.i18n.get('exportDefaultTitle') || '未命名笔记本').trim();
+    const defaultTitle = cleanNotebookTitle.startsWith('GNB暂存-') ? cleanNotebookTitle : `GNB暂存-${cleanNotebookTitle}`;
     
     let html = `
       <!DOCTYPE html>
