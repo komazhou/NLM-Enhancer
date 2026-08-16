@@ -102,34 +102,57 @@ NLM.BatchDelete = (() => {
   }
 
   /**
-   * 强力模拟点击：分发完整的 mousedown/mouseup/click 事件，确保 100% 触发 Angular/React 的事件处理器
+   * 强力模拟点击：分发真实单次点击与变更事件，防止双击翻转抵消
    */
   function simulateClick(element) {
     if (!element) return;
     
-    // 优先定位内部的 input 元素，如果存在，则仅对 input 元素分发点击，避免双击抵消
+    // 优先定位内部的 input 元素，如果存在，则对 input 元素触发单次点击
     const input = element.querySelector('input') || (element.tagName === 'INPUT' ? element : null);
     const target = input || element;
     
+    // 触发真实单次点击（绝对不要再次 dispatchEvent click 导致二次翻转）
     target.click();
     
-    const events = ['mousedown', 'mouseup', 'click'];
-    events.forEach(eventType => {
-      const ev = new MouseEvent(eventType, {
-        bubbles: true,
-        cancelable: true,
-        view: window
-      });
-      target.dispatchEvent(ev);
-    });
-
-    // 强行分发 change 和 input 事件，确保 Angular 变化检测触发状态修改！
+    // 补充分发 change 与 input 事件确保 Angular 状态同步
     target.dispatchEvent(new Event('change', { bubbles: true }));
     target.dispatchEvent(new Event('input', { bubbles: true }));
     
-    // 如果 target 是 input，且 element 是它的容器，也给容器分发一下 change
     if (input && element !== input) {
       element.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  /**
+   * 取消指定卡片的复选框勾选，并确保 Angular 响应状态更新
+   */
+  function uncheckCardCheckbox(card) {
+    if (!card) return;
+    const cb = card.querySelector('mat-checkbox');
+    if (!cb) return;
+
+    const input = cb.querySelector('input') || (cb.tagName === 'INPUT' ? cb : null);
+    const isChecked = cb.classList.contains('mat-mdc-checkbox-checked') || 
+                      cb.classList.contains('mat-checkbox-checked') || 
+                      (input && input.checked);
+    
+    if (!isChecked) return; // 已经未勾选，无需多余操作
+
+    const isHidden = card.classList.contains('nlm-source-hidden');
+    if (isHidden) {
+      card.classList.remove('nlm-source-hidden');
+    }
+
+    if (input) {
+      input.click();
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    } else {
+      cb.click();
+      cb.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    if (isHidden) {
+      card.classList.add('nlm-source-hidden');
     }
   }
 
@@ -139,16 +162,7 @@ NLM.BatchDelete = (() => {
    */
   function simulateClickOnHidden(card, cb) {
     if (!cb) return;
-    const isHidden = card && card.classList.contains('nlm-source-hidden');
-    if (isHidden) {
-      card.classList.remove('nlm-source-hidden');
-    }
-
-    simulateClick(cb);
-
-    if (isHidden) {
-      card.classList.add('nlm-source-hidden');
-    }
+    uncheckCardCheckbox(card);
   }
 
   /**
@@ -3160,15 +3174,12 @@ NLM.BatchDelete = (() => {
     const cards = findSourceItems(panel);
     cards.forEach(card => {
       const title = extractSourceTitle(card).toLowerCase();
-      if (title.includes(q)) {
+      if (!q || title.includes(q)) {
         card.classList.remove('nlm-source-hidden');
       } else {
         card.classList.add('nlm-source-hidden');
         // 关键逻辑：取消被过滤卡片的勾选状态，以同步 NotebookLM 对话引用状态
-        const cb = card.querySelector('mat-checkbox');
-        if (cb && (cb.classList.contains('mat-mdc-checkbox-checked') || cb.querySelector('input')?.checked)) {
-          simulateClickOnHidden(card, cb);
-        }
+        uncheckCardCheckbox(card);
       }
     });
   }
@@ -3233,11 +3244,7 @@ NLM.BatchDelete = (() => {
           const cards = findSourceItems(panel);
           cards.forEach(card => {
             if (card.classList.contains('nlm-source-hidden') || card.style.display === 'none') {
-              const cb = card.querySelector('mat-checkbox');
-              const cbChecked = cb && (cb.classList.contains('mat-mdc-checkbox-checked') || cb.querySelector('input')?.checked);
-              if (cbChecked) {
-                simulateClickOnHidden(card, cb);
-              }
+              uncheckCardCheckbox(card);
             }
           });
         }
