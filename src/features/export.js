@@ -500,6 +500,12 @@ NLM.Export = (() => {
       return;
     }
 
+    // 智能分支：如果已处于全量加载状态 (状态为 1)，直接秒开导出预览，无需重复回溯加载
+    if (window.__NLM_IS_FULLY_LOADED) {
+      openExportPreview();
+      return;
+    }
+
     const scrollContainer = findChatScrollContainer();
     if (!scrollContainer) {
       // 找不到滚动容器，直接降级到常规导出
