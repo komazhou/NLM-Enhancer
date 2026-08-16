@@ -1073,5 +1073,14 @@
   },
   "exportPreloadCancel": {
     "message": "取消"
+  },
+  "navScrollToTop": {
+    "message": "滚动到顶部（加载前序历史）"
+  },
+  "navSearchQuestions": {
+    "message": "搜索定位历史提问"
+  },
+  "navScrollToBottom": {
+    "message": "滚动到底部（最新消息）"
   }
 }

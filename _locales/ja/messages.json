@@ -980,5 +980,14 @@
   },
   "exportPreloadCancel": {
     "message": "キャンセル"
+  },
+  "navScrollToTop": {
+    "message": "一番上へスクロール（履歴を読み込む）"
+  },
+  "navSearchQuestions": {
+    "message": "質問を検索してジャンプ"
+  },
+  "navScrollToBottom": {
+    "message": "一番下へスクロール"
   }
 }

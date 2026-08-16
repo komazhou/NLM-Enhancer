@@ -1084,5 +1084,14 @@
   },
   "exportPreloadCancel": {
     "message": "Cancel"
+  },
+  "navScrollToTop": {
+    "message": "Scroll to Top & Load"
+  },
+  "navSearchQuestions": {
+    "message": "Search Questions"
+  },
+  "navScrollToBottom": {
+    "message": "Scroll to Bottom"
   }
 }

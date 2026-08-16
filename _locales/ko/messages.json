@@ -980,5 +980,14 @@
   },
   "exportPreloadCancel": {
     "message": "취소"
+  },
+  "navScrollToTop": {
+    "message": "맨 위로 스크롤 (이전 기록 로드)"
+  },
+  "navSearchQuestions": {
+    "message": "질문 검색 및 이동"
+  },
+  "navScrollToBottom": {
+    "message": "맨 아래로 스크롤"
   }
 }

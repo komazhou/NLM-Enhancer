@@ -918,35 +918,75 @@ mjx-container:hover::after,
 }
 
 
-/* === 鎻愰棶鎼滅储鍔熻兘 === */
-.nlm-timeline-search-trigger {
+/* === 提问搜索与快捷导航工具栏 (到顶加载、搜索定位、到底) === */
+.nlm-chat-nav-toolbar {
   position: fixed;
   z-index: 99992;
-  width: 32px;
-  height: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: rgba(32, 33, 36, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  transform: translateY(-50%);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  user-select: none;
+}
+
+body.nlm-studio-expanded .nlm-chat-nav-toolbar {
+  display: none !important;
+}
+
+.nlm-chat-nav-btn {
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(40, 40, 40, 0.6);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: none;
   border-radius: 6px;
+  background: transparent;
   color: #8ab4f8;
   cursor: pointer;
-  transition: all 0.2s ease;
-  transform: translateY(-50%);
+  padding: 0;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
 }
 
-.nlm-timeline-search-trigger:hover {
-  background: rgba(60, 60, 60, 0.9);
-  color: #fff;
-  box-shadow: 0 0 12px rgba(138, 180, 248, 0.3);
+.nlm-chat-nav-btn:hover {
+  background: rgba(138, 180, 248, 0.16);
+  color: #ffffff;
+  transform: scale(1.06);
 }
 
-.nlm-timeline-search-trigger svg {
-  width: 18px;
-  height: 18px;
+.nlm-chat-nav-btn:active {
+  transform: scale(0.94);
+}
+
+.nlm-chat-nav-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+@media (prefers-color-scheme: light) {
+  .nlm-chat-nav-toolbar {
+    background: rgba(255, 255, 255, 0.88);
+    border-color: rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  }
+  .nlm-chat-nav-btn {
+    color: #1a73e8;
+  }
+  .nlm-chat-nav-btn:hover {
+    background: rgba(26, 115, 232, 0.1);
+    color: #1557b0;
+  }
 }
 
 .nlm-timeline-search-panel {

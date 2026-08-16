@@ -980,5 +980,14 @@
   },
   "exportPreloadCancel": {
     "message": "Cancelar"
+  },
+  "navScrollToTop": {
+    "message": "Ir al inicio y cargar historial"
+  },
+  "navSearchQuestions": {
+    "message": "Buscar preguntas"
+  },
+  "navScrollToBottom": {
+    "message": "Ir al final"
   }
 }
