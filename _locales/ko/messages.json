@@ -989,5 +989,8 @@
   },
   "navScrollToBottom": {
     "message": "맨 아래로 스크롤"
+  },
+  "titleEditHint": {
+    "message": "제목을 클릭하여 직접 수정할 수 있습니다"
   }
 }

@@ -281,7 +281,7 @@ NLM.Export = (() => {
     a.href = URL.createObjectURL(blob); 
     
     const date = new Date().toISOString().slice(0, 10);
-    const safeFilename = title.replace(/[^a-zA-Z0-9\u4e00-\u9fff-_]/g, '_').slice(0, 80);
+    const safeFilename = title.replace(/[^a-zA-Z0-9\u4e00-\u9fff-_（）()\[\]【】]/g, '_').slice(0, 80);
     a.download = `${safeFilename}_${date}.md`; 
     a.click();
   }
@@ -354,7 +354,7 @@ NLM.Export = (() => {
     a.href = URL.createObjectURL(blob);
     
     const date = new Date().toISOString().slice(0, 10);
-    const safeFilename = currentTitle.replace(/[^a-zA-Z0-9\u4e00-\u9fff-_]/g, '_').slice(0, 80);
+    const safeFilename = currentTitle.replace(/[^a-zA-Z0-9\u4e00-\u9fff-_（）()\[\]【】]/g, '_').slice(0, 80);
     a.download = `${safeFilename}_${date}.doc`;
     a.click();
   }
@@ -660,7 +660,7 @@ NLM.Export = (() => {
     }
     
     const cleanNotebookTitle = (notebookTitle || NLM.i18n.get('exportDefaultTitle') || '未命名笔记本').trim();
-    const defaultTitle = cleanNotebookTitle.startsWith('GNB对话-') ? cleanNotebookTitle : `GNB对话-${cleanNotebookTitle}`;
+    const defaultTitle = (cleanNotebookTitle.startsWith('（GNB对话）') || cleanNotebookTitle.startsWith('GNB对话-')) ? cleanNotebookTitle : `（GNB对话）${cleanNotebookTitle}`;
     const date = new Date().toISOString().slice(0, 10);
     
     let html = `
@@ -685,9 +685,12 @@ NLM.Export = (() => {
             .btn-add-source:hover { background: #b2f5ea; }
             
             .preview-container { max-width: 850px; margin: 30px auto; background: #fff; padding: 50px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-radius: 8px; position: relative; }
-            h1 { text-align: center; font-size: 24px; margin-bottom: 8px; font-weight: 700; border-radius: 4px; padding: 4px; transition: background 0.2s; outline: none; }
-            h1[contenteditable="true"]:hover { background: #f1f3f4; cursor: text; }
-            h1[contenteditable="true"]:focus { background: #fff; box-shadow: 0 0 0 2px #1a73e8; }
+            .title-header-wrapper { display: flex; flex-direction: column; align-items: center; margin-bottom: 6px; }
+            .title-edit-hint { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; color: #1a73e8; background: rgba(26, 115, 232, 0.08); padding: 3px 10px; border-radius: 12px; margin-bottom: 6px; user-select: none; cursor: pointer; transition: all 0.2s ease; border: 1px dashed rgba(26, 115, 232, 0.35); }
+            .title-edit-hint:hover { background: rgba(26, 115, 232, 0.15); border-color: #1a73e8; transform: translateY(-1px); }
+            h1#editableTitle { text-align: center; font-size: 24px; margin: 0; font-weight: 700; border-radius: 6px; padding: 4px 12px; border-bottom: 2px dashed rgba(26, 115, 232, 0.3); transition: all 0.2s ease; outline: none; cursor: text; }
+            h1#editableTitle:hover { background: rgba(26, 115, 232, 0.04); border-bottom-color: #1a73e8; }
+            h1#editableTitle:focus { background: #fff; box-shadow: 0 0 0 2px #1a73e8; border-bottom-color: transparent; }
             .meta { text-align: center; color: #70757a; font-size: 13px; margin-bottom: 50px; }
             
             .msg-pair { position: relative; margin-bottom: 20px; border-radius: 12px; transition: background 0.2s; }
@@ -790,7 +793,16 @@ NLM.Export = (() => {
               <button class="btn-pdf" id="downloadPdfBtn">${NLM.i18n.get('btnSavePdf')}</button>
             </div>
           <div class="preview-container">
-            <h1 id="editableTitle" contenteditable="true" title="${NLM.i18n.get('clickToEditTitle')}">${defaultTitle}</h1>
+            <div class="title-header-wrapper">
+              <div class="title-edit-hint" id="titleEditHint" title="${NLM.i18n.get('titleEditHint') || '点击可直接手动修改'}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                <span>${NLM.i18n.get('titleEditHint') || '点击标题可直接手动修改'}</span>
+              </div>
+              <h1 id="editableTitle" contenteditable="true" spellcheck="false" title="${NLM.i18n.get('titleEditHint') || '点击可直接手动修改'}">${defaultTitle}</h1>
+            </div>
             <div class="meta">${NLM.i18n.get('exportTime', [new Date().toLocaleString()])}</div>
             ${sourcesHtml}
             <div id="messages-container">
@@ -825,6 +837,21 @@ NLM.Export = (() => {
     win.document.write(html.trim());
     win.document.close();
     const doc = win.document;
+
+    const titleHint = doc.getElementById('titleEditHint');
+    const titleEl = doc.getElementById('editableTitle');
+    if (titleHint && titleEl) {
+      titleHint.addEventListener('click', () => {
+        titleEl.focus();
+        try {
+          const range = doc.createRange();
+          range.selectNodeContents(titleEl);
+          const sel = win.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        } catch (_) {}
+      });
+    }
 
     const pdfBtn = doc.getElementById('downloadPdfBtn');
     if (pdfBtn) {
@@ -1142,7 +1169,7 @@ NLM.Export = (() => {
     
     // 初始预览标题：GNB暂存-笔记本名称
     const cleanNotebookTitle = (notebookTitle || NLM.i18n.get('exportDefaultTitle') || '未命名笔记本').trim();
-    const defaultTitle = cleanNotebookTitle.startsWith('GNB暂存-') ? cleanNotebookTitle : `GNB暂存-${cleanNotebookTitle}`;
+    const defaultTitle = (cleanNotebookTitle.startsWith('（GNB暂存）') || cleanNotebookTitle.startsWith('GNB暂存-')) ? cleanNotebookTitle : `（GNB暂存）${cleanNotebookTitle}`;
     
     let html = `
       <!DOCTYPE html>
@@ -1793,7 +1820,7 @@ NLM.Export = (() => {
     const a = doc.createElement('a'); 
     a.href = URL.createObjectURL(blob); 
     const date = new Date().toISOString().slice(0, 10);
-    const safeFilename = title.replace(/[^a-zA-Z0-9\u4e00-\u9fff]/g, '_').slice(0, 50);
+    const safeFilename = title.replace(/[^a-zA-Z0-9\u4e00-\u9fff-_（）()\[\]【】]/g, '_').slice(0, 80);
     a.download = `${safeFilename}_${date}.md`; 
     a.click();
   }
@@ -1832,7 +1859,7 @@ NLM.Export = (() => {
     const a = doc.createElement('a');
     a.href = URL.createObjectURL(blob);
     const date = new Date().toISOString().slice(0, 10);
-    const safeFilename = currentTitle.replace(/[^a-zA-Z0-9\u4e00-\u9fff]/g, '_').slice(0, 50);
+    const safeFilename = currentTitle.replace(/[^a-zA-Z0-9\u4e00-\u9fff-_（）()\[\]【】]/g, '_').slice(0, 80);
     a.download = `${safeFilename}_${date}.doc`;
     a.click();
   }

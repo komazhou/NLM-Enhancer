@@ -1093,5 +1093,8 @@
   },
   "navScrollToBottom": {
     "message": "Scroll to Bottom"
+  },
+  "titleEditHint": {
+    "message": "Click title to edit"
   }
 }

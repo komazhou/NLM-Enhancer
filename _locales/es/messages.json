@@ -989,5 +989,8 @@
   },
   "navScrollToBottom": {
     "message": "Ir al final"
+  },
+  "titleEditHint": {
+    "message": "Haz clic en el título para editar"
   }
 }

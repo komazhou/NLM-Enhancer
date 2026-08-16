@@ -989,5 +989,8 @@
   },
   "navScrollToBottom": {
     "message": "一番下へスクロール"
+  },
+  "titleEditHint": {
+    "message": "クリックしてタイトルを編集"
   }
 }

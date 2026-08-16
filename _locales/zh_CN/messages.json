@@ -1082,5 +1082,8 @@
   },
   "navScrollToBottom": {
     "message": "滚动到底部（最新消息）"
+  },
+  "titleEditHint": {
+    "message": "点击标题可直接手动修改"
   }
 }
