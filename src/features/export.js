@@ -583,6 +583,8 @@ NLM.Export = (() => {
 
       if (isAborted) return;
 
+      window.__NLM_IS_FULLY_LOADED = true;
+
       // 回归原有滚动位置
       try {
         scrollContainer.scrollTop = originalScrollTop;

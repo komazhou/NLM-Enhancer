@@ -982,12 +982,15 @@
     "message": "滾動到頂部（載入前序歷史）"
   },
   "navSearchQuestions": {
-    "message": "搜尋定位歷史提問"
+    "message": "搜尋對話記錄"
   },
   "navScrollToBottom": {
     "message": "滾動到底部（最新消息）"
   },
   "titleEditHint": {
     "message": "點擊標題可直接手動修改"
+  },
+  "searchHistoryPlaceholder": {
+    "message": "搜尋全部對話內容(提問與回答)..."
   }
 }

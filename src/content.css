@@ -1063,21 +1063,39 @@ body.nlm-studio-expanded .nlm-chat-nav-toolbar {
 
 .nlm-search-item-num {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.45);
   font-family: monospace;
-  width: 16px;
-  text-align: right;
+  flex-shrink: 0;
+  min-width: 36px;
+  text-align: left;
   margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.nlm-search-item.nlm-search-user .nlm-search-item-text {
+  color: #8ab4f8;
+  font-weight: 500;
+}
+
+.nlm-search-item.nlm-search-model {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.nlm-search-item.nlm-search-model .nlm-search-item-text {
+  color: #bdc1c6;
 }
 
 .nlm-search-item-text {
   font-size: 13px;
-  color: #e8eaed;
   line-height: 1.4;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
   line-clamp: 2;
   -webkit-box-orient: vertical;
 }

@@ -985,12 +985,15 @@
     "message": "Ir al inicio y cargar historial"
   },
   "navSearchQuestions": {
-    "message": "Buscar preguntas"
+    "message": "Buscar en la conversación"
   },
   "navScrollToBottom": {
     "message": "Ir al final"
   },
   "titleEditHint": {
     "message": "Haz clic en el título para editar"
+  },
+  "searchHistoryPlaceholder": {
+    "message": "Buscar preguntas y respuestas..."
   }
 }

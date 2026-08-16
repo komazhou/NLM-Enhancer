@@ -1089,12 +1089,15 @@
     "message": "Scroll to Top & Load"
   },
   "navSearchQuestions": {
-    "message": "Search Questions"
+    "message": "Search Conversation"
   },
   "navScrollToBottom": {
     "message": "Scroll to Bottom"
   },
   "titleEditHint": {
     "message": "Click title to edit"
+  },
+  "searchHistoryPlaceholder": {
+    "message": "Search conversation (questions & answers)..."
   }
 }

@@ -985,12 +985,15 @@
     "message": "一番上へスクロール（履歴を読み込む）"
   },
   "navSearchQuestions": {
-    "message": "質問を検索してジャンプ"
+    "message": "会話履歴を検索"
   },
   "navScrollToBottom": {
     "message": "一番下へスクロール"
   },
   "titleEditHint": {
     "message": "クリックしてタイトルを編集"
+  },
+  "searchHistoryPlaceholder": {
+    "message": "会話内容（質問と回答）を検索..."
   }
 }
