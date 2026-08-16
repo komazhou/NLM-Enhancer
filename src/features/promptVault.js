@@ -219,6 +219,20 @@ NLM.PromptVault = (() => {
     if (panel && !panel.contains(e.target) && e.target !== triggerBtn) closePanel();
   }
 
+  function renderInlineTags(tags, title) {
+    if (!tags || !tags.length) return '';
+    const validTags = tags.filter(t => {
+      if (!t) return false;
+      const trimmed = t.trim();
+      if (!trimmed) return false;
+      // 过滤掉纯单个 emoji 且与标题重复的标签
+      if (trimmed.length <= 2 && title.includes(trimmed)) return false;
+      return true;
+    });
+    if (!validTags.length) return '';
+    return `<div class="nlm-prompt-item-tags">${validTags.map(t => `<span class="nlm-tag">${t}</span>`).join('')}</div>`;
+  }
+
   function refreshList() {
     const listContainer = panel.querySelector('.nlm-prompt-list');
     if (!listContainer) return;
@@ -242,12 +256,14 @@ NLM.PromptVault = (() => {
       ${filtered.map(p => `
         <div class="nlm-prompt-item" data-id="${p.id}">
           <div class="nlm-prompt-item-main">
-            <div class="nlm-prompt-item-title">
-              ${p.isPinned ? '<span class="nlm-pin-icon">📌</span>' : ''}
-              <span class="nlm-title-text">${p.title}</span>
+            <div class="nlm-prompt-item-title-row">
+              <div class="nlm-prompt-item-title">
+                ${p.isPinned ? '<span class="nlm-pin-icon" title="已置顶">📌</span>' : ''}
+                <span class="nlm-title-text">${p.title}</span>
+              </div>
+              ${viewMode !== 'compact' ? renderInlineTags(p.tags, p.title) : ''}
             </div>
-            ${viewMode !== 'compact' ? `<div class="nlm-prompt-item-tags">${(p.tags || []).map(t => `<span class="nlm-tag">${t}</span>`).join('')}</div>` : ''}
-            ${viewMode !== 'compact' ? `<div class="nlm-prompt-item-preview">${p.text.substring(0, viewMode === 'grid' ? 100 : 60)}${p.text.length > 60 ? '...' : ''}</div>` : ''}
+            ${viewMode !== 'compact' ? `<div class="nlm-prompt-item-preview">${p.text.substring(0, viewMode === 'grid' ? 100 : 70)}${p.text.length > 70 ? '...' : ''}</div>` : ''}
           </div>
           <div class="nlm-prompt-item-actions">
             <button class="nlm-action-pin" title="${p.isPinned ? NLM.i18n.get('btnUnpin') : NLM.i18n.get('btnPin')}">${p.isPinned ? '📍' : '📌'}</button>

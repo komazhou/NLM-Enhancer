@@ -3554,50 +3554,113 @@ body.nlm-bulk-deleting-in-progress .cdk-overlay-pane {
   }
 }
 
-/* 7. 细节卡片微调 (提示词卡片与查重卡片) */
+/* 7. 细节卡片微调 (提示词卡片与查重卡片 - 极致紧凑现代设计) */
+.nlm-prompt-item-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
 .nlm-prompt-item,
 .nlm-dup-group-item {
-  border-radius: 12px !important;
-  transition: all 0.2s ease !important;
-  border: 1px solid rgba(0, 0, 0, 0.04) !important;
-  background: rgba(255, 255, 255, 0.4) !important;
-  margin-bottom: 8px !important;
+  border-radius: 9px !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+  background: rgba(255, 255, 255, 0.5) !important;
+  margin-bottom: 4px !important;
+  padding: 8px 12px !important;
 }
 
 .nlm-prompt-item:hover,
 .nlm-dup-group-item:hover {
-  background: rgba(255, 255, 255, 0.8) !important;
-  border-color: rgba(0, 113, 227, 0.1) !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02) !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-color: rgba(0, 113, 227, 0.2) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04) !important;
+  transform: translateY(-1px);
 }
 
 @media (prefers-color-scheme: dark) {
   .nlm-prompt-item,
   .nlm-dup-group-item {
-    border-color: rgba(255, 255, 255, 0.04) !important;
-    background: rgba(255, 255, 255, 0.02) !important;
+    border-color: rgba(255, 255, 255, 0.06) !important;
+    background: rgba(255, 255, 255, 0.03) !important;
   }
   .nlm-prompt-item:hover,
   .nlm-dup-group-item:hover {
-    background: rgba(255, 255, 255, 0.05) !important;
-    border-color: rgba(41, 151, 255, 0.15) !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(138, 180, 248, 0.3) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
   }
 }
 
 /* 标签样式统一 */
 .nlm-tag,
 .nlm-tag-suggest {
-  background: rgba(0, 113, 227, 0.06) !important;
+  background: rgba(0, 113, 227, 0.08) !important;
   color: #0071e3 !important;
-  border: 1px solid rgba(0, 113, 227, 0.12) !important;
-  border-radius: 6px !important;
-  padding: 3px 8px !important;
-  font-size: 11px !important;
+  border: 1px solid rgba(0, 113, 227, 0.15) !important;
+  border-radius: 4px !important;
+  padding: 1px 5px !important;
+  font-size: 10px !important;
+  line-height: 1.3 !important;
   transition: all 0.2s !important;
 }
 
-.nlm-tag-suggest:hover {
-  background: #0071e3 !important;
+@media (prefers-color-scheme: dark) {
+  .nlm-tag,
+  .nlm-tag-suggest {
+    background: rgba(138, 180, 248, 0.12) !important;
+    color: #8ab4f8 !important;
+    border-color: rgba(138, 180, 248, 0.25) !important;
+  }
+}
+
+.nlm-prompt-footer {
+  display: flex !important;
+  gap: 8px !important;
+  padding: 8px 12px !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.06) !important;
+  background: transparent !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-prompt-footer {
+    border-top-color: rgba(255, 255, 255, 0.06) !important;
+  }
+}
+
+.nlm-footer-btn {
+  flex: 1 !important;
+  height: 28px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  border-radius: 6px !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  background: rgba(0, 0, 0, 0.03) !important;
+  color: #3c4043 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.nlm-footer-btn:hover {
+  background: rgba(0, 0, 0, 0.07) !important;
+  color: #1a73e8 !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-footer-btn {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    color: #bdc1c6 !important;
+  }
+  .nlm-footer-btn:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #8ab4f8 !important;
+  }
+}
   color: #ffffff !important;
 }
 
