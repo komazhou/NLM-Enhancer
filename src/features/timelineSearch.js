@@ -229,8 +229,8 @@ NLM.TimelineSearch = (() => {
         const rect = chatArea.getBoundingClientRect();
         if (rect.width > 0 && rect.height > 0) {
           toolbar.style.display = 'flex';
-          // 放置于对话区域右边缘内侧 (从右向内放置，保留 10px 边距)
-          toolbar.style.left = `${rect.right - toolbar.offsetWidth - 10}px`;
+          // 紧贴对话区域右边缘放置 (删除 10px 边距，实现最紧凑贴边)
+          toolbar.style.left = `${rect.right - toolbar.offsetWidth}px`;
           toolbar.style.top = `${rect.top + rect.height / 2}px`;
           if (searchPanel) {
             updatePanelPosition();
