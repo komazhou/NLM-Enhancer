@@ -501,22 +501,22 @@
     }
   },
   "updateFeature1": {
-    "message": "📎 Adaptación al nuevo dominio de Gemini Notebook"
+    "message": "Barra de Navegación Compacta en el Chat"
   },
   "updateFeature1Desc": {
-    "message": "Totalmente compatible con el nuevo dominio notebook.google.com y las políticas CSP, corrigiendo errores de renderizado de fórmulas; elimina el modo Quirks."
+    "message": "Añadida barra 3 en 1 en el borde derecho: [Inicio y Carga] precarga todo el historial; [Buscar Conversación] búsqueda completa de preguntas y respuestas; [Final] desplazamiento suave a lo último."
   },
   "updateFeature2": {
-    "message": "📊 Añadir a Fuentes directo desde la Vista Previa"
+    "message": "Exportación Completa y Apertura Instantánea"
   },
   "updateFeature2Desc": {
-    "message": "Agrega un botón directo de 'Añadir a fuentes' en las pantallas de vista previa, permitiendo importar contenidos al cuaderno sin necesidad de descargar y arrastrar manualmente."
+    "message": "Nuevos botones duales de exportación con máquina de estado inteligente: una vez cargado, la exportación y búsqueda se abren al instante. Título con prefijo (GNB Chat)."
   },
   "updateFeature3": {
-    "message": "⚡ Barra de selección con seguimiento de cursor y copiado inteligente"
+    "message": "Disparador # en Bóveda de Prompts y UI Compacta"
   },
   "updateFeature3Desc": {
-    "message": "Menú flotante mejorado con tres acciones: Citar, Guardar en el carrito y Copiar (conserva fórmulas LaTeX limpias). La barra sigue de manera inteligente la posición de mouseup."
+    "message": "Escribe # (o /, $, !) en el chat para autocompletar e insertar prompts; diseño de la bóveda de prompts optimizado, limpio y 50% más compacto."
   },
   "updateBtn": {
     "message": "Entendido"

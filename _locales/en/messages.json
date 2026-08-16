@@ -506,22 +506,22 @@
     }
   },
   "updateFeature1": {
-    "message": "📎 Gemini Notebook Domain Migration Compatibility"
+    "message": "Ultra-Compact Chat Navigation Bar"
   },
   "updateFeature1Desc": {
-    "message": "Fully compatible with the new notebook.google.com domain and CSP rules. Fixes rendering blocks for charts and formulas, and resolves Quirks Mode issues."
+    "message": "Added a 3-in-1 navigation toolbar on the right inner edge: [Top & Load] auto preloads all history; [Search] full-text fuzzy search for Q&A with jump & flash; [Bottom] scrolls smoothly to latest."
   },
   "updateFeature2": {
-    "message": "📊 Add to Sources directly from Export Preview"
+    "message": "Full Preload Export & Instant Open"
   },
   "updateFeature2Desc": {
-    "message": "Introduces a quick 'Add to Sources' button in preview interfaces (Chat, Notes, and Stash Card). Directly uploads selected content to the notebook in the background."
+    "message": "Added side-by-side Full Preload Export and Current Export buttons with a session-level state machine: export & search open instantly once loaded. Export titles now use (GNB Chat) prefix."
   },
   "updateFeature3": {
-    "message": "⚡ Enhanced Selection Toolbar with Position Tracking"
+    "message": "Prompt Vault # Trigger & UI Redesign"
   },
   "updateFeature3Desc": {
-    "message": "Selection tooltip now supports Cite, Stash, and Copy (with LaTeX preserved). Tooltip intelligently follows the cursor to the mouseup position."
+    "message": "Type # (or customizable /, $, !) in the chat input for instant fuzzy prompt autocomplete and insert; Prompt Vault UI is now much cleaner and 50% more compact."
   },
   "updateBtn": {
     "message": "OK"
