@@ -84,17 +84,90 @@ NLM.TimelineSearch = (() => {
     const btnSearch = toolbar.querySelector('.nlm-nav-btn-search');
     const btnBottom = toolbar.querySelector('.nlm-nav-btn-bottom');
 
-    // 1. 顶部加载与滚动
-    btnTop.addEventListener('click', (e) => {
+    let isAutoLoadingTop = false;
+
+    // 1. 连续自动回溯向上加载至真正的最顶端
+    btnTop.addEventListener('click', async (e) => {
       e.stopPropagation();
+
+      // 如果当前正在加载中，再次点击则立刻中止
+      if (isAutoLoadingTop) {
+        isAutoLoadingTop = false;
+        btnTop.classList.remove('nlm-loading');
+        btnTop.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"></polyline>
+            <polyline points="18 9 12 3 6 9"></polyline>
+          </svg>
+        `;
+        return;
+      }
+
       const sc = findChatScrollContainer();
-      if (sc) {
-        sc.scrollTo({ top: 0, behavior: 'smooth' });
-        // 触发触顶加载事件
-        setTimeout(() => {
-          sc.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true }));
+      if (!sc) return;
+
+      isAutoLoadingTop = true;
+      btnTop.classList.add('nlm-loading');
+      // 切换为轻量旋转加载动画图标
+      btnTop.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="animation: nlm-merge-spin 0.8s linear infinite;">
+          <line x1="12" y1="2" x2="12" y2="6"></line>
+          <line x1="12" y1="18" x2="12" y2="22"></line>
+          <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+          <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+          <line x1="2" y1="12" x2="6" y2="12"></line>
+          <line x1="18" y1="12" x2="22" y2="12"></line>
+          <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+          <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+        </svg>
+      `;
+
+      let prevCount = NLM.DOM.findAllMessages().length;
+      let stagnantRounds = 0;
+      const MAX_STAGNANT = 3;
+
+      try {
+        while (isAutoLoadingTop && stagnantRounds < MAX_STAGNANT) {
+          // 1. 触顶滚动
+          sc.scrollTop = 0;
+          
+          // 2. 触发懒加载事件
+          sc.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true }));
           sc.dispatchEvent(new Event('scroll', { bubbles: true }));
-        }, 150);
+
+          // 3. 等待渲染与网络拉取
+          await new Promise(r => setTimeout(r, 550));
+
+          if (!isAutoLoadingTop) break;
+
+          const currentCount = NLM.DOM.findAllMessages().length;
+          if (currentCount > prevCount) {
+            prevCount = currentCount;
+            stagnantRounds = 0;
+          } else {
+            stagnantRounds++;
+          }
+
+          // 检查是否有明显的顶部欢迎卡片或顶部标识
+          const topWelcome = document.querySelector('.notebook-empty-header, .welcome-message, .notebook-title-header');
+          if (topWelcome && stagnantRounds >= 1) {
+            break;
+          }
+        }
+
+        // 最终确保停留在最顶部
+        sc.scrollTop = 0;
+      } catch (err) {
+        console.error(LOG, '自动回溯到顶出错:', err);
+      } finally {
+        isAutoLoadingTop = false;
+        btnTop.classList.remove('nlm-loading');
+        btnTop.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"></polyline>
+            <polyline points="18 9 12 3 6 9"></polyline>
+          </svg>
+        `;
       }
     });
 
