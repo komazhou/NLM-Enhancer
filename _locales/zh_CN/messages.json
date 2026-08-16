@@ -1061,9 +1061,9 @@
     "message": "正在回溯加载全部历史对话..."
   },
   "exportPreloadCount": {
-    "message": "已就绪 $1 条对话",
+    "message": "已就绪 $COUNT$ 条对话",
     "placeholders": {
-      "1": {
+      "COUNT": {
         "content": "$1"
       }
     }

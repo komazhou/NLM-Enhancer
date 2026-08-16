@@ -81,13 +81,19 @@ NLM.i18n = (() => {
 
     let msg = entry.message;
 
-    // 处理 placeholder 替换
-    if (substitutions && entry.placeholders) {
-      Object.entries(entry.placeholders).forEach(([name, ph]) => {
-        const idx = parseInt(ph.content.replace('$', '')) - 1;
-        if (substitutions[idx] !== undefined) {
-          msg = msg.replace(`$${name.toUpperCase()}$`, substitutions[idx]);
-        }
+    // 处理 placeholder 替换 (支持 $NAME$ 与通用序号 $1, $2)
+    if (substitutions) {
+      const subs = Array.isArray(substitutions) ? substitutions : [substitutions];
+      if (entry.placeholders) {
+        Object.entries(entry.placeholders).forEach(([name, ph]) => {
+          const idx = parseInt((ph.content || '').replace('$', '')) - 1;
+          if (subs[idx] !== undefined) {
+            msg = msg.replace(new RegExp('\\$' + name + '\\$', 'gi'), subs[idx]);
+          }
+        });
+      }
+      subs.forEach((val, idx) => {
+        msg = msg.replace(new RegExp('\\$' + (idx + 1) + '(?![0-9])', 'g'), val);
       });
     }
 

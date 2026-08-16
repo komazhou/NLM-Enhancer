@@ -1072,9 +1072,9 @@
     "message": "Loading all conversation history..."
   },
   "exportPreloadCount": {
-    "message": "$1 messages ready",
+    "message": "$COUNT$ messages ready",
     "placeholders": {
-      "1": {
+      "COUNT": {
         "content": "$1"
       }
     }

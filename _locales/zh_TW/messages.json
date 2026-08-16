@@ -965,9 +965,9 @@
     "message": "正在回溯載入全部歷史對話..."
   },
   "exportPreloadCount": {
-    "message": "已就緒 $1 條對話",
+    "message": "已就緒 $COUNT$ 條對話",
     "placeholders": {
-      "1": {
+      "COUNT": {
         "content": "$1"
       }
     }

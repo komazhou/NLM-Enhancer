@@ -968,9 +968,9 @@
     "message": "Cargando todo el historial de conversaciones..."
   },
   "exportPreloadCount": {
-    "message": "$1 mensajes listos",
+    "message": "$COUNT$ mensajes listos",
     "placeholders": {
-      "1": {
+      "COUNT": {
         "content": "$1"
       }
     }
