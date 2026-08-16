@@ -492,164 +492,493 @@
   "btnOpen": {
     "message": "開く"
   },
-  "updateTitle": { 
+  "updateTitle": {
     "message": "🚀 NLM Enhancer 新バージョンアップグレード (v[VERSION])",
-    "placeholders": { "VERSION": { "content": "$1" } }
+    "placeholders": {
+      "VERSION": {
+        "content": "$1"
+      }
+    }
   },
-  "updateFeature1": { "message": "📎 Gemini Notebook 新ドメインへの適応" },
-  "updateFeature1Desc": { "message": "新ドメイン notebook.google.com および CSP ポリシーと完全に互換性があります。図と数式のレンダリングエラーを修正し、Quirksモードエラーを解消します。" },
-  "updateFeature2": { "message": "📊 エクスポートプレビューから「ソースに追加」" },
-  "updateFeature2Desc": { "message": "会話、メモ、カートプレビューで「ソースに追加」ボタンを提供します。ダウンロードしてドラッグすることなく、バックグラウンドで自動的に現在のノートのソースにインポートします。" },
-  "updateFeature3": { "message": "⚡ 選択メニューのカーソル追跡とコピー・保存の強化" },
-  "updateFeature3Desc": { "message": "テキスト選択時に「引用・保存（カートへ）・コピー（数式をLaTeXで保持）」の3つのボタンにアップグレードされます。メニューは常にマウスを離した座標に表示されます。" },
-  "updateBtn": { "message": "了解しました" },
-  "wmOptTitle": { "message": "パラメータ設定" },
-  "wmTrimName": { "message": "末尾をカット" },
-  "wmTrimDesc": { "message": "動画最後の2.5秒を自動カット" },
-  "wmDelogoName": { "message": "透かしを除去" },
-  "wmDelogoDesc": { "message": "右下の透かしを消去します" },
-  "wmModeTitle": { "message": "処理モード" },
-  "wmModeStandard": { "message": "標準モード (30 FPS)" },
-  "wmLocalSource": { "message": "ローカルファイル" },
+  "updateFeature1": {
+    "message": "📎 Gemini Notebook 新ドメインへの適応"
+  },
+  "updateFeature1Desc": {
+    "message": "新ドメイン notebook.google.com および CSP ポリシーと完全に互換性があります。図と数式のレンダリングエラーを修正し、Quirksモードエラーを解消します。"
+  },
+  "updateFeature2": {
+    "message": "📊 エクスポートプレビューから「ソースに追加」"
+  },
+  "updateFeature2Desc": {
+    "message": "会話、メモ、カートプレビューで「ソースに追加」ボタンを提供します。ダウンロードしてドラッグすることなく、バックグラウンドで自動的に現在のノートのソースにインポートします。"
+  },
+  "updateFeature3": {
+    "message": "⚡ 選択メニューのカーソル追跡とコピー・保存の強化"
+  },
+  "updateFeature3Desc": {
+    "message": "テキスト選択時に「引用・保存（カートへ）・コピー（数式をLaTeXで保持）」の3つのボタンにアップグレードされます。メニューは常にマウスを離した座標に表示されます。"
+  },
+  "updateBtn": {
+    "message": "了解しました"
+  },
+  "wmOptTitle": {
+    "message": "パラメータ設定"
+  },
+  "wmTrimName": {
+    "message": "末尾をカット"
+  },
+  "wmTrimDesc": {
+    "message": "動画最後の2.5秒を自動カット"
+  },
+  "wmDelogoName": {
+    "message": "透かしを除去"
+  },
+  "wmDelogoDesc": {
+    "message": "右下の透かしを消去します"
+  },
+  "wmModeTitle": {
+    "message": "処理モード"
+  },
+  "wmModeStandard": {
+    "message": "標準モード (30 FPS)"
+  },
+  "wmLocalSource": {
+    "message": "ローカルファイル"
+  },
   "videoWmStartBtn": {
     "message": "🚀 透かしなしでダウンロードを開始"
   },
-  "wmPickBtnText": { "message": "ローカル動画を選択して開始" },
-  "wmProcessTitle": { "message": "NLM Enhancer · 動画処理" },
-  "wmProcessSubtitle": { "message": "パラメータを設定し、ローカル動画を選択してください" },
-  "wmLocalSourceText": { "message": "ローカルファイル" },
-  "wmTagTrim": { "message": "✂️ 末尾 2.5s カット" },
-  "wmTagDelogo": { "message": "🧹 透かし除去" },
-  "wmTagFps": { "message": "🎞️ 標準 30FPS" },
-  "wmWarnKeepOpen": { "message": "⚠️ 処理中はタブを閉じないでください。NotebookLMに戻って操作を続けられます。" },
-  "wmStatusProcessing": { "message": "動画を処理しています..." },
-  "wmStatusErasing": { "message": "透かしを消去中..." },
-  "btnPreciseDelete": { "message": "✂️ 精密削除モード" },
-  "btnPreciseDeleteDesc": { "message": "有効にすると、クリックして要素を精密に削除できます" },
-  "clickToEditTitle": { "message": "クリックしてタイトルを編集" },
-  "viewModeDetail": { "message": "詳細表示" },
-  "viewModeCompact": { "message": "コンパクト表示" },
-  "viewModeGrid": { "message": "グリッド表示" },
-  "statusWaitingData": { "message": "ビデオデータを待機中..." },
-  "statusReceiving": { "message": "NotebookLM ページからビデオを受信中" },
-  "btnClosePage": { "message": "ページを閉じる" },
-  "statusProcessFailed": { "message": "処理に失敗しました" },
-  "localFileDefaultName": { "message": "ローカルファイル" },
-  "sniffUrlAlert": { "message": "ビデオストリームが検出されませんでした。先にビデオを再生（またはクリック）してください。" },
-  "procDone": { "message": "処理が完了しました！" },
-  "procAutoDownloaded": { 
+  "wmPickBtnText": {
+    "message": "ローカル動画を選択して開始"
+  },
+  "wmProcessTitle": {
+    "message": "NLM Enhancer · 動画処理"
+  },
+  "wmProcessSubtitle": {
+    "message": "パラメータを設定し、ローカル動画を選択してください"
+  },
+  "wmLocalSourceText": {
+    "message": "ローカルファイル"
+  },
+  "wmTagTrim": {
+    "message": "✂️ 末尾 2.5s カット"
+  },
+  "wmTagDelogo": {
+    "message": "🧹 透かし除去"
+  },
+  "wmTagFps": {
+    "message": "🎞️ 標準 30FPS"
+  },
+  "wmWarnKeepOpen": {
+    "message": "⚠️ 処理中はタブを閉じないでください。NotebookLMに戻って操作を続けられます。"
+  },
+  "wmStatusProcessing": {
+    "message": "動画を処理しています..."
+  },
+  "wmStatusErasing": {
+    "message": "透かしを消去中..."
+  },
+  "btnPreciseDelete": {
+    "message": "✂️ 精密削除モード"
+  },
+  "btnPreciseDeleteDesc": {
+    "message": "有効にすると、クリックして要素を精密に削除できます"
+  },
+  "clickToEditTitle": {
+    "message": "クリックしてタイトルを編集"
+  },
+  "viewModeDetail": {
+    "message": "詳細表示"
+  },
+  "viewModeCompact": {
+    "message": "コンパクト表示"
+  },
+  "viewModeGrid": {
+    "message": "グリッド表示"
+  },
+  "statusWaitingData": {
+    "message": "ビデオデータを待機中..."
+  },
+  "statusReceiving": {
+    "message": "NotebookLM ページからビデオを受信中"
+  },
+  "btnClosePage": {
+    "message": "ページを閉じる"
+  },
+  "statusProcessFailed": {
+    "message": "処理に失敗しました"
+  },
+  "localFileDefaultName": {
+    "message": "ローカルファイル"
+  },
+  "sniffUrlAlert": {
+    "message": "ビデオストリームが検出されませんでした。先にビデオを再生（またはクリック）してください。"
+  },
+  "procDone": {
+    "message": "処理が完了しました！"
+  },
+  "procAutoDownloaded": {
     "message": "ファイル「$NAME$」が自動的にダウンロードされました",
-    "placeholders": { "NAME": { "content": "$1" } }
+    "placeholders": {
+      "NAME": {
+        "content": "$1"
+      }
+    }
   },
-  "procError": { "message": "処理エラー" },
-  "footerText": { "message": "NotebookLM のために ❤️ を込めて" },
-  "btnMermaidDiagram": { "message": "図を表示" },
-  "btnMermaidCode": { "message": "ソースを表示" },
-  "featureBatchDelete": { "message": "ソース管理" },
-  "featureBatchDeleteDesc": { "message": "サイドバーのソースパネルに管理ボタンを追加します。一括削除、検索、重複削除、一括リネーム、リスト出力、Drive同期をサポートします。" },
-  "batchDeleteBtnText": { "message": "ソース整理" },
-  "batchDeleteSelectAll": { "message": "すべて選択" },
-  "batchDeleteConfirm": { "message": "選択したソースを一括削除してもよろしいですか？この操作は取り消せません。" },
-  "batchDeleteSuccess": { "message": "$COUNT$ 個のソースを正常に削除しました", "placeholders": { "COUNT": { "content": "$1" } } },
-  "batchDeleteProgress": { "message": "削除中 ($CURRENT$/$TOTAL$)...", "placeholders": { "CURRENT": { "content": "$1" }, "TOTAL": { "content": "$2" } } },
-  "batchDeletePreloading": { "message": "リストを読み込んでスキャン中..." },
-  "batchDeleteSearchPlaceholder": { "message": "ソースを検索..." },
-  "batchDeleteSelectedCount": { 
-    "message": "$SELECTED$ / $TOTAL$ 選択済み", 
-    "placeholders": { 
-      "SELECTED": { "content": "$1" }, 
-      "TOTAL": { "content": "$2" } 
-    } 
+  "procError": {
+    "message": "処理エラー"
   },
-  "batchDeleteConfirmBtn": { 
-    "message": "選択した $COUNT$ 個のソースを削除", 
-    "placeholders": { 
-      "COUNT": { "content": "$1" } 
-    } 
+  "footerText": {
+    "message": "NotebookLM のために ❤️ を込めて"
   },
-  "batchDeleteProgressText": { 
-    "message": "削除中 ($CURRENT$/$TOTAL$): $TITLE$", 
-    "placeholders": { 
-      "CURRENT": { "content": "$1" }, 
-      "TOTAL": { "content": "$2" }, 
-      "TITLE": { "content": "$3" } 
-    } 
+  "btnMermaidDiagram": {
+    "message": "図を表示"
   },
-  "sourceOrganizerTooltip": { "message": "ソースの管理と整理" },
-  "sourceOrganizerDeduplicate": { "message": "重複削除" },
-  "sourceOrganizerSync": { "message": "Drive同期" },
-  "sourceOrganizerRename": { "message": "一括リネーム" },
-  "sourceOrganizerExport": { "message": "リスト出力" },
-  "sourceOrganizerNoDup": { "message": "重複するソースは見つかりませんでした。" },
-  "sourceOrganizerDupFound": { 
+  "btnMermaidCode": {
+    "message": "ソースを表示"
+  },
+  "featureBatchDelete": {
+    "message": "ソース管理"
+  },
+  "featureBatchDeleteDesc": {
+    "message": "サイドバーのソースパネルに管理ボタンを追加します。一括削除、検索、重複削除、一括リネーム、リスト出力、Drive同期をサポートします。"
+  },
+  "batchDeleteBtnText": {
+    "message": "ソース整理"
+  },
+  "batchDeleteSelectAll": {
+    "message": "すべて選択"
+  },
+  "batchDeleteConfirm": {
+    "message": "選択したソースを一括削除してもよろしいですか？この操作は取り消せません。"
+  },
+  "batchDeleteSuccess": {
+    "message": "$COUNT$ 個のソースを正常に削除しました",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "batchDeleteProgress": {
+    "message": "削除中 ($CURRENT$/$TOTAL$)...",
+    "placeholders": {
+      "CURRENT": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      }
+    }
+  },
+  "batchDeletePreloading": {
+    "message": "リストを読み込んでスキャン中..."
+  },
+  "batchDeleteSearchPlaceholder": {
+    "message": "ソースを検索..."
+  },
+  "batchDeleteSelectedCount": {
+    "message": "$SELECTED$ / $TOTAL$ 選択済み",
+    "placeholders": {
+      "SELECTED": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      }
+    }
+  },
+  "batchDeleteConfirmBtn": {
+    "message": "選択した $COUNT$ 個のソースを削除",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "batchDeleteProgressText": {
+    "message": "削除中 ($CURRENT$/$TOTAL$): $TITLE$",
+    "placeholders": {
+      "CURRENT": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      },
+      "TITLE": {
+        "content": "$3"
+      }
+    }
+  },
+  "sourceOrganizerTooltip": {
+    "message": "ソースの管理と整理"
+  },
+  "sourceOrganizerDeduplicate": {
+    "message": "重複削除"
+  },
+  "sourceOrganizerSync": {
+    "message": "Drive同期"
+  },
+  "sourceOrganizerRename": {
+    "message": "一括リネーム"
+  },
+  "sourceOrganizerExport": {
+    "message": "リスト出力"
+  },
+  "sourceOrganizerNoDup": {
+    "message": "重複するソースは見つかりませんでした。"
+  },
+  "sourceOrganizerDupFound": {
     "message": "$COUNT$ 個の重複ソースを見つけ、選択しました。",
-    "placeholders": { "COUNT": { "content": "$1" } }
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
   },
-  "sourceOrganizerRenamePrefixPrompt": { "message": "リネーム接頭辞（プレフィックス）を入力してください（不要な場合は空欄のまま）：" },
-  "sourceOrganizerRenameSuffixPrompt": { "message": "リネーム接尾辞（サフィックス）を入力してください（不要な場合は空欄のまま）：" },
-  "sourceOrganizerExportSuccess": { 
+  "sourceOrganizerRenamePrefixPrompt": {
+    "message": "リネーム接頭辞（プレフィックス）を入力してください（不要な場合は空欄のまま）："
+  },
+  "sourceOrganizerRenameSuffixPrompt": {
+    "message": "リネーム接尾辞（サフィックス）を入力してください（不要な場合は空欄のまま）："
+  },
+  "sourceOrganizerExportSuccess": {
     "message": "$COUNT$ 個のソースの Markdown リストをクリップボードにコピーしました！",
-    "placeholders": { "COUNT": { "content": "$1" } }
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
   },
-  "sourceOrganizerRenameSuccess": { 
+  "sourceOrganizerRenameSuccess": {
     "message": "$COUNT$ 個のソースの一括リネームに成功しました！",
-    "placeholders": { "COUNT": { "content": "$1" } }
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
   },
-  "sourceOrganizerSyncStarted": { "message": "Google Drive の同期を開始しました。バックグラウンドで処理中です..." },
-  "sourceOrganizerSyncNoDrive": { "message": "同期可能な Google Drive のソースが見つかりませんでした。" },
-  "sourceOrganizerMerge": { "message": "ソース合併" },
-  "mergeDialogTitle": { "message": "ソース資料の合併" },
-  "mergeStepConfig": { "message": "1. 設定" },
-  "mergeStepFetch": { "message": "2. 抽出" },
-  "mergeStepPreview": { "message": "3. プレビュー" },
-  "mergeInputTitle": { "message": "合併後のソース名" },
-  "mergeDeleteCheckbox": { "message": "合併成功後に元のソースを自動削除する" },
-  "mergeSourcesCount": { "message": "合併するソースを $COUNT$ 個選択中", "placeholders": { "COUNT": { "content": "$1" } } },
-  "btnStartMerge": { "message": "抽出を開始" },
-  "mergeProgress": { "message": "テキストを抽出中 ($CURRENT$/$TOTAL$): $TITLE$", "placeholders": { "CURRENT": { "content": "$1" }, "TOTAL": { "content": "$2" }, "TITLE": { "content": "$3" } } },
-  "mergeTotalChars": { "message": "合併後の総文字数: $CHARS$ 文字 (上限の $PERCENT$%)", "placeholders": { "CHARS": { "content": "$1" }, "PERCENT": { "content": "$2" } } },
-  "mergeSplitWarning": { "message": "⚠️ 文字数が45万字を超えています。自動的に $PARTS$ 個の文書に分割してアップロードします。", "placeholders": { "PARTS": { "content": "$1" } } },
-  "btnUploadAndClear": { "message": "自動アップロードとクリーンアップ" },
-  "mergeFallbackTip": { "message": "アップロードのタイムアウトを検出しました。合併されたテキストファイルをダウンロードしました。手動でアップロードしてクリーンアップしてください。" },
-  "featureSourceCitation": { "message": "ソース引用" },
-  "featureSourceCitationDesc": { "message": "ソースドキュメント名を素早く引用し、対話での参照ソースを正確に指定します" },
-  "sourceCitationTitle": { "message": "ソース引用" },
-  "sourceCitationPanelTitle": { "message": "📎 ソース引用" },
-  "sourceCitationSearchPlaceholder": { "message": "ソースを検索..." },
-  "sourceCitationEmpty": { "message": "ソースが検出されませんでした" },
-  "sourceCitationInserted": { "message": "✓ ソース引用が挿入されました" },
-  "featureMermaid": { "message": "Mermaidプレビュー" },
-  "featureMermaidDesc": { "message": "メッセージ内のMermaid構文を自動的に検出し、ビジュアルダイアグラムとしてレンダリングします" },
-  "sourceCitationTooltip": { "message": "ソースドキュメントを素早く引用（入力欄で @ または / を入力して呼び出し）" },
-  "sourceCitationTip": { "message": "💡 ヒント：質問入力ボックスに @ または / を入力すると、この引用リストをすばやく呼び出せます。" },
-  "mermaidPrefixTitle": { "message": "Mermaid 事前定義プレフィックス" },
-  "mermaidPrefixPlaceholder": { "message": "例: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\nカスタムスタイルは、レンダリングされるすべての関係図に自動的に適用されます。" },
-  "exportSourcesTitle": { "message": "ソース一覧" },
-  "btnCopySourceName": { "message": "ファイル名をコピー" },
-  "toastSourceNameCopied": { "message": "✓ ファイル名がコピーされました" },
-  "sourceCitationTriggerLabel": { "message": "起動キー:" },
-  "sourceCitationTriggerBoth": { "message": "@ または /" },
-  "sourceCitationTriggerAt": { "message": "@" },
-  "sourceCitationTriggerSlash": { "message": "/" },
-  "sourceCitationTriggerNone": { "message": "無効" },
-  "btnAddSource": { "message": "ソースに追加" },
-  "btnUploading": { "message": "アップロード中..." },
-  "btnUploaded": { "message": "追加済み" },
-  "toastUploadSuccess": { "message": "ソースに追加しました" },
-  "toastUploadFailed": { "message": "ソースへの追加に失敗しました。再試行してください" },
-  "btnCopySelection": { "message": "コピー" },
-  "toastCopied": { "message": "✓ クリップボードにコピーされました" },
-  "sourceOrganizerRenameMode": { "message": "リネームモード" },
-  "sourceOrganizerRenameModeAdd": { "message": "接頭辞と接尾辞を追加" },
-  "sourceOrganizerRenameModeReplace": { "message": "文字列を検索して置換" },
-  "sourceOrganizerRenameModeNumeric": { "message": "一括命名 + 自動連番" },
-  "sourceOrganizerRenamePrefix": { "message": "接頭辞（プレフィックス）" },
-  "sourceOrganizerRenameSuffix": { "message": "接尾辞（サフィックス）" },
-  "sourceOrganizerRenameFind": { "message": "検索する文字列" },
-  "sourceOrganizerRenameReplace": { "message": "置換後の文字列" },
-  "sourceOrganizerRenameBase": { "message": "基本ファイル名" },
-  "sourceOrganizerRenameStartNum": { "message": "開始番号" },
-  "sourceOrganizerRenameDigits": { "message": "連番の桁数" },
-  "sourceOrganizerRenameCancel": { "message": "キャンセル" },
-  "sourceOrganizerRenameConfirm": { "message": "リネーム" }
+  "sourceOrganizerSyncStarted": {
+    "message": "Google Drive の同期を開始しました。バックグラウンドで処理中です..."
+  },
+  "sourceOrganizerSyncNoDrive": {
+    "message": "同期可能な Google Drive のソースが見つかりませんでした。"
+  },
+  "sourceOrganizerMerge": {
+    "message": "ソース合併"
+  },
+  "mergeDialogTitle": {
+    "message": "ソース資料の合併"
+  },
+  "mergeStepConfig": {
+    "message": "1. 設定"
+  },
+  "mergeStepFetch": {
+    "message": "2. 抽出"
+  },
+  "mergeStepPreview": {
+    "message": "3. プレビュー"
+  },
+  "mergeInputTitle": {
+    "message": "合併後のソース名"
+  },
+  "mergeDeleteCheckbox": {
+    "message": "合併成功後に元のソースを自動削除する"
+  },
+  "mergeSourcesCount": {
+    "message": "合併するソースを $COUNT$ 個選択中",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnStartMerge": {
+    "message": "抽出を開始"
+  },
+  "mergeProgress": {
+    "message": "テキストを抽出中 ($CURRENT$/$TOTAL$): $TITLE$",
+    "placeholders": {
+      "CURRENT": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      },
+      "TITLE": {
+        "content": "$3"
+      }
+    }
+  },
+  "mergeTotalChars": {
+    "message": "合併後の総文字数: $CHARS$ 文字 (上限の $PERCENT$%)",
+    "placeholders": {
+      "CHARS": {
+        "content": "$1"
+      },
+      "PERCENT": {
+        "content": "$2"
+      }
+    }
+  },
+  "mergeSplitWarning": {
+    "message": "⚠️ 文字数が45万字を超えています。自動的に $PARTS$ 個の文書に分割してアップロードします。",
+    "placeholders": {
+      "PARTS": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnUploadAndClear": {
+    "message": "自動アップロードとクリーンアップ"
+  },
+  "mergeFallbackTip": {
+    "message": "アップロードのタイムアウトを検出しました。合併されたテキストファイルをダウンロードしました。手動でアップロードしてクリーンアップしてください。"
+  },
+  "featureSourceCitation": {
+    "message": "ソース引用"
+  },
+  "featureSourceCitationDesc": {
+    "message": "ソースドキュメント名を素早く引用し、対話での参照ソースを正確に指定します"
+  },
+  "sourceCitationTitle": {
+    "message": "ソース引用"
+  },
+  "sourceCitationPanelTitle": {
+    "message": "📎 ソース引用"
+  },
+  "sourceCitationSearchPlaceholder": {
+    "message": "ソースを検索..."
+  },
+  "sourceCitationEmpty": {
+    "message": "ソースが検出されませんでした"
+  },
+  "sourceCitationInserted": {
+    "message": "✓ ソース引用が挿入されました"
+  },
+  "featureMermaid": {
+    "message": "Mermaidプレビュー"
+  },
+  "featureMermaidDesc": {
+    "message": "メッセージ内のMermaid構文を自動的に検出し、ビジュアルダイアグラムとしてレンダリングします"
+  },
+  "sourceCitationTooltip": {
+    "message": "ソースドキュメントを素早く引用（入力欄で @ または / を入力して呼び出し）"
+  },
+  "sourceCitationTip": {
+    "message": "💡 ヒント：質問入力ボックスに @ または / を入力すると、この引用リストをすばやく呼び出せます。"
+  },
+  "mermaidPrefixTitle": {
+    "message": "Mermaid 事前定義プレフィックス"
+  },
+  "mermaidPrefixPlaceholder": {
+    "message": "例: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\nカスタムスタイルは、レンダリングされるすべての関係図に自動的に適用されます。"
+  },
+  "exportSourcesTitle": {
+    "message": "ソース一覧"
+  },
+  "btnCopySourceName": {
+    "message": "ファイル名をコピー"
+  },
+  "toastSourceNameCopied": {
+    "message": "✓ ファイル名がコピーされました"
+  },
+  "sourceCitationTriggerLabel": {
+    "message": "起動キー:"
+  },
+  "sourceCitationTriggerBoth": {
+    "message": "@ または /"
+  },
+  "sourceCitationTriggerAt": {
+    "message": "@"
+  },
+  "sourceCitationTriggerSlash": {
+    "message": "/"
+  },
+  "sourceCitationTriggerNone": {
+    "message": "無効"
+  },
+  "btnAddSource": {
+    "message": "ソースに追加"
+  },
+  "btnUploading": {
+    "message": "アップロード中..."
+  },
+  "btnUploaded": {
+    "message": "追加済み"
+  },
+  "toastUploadSuccess": {
+    "message": "ソースに追加しました"
+  },
+  "toastUploadFailed": {
+    "message": "ソースへの追加に失敗しました。再試行してください"
+  },
+  "btnCopySelection": {
+    "message": "コピー"
+  },
+  "toastCopied": {
+    "message": "✓ クリップボードにコピーされました"
+  },
+  "sourceOrganizerRenameMode": {
+    "message": "リネームモード"
+  },
+  "sourceOrganizerRenameModeAdd": {
+    "message": "接頭辞と接尾辞を追加"
+  },
+  "sourceOrganizerRenameModeReplace": {
+    "message": "文字列を検索して置換"
+  },
+  "sourceOrganizerRenameModeNumeric": {
+    "message": "一括命名 + 自動連番"
+  },
+  "sourceOrganizerRenamePrefix": {
+    "message": "接頭辞（プレフィックス）"
+  },
+  "sourceOrganizerRenameSuffix": {
+    "message": "接尾辞（サフィックス）"
+  },
+  "sourceOrganizerRenameFind": {
+    "message": "検索する文字列"
+  },
+  "sourceOrganizerRenameReplace": {
+    "message": "置換後の文字列"
+  },
+  "sourceOrganizerRenameBase": {
+    "message": "基本ファイル名"
+  },
+  "sourceOrganizerRenameStartNum": {
+    "message": "開始番号"
+  },
+  "sourceOrganizerRenameDigits": {
+    "message": "連番の桁数"
+  },
+  "sourceOrganizerRenameCancel": {
+    "message": "キャンセル"
+  },
+  "sourceOrganizerRenameConfirm": {
+    "message": "リネーム"
+  },
+  "btnExportFull": {
+    "message": "全量ロードしてエクスポート"
+  },
+  "btnExportCurrent": {
+    "message": "現在のビューをエクスポート"
+  },
+  "exportPreloadTitle": {
+    "message": "すべての会話履歴を読み込み中..."
+  },
+  "exportPreloadCount": {
+    "message": "$1 件のメッセージを準備完了",
+    "placeholders": {
+      "1": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportPreloadStopAndExport": {
+    "message": "停止してエクスポート"
+  },
+  "exportPreloadCancel": {
+    "message": "キャンセル"
+  }
 }

@@ -492,164 +492,493 @@
   "btnOpen": {
     "message": "열기"
   },
-  "updateTitle": { 
+  "updateTitle": {
     "message": "🚀 NLM Enhancer 새 버전 업그레이드 (v[VERSION])",
-    "placeholders": { "VERSION": { "content": "$1" } }
+    "placeholders": {
+      "VERSION": {
+        "content": "$1"
+      }
+    }
   },
-  "updateFeature1": { "message": "📎 Gemini Notebook 신규 도메인 완벽 지원" },
-  "updateFeature1Desc": { "message": "새로운 notebook.google.com 도메인 및 CSP 정책에 완벽히 대응하여 수식과 차트 오류를 해결했으며 Quirks 모드를 해제하여 서드파티 렌더링 라이브러리를 가속화합니다." },
-  "updateFeature2": { "message": "📊 내보내기 뷰어에서 바로 「소스에 추가」" },
-  "updateFeature2Desc": { "message": "대화 내보내기, 노트 내보내기, 장바구니 뷰어 화면에 「소스에 추가」 단추를 추가했습니다. 직접 다운로드하거나 드래그할 필요 없이 백그라운드에서 현재 노트북 소스로 자동 인서트됩니다." },
-  "updateFeature3": { "message": "⚡ 드래그 선택 메뉴의 마우스 위치 추적 및 보관/복사 강화" },
-  "updateFeature3Desc": { "message": "단어를 선택하면 「인용, 보관(장바구니), 복사(LaTeX 수식 보존)」로 업그레이드됩니다. 툴바가 항상 마우스를 뗀 마지막 포인터 좌표의 바로 위에 표시됩니다." },
-  "updateBtn": { "message": "확인" },
-  "wmOptTitle": { "message": "매개변수 설정" },
-  "wmTrimName": { "message": "엔딩 자르기" },
-  "wmTrimDesc": { "message": "마지막 2.5초 브랜딩 자동 제거" },
-  "wmDelogoName": { "message": "워터마크 제거" },
-  "wmDelogoDesc": { "message": "오른쪽 하단 워터마크를 지웁니다" },
-  "wmModeTitle": { "message": "처리 모드" },
-  "wmModeStandard": { "message": "표준 모드 (30 FPS)" },
-  "wmLocalSource": { "message": "로컬 파일" },
+  "updateFeature1": {
+    "message": "📎 Gemini Notebook 신규 도메인 완벽 지원"
+  },
+  "updateFeature1Desc": {
+    "message": "새로운 notebook.google.com 도메인 및 CSP 정책에 완벽히 대응하여 수식과 차트 오류를 해결했으며 Quirks 모드를 해제하여 서드파티 렌더링 라이브러리를 가속화합니다."
+  },
+  "updateFeature2": {
+    "message": "📊 내보내기 뷰어에서 바로 「소스에 추가」"
+  },
+  "updateFeature2Desc": {
+    "message": "대화 내보내기, 노트 내보내기, 장바구니 뷰어 화면에 「소스에 추가」 단추를 추가했습니다. 직접 다운로드하거나 드래그할 필요 없이 백그라운드에서 현재 노트북 소스로 자동 인서트됩니다."
+  },
+  "updateFeature3": {
+    "message": "⚡ 드래그 선택 메뉴의 마우스 위치 추적 및 보관/복사 강화"
+  },
+  "updateFeature3Desc": {
+    "message": "단어를 선택하면 「인용, 보관(장바구니), 복사(LaTeX 수식 보존)」로 업그레이드됩니다. 툴바가 항상 마우스를 뗀 마지막 포인터 좌표의 바로 위에 표시됩니다."
+  },
+  "updateBtn": {
+    "message": "확인"
+  },
+  "wmOptTitle": {
+    "message": "매개변수 설정"
+  },
+  "wmTrimName": {
+    "message": "엔딩 자르기"
+  },
+  "wmTrimDesc": {
+    "message": "마지막 2.5초 브랜딩 자동 제거"
+  },
+  "wmDelogoName": {
+    "message": "워터마크 제거"
+  },
+  "wmDelogoDesc": {
+    "message": "오른쪽 하단 워터마크를 지웁니다"
+  },
+  "wmModeTitle": {
+    "message": "처리 모드"
+  },
+  "wmModeStandard": {
+    "message": "표준 모드 (30 FPS)"
+  },
+  "wmLocalSource": {
+    "message": "로컬 파일"
+  },
   "videoWmStartBtn": {
     "message": "🚀 워터마크 없이 다운로드 시작"
   },
-  "wmPickBtnText": { "message": "로컬 영상 선택 후 시작" },
-  "wmProcessTitle": { "message": "NLM Enhancer · 비디오 처리" },
-  "wmProcessSubtitle": { "message": "매개변수를 설정한 후 로컬 비디오 파일을 선택하십시오" },
-  "wmLocalSourceText": { "message": "로컬 파일" },
-  "wmTagTrim": { "message": "✂️ 엔딩 2.5초 제거" },
-  "wmTagDelogo": { "message": "🧹 워터마크 제거" },
-  "wmTagFps": { "message": "🎞️ 표준 30FPS" },
-  "wmWarnKeepOpen": { "message": "⚠️ 처리 중에는 이 탭을 닫지 마십시오. NotebookLM으로 돌아가서 계속 사용할 수 있습니다。" },
-  "wmStatusProcessing": { "message": "비디오 처리 중..." },
-  "wmStatusErasing": { "message": "워터마크 삭제 중..." },
-  "btnPreciseDelete": { "message": "✂️ 정밀 삭제 모드" },
-  "btnPreciseDeleteDesc": { "message": "활성화 시 클릭하여 요소를 정밀하게 삭제할 수 있습니다" },
-  "clickToEditTitle": { "message": "클릭하여 제목 수정" },
-  "viewModeDetail": { "message": "상세 보기" },
-  "viewModeCompact": { "message": "간략 보기" },
-  "viewModeGrid": { "message": "그리드 보기" },
-  "statusWaitingData": { "message": "비디오 데이터 대기 중..." },
-  "statusReceiving": { "message": "NotebookLM 페이지에서 비디오 수신 중" },
-  "btnClosePage": { "message": "페이지 닫기" },
-  "statusProcessFailed": { "message": "처리 실패" },
-  "localFileDefaultName": { "message": "로컬 파일" },
-  "sniffUrlAlert": { "message": "비디오 스트림을 찾을 수 없습니다. 먼저 비디오를 재생(또는 클릭)해 주세요." },
-  "procDone": { "message": "처리 완료!" },
-  "procAutoDownloaded": { 
+  "wmPickBtnText": {
+    "message": "로컬 영상 선택 후 시작"
+  },
+  "wmProcessTitle": {
+    "message": "NLM Enhancer · 비디오 처리"
+  },
+  "wmProcessSubtitle": {
+    "message": "매개변수를 설정한 후 로컬 비디오 파일을 선택하십시오"
+  },
+  "wmLocalSourceText": {
+    "message": "로컬 파일"
+  },
+  "wmTagTrim": {
+    "message": "✂️ 엔딩 2.5초 제거"
+  },
+  "wmTagDelogo": {
+    "message": "🧹 워터마크 제거"
+  },
+  "wmTagFps": {
+    "message": "🎞️ 표준 30FPS"
+  },
+  "wmWarnKeepOpen": {
+    "message": "⚠️ 처리 중에는 이 탭을 닫지 마십시오. NotebookLM으로 돌아가서 계속 사용할 수 있습니다。"
+  },
+  "wmStatusProcessing": {
+    "message": "비디오 처리 중..."
+  },
+  "wmStatusErasing": {
+    "message": "워터마크 삭제 중..."
+  },
+  "btnPreciseDelete": {
+    "message": "✂️ 정밀 삭제 모드"
+  },
+  "btnPreciseDeleteDesc": {
+    "message": "활성화 시 클릭하여 요소를 정밀하게 삭제할 수 있습니다"
+  },
+  "clickToEditTitle": {
+    "message": "클릭하여 제목 수정"
+  },
+  "viewModeDetail": {
+    "message": "상세 보기"
+  },
+  "viewModeCompact": {
+    "message": "간략 보기"
+  },
+  "viewModeGrid": {
+    "message": "그리드 보기"
+  },
+  "statusWaitingData": {
+    "message": "비디오 데이터 대기 중..."
+  },
+  "statusReceiving": {
+    "message": "NotebookLM 페이지에서 비디오 수신 중"
+  },
+  "btnClosePage": {
+    "message": "페이지 닫기"
+  },
+  "statusProcessFailed": {
+    "message": "처리 실패"
+  },
+  "localFileDefaultName": {
+    "message": "로컬 파일"
+  },
+  "sniffUrlAlert": {
+    "message": "비디오 스트림을 찾을 수 없습니다. 먼저 비디오를 재생(또는 클릭)해 주세요."
+  },
+  "procDone": {
+    "message": "처리 완료!"
+  },
+  "procAutoDownloaded": {
     "message": "\"$NAME$\" 파일이 자동 다운로드되었습니다",
-    "placeholders": { "NAME": { "content": "$1" } }
+    "placeholders": {
+      "NAME": {
+        "content": "$1"
+      }
+    }
   },
-  "procError": { "message": "처리 오류" },
-  "footerText": { "message": "NotebookLM을 위해 ❤️로 제작됨" },
-  "btnMermaidDiagram": { "message": "다이어그램 보기" },
-  "btnMermaidCode": { "message": "코드 보기" },
-  "featureBatchDelete": { "message": "소스 관리" },
-  "featureBatchDeleteDesc": { "message": "사이드바 소스 패널에 소스 관리 버튼을 추가합니다. 일괄 삭제, 검색, 중복 제거, 일괄 이름 변경, 목록 내보내기, Drive 동기화를 지원합니다." },
-  "batchDeleteBtnText": { "message": "소스 정리" },
-  "batchDeleteSelectAll": { "message": "전체 선택" },
-  "batchDeleteConfirm": { "message": "선택한 소스를 일괄 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다." },
-  "batchDeleteSuccess": { "message": "소스 $COUNT$개 삭제 성공", "placeholders": { "COUNT": { "content": "$1" } } },
-  "batchDeleteProgress": { "message": "삭제 중 ($CURRENT$/$TOTAL$)...", "placeholders": { "CURRENT": { "content": "$1" }, "TOTAL": { "content": "$2" } } },
-  "batchDeletePreloading": { "message": "목록을 사전 로드하고 스캔하는 중..." },
-  "batchDeleteSearchPlaceholder": { "message": "소스 검색..." },
-  "batchDeleteSelectedCount": { 
-    "message": "$SELECTED$ / $TOTAL$ 선택됨", 
-    "placeholders": { 
-      "SELECTED": { "content": "$1" }, 
-      "TOTAL": { "content": "$2" } 
-    } 
+  "procError": {
+    "message": "처리 오류"
   },
-  "batchDeleteConfirmBtn": { 
-    "message": "선택한 소스 $COUNT$개 삭제", 
-    "placeholders": { 
-      "COUNT": { "content": "$1" } 
-    } 
+  "footerText": {
+    "message": "NotebookLM을 위해 ❤️로 제작됨"
   },
-  "batchDeleteProgressText": { 
-    "message": "삭제 중 ($CURRENT$/$TOTAL$): $TITLE$", 
-    "placeholders": { 
-      "CURRENT": { "content": "$1" }, 
-      "TOTAL": { "content": "$2" }, 
-      "TITLE": { "content": "$3" } 
-    } 
+  "btnMermaidDiagram": {
+    "message": "다이어그램 보기"
   },
-  "sourceOrganizerTooltip": { "message": "소스 관리 및 정리" },
-  "sourceOrganizerDeduplicate": { "message": "중복 제거" },
-  "sourceOrganizerSync": { "message": "Drive 동기화" },
-  "sourceOrganizerRename": { "message": "이름 변경" },
-  "sourceOrganizerExport": { "message": "목록 내보내기" },
-  "sourceOrganizerNoDup": { "message": "중복된 소스를 찾을 수 없습니다." },
-  "sourceOrganizerDupFound": { 
+  "btnMermaidCode": {
+    "message": "코드 보기"
+  },
+  "featureBatchDelete": {
+    "message": "소스 관리"
+  },
+  "featureBatchDeleteDesc": {
+    "message": "사이드바 소스 패널에 소스 관리 버튼을 추가합니다. 일괄 삭제, 검색, 중복 제거, 일괄 이름 변경, 목록 내보내기, Drive 동기화를 지원합니다."
+  },
+  "batchDeleteBtnText": {
+    "message": "소스 정리"
+  },
+  "batchDeleteSelectAll": {
+    "message": "전체 선택"
+  },
+  "batchDeleteConfirm": {
+    "message": "선택한 소스를 일괄 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다."
+  },
+  "batchDeleteSuccess": {
+    "message": "소스 $COUNT$개 삭제 성공",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "batchDeleteProgress": {
+    "message": "삭제 중 ($CURRENT$/$TOTAL$)...",
+    "placeholders": {
+      "CURRENT": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      }
+    }
+  },
+  "batchDeletePreloading": {
+    "message": "목록을 사전 로드하고 스캔하는 중..."
+  },
+  "batchDeleteSearchPlaceholder": {
+    "message": "소스 검색..."
+  },
+  "batchDeleteSelectedCount": {
+    "message": "$SELECTED$ / $TOTAL$ 선택됨",
+    "placeholders": {
+      "SELECTED": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      }
+    }
+  },
+  "batchDeleteConfirmBtn": {
+    "message": "선택한 소스 $COUNT$개 삭제",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "batchDeleteProgressText": {
+    "message": "삭제 중 ($CURRENT$/$TOTAL$): $TITLE$",
+    "placeholders": {
+      "CURRENT": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      },
+      "TITLE": {
+        "content": "$3"
+      }
+    }
+  },
+  "sourceOrganizerTooltip": {
+    "message": "소스 관리 및 정리"
+  },
+  "sourceOrganizerDeduplicate": {
+    "message": "중복 제거"
+  },
+  "sourceOrganizerSync": {
+    "message": "Drive 동기화"
+  },
+  "sourceOrganizerRename": {
+    "message": "이름 변경"
+  },
+  "sourceOrganizerExport": {
+    "message": "목록 내보내기"
+  },
+  "sourceOrganizerNoDup": {
+    "message": "중복된 소스를 찾을 수 없습니다."
+  },
+  "sourceOrganizerDupFound": {
     "message": "$COUNT$ 개의 중복 소스를 찾아서 선택했습니다.",
-    "placeholders": { "COUNT": { "content": "$1" } }
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
   },
-  "sourceOrganizerRenamePrefixPrompt": { "message": "이름 앞에 추가할 접두사를 입력하세요 (필요 없으면 비워둠):" },
-  "sourceOrganizerRenameSuffixPrompt": { "message": "이름 뒤에 추가할 접미사를 입력하세요 (필요 없으면 비워둠):" },
-  "sourceOrganizerExportSuccess": { 
+  "sourceOrganizerRenamePrefixPrompt": {
+    "message": "이름 앞에 추가할 접두사를 입력하세요 (필요 없으면 비워둠):"
+  },
+  "sourceOrganizerRenameSuffixPrompt": {
+    "message": "이름 뒤에 추가할 접미사를 입력하세요 (필요 없으면 비워둠):"
+  },
+  "sourceOrganizerExportSuccess": {
     "message": "$COUNT$ 개의 소스 Markdown 목록을 클립보드에 복사했습니다!",
-    "placeholders": { "COUNT": { "content": "$1" } }
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
   },
-  "sourceOrganizerRenameSuccess": { 
+  "sourceOrganizerRenameSuccess": {
     "message": "$COUNT$ 개의 소스 이름을 성공적으로 변경했습니다!",
-    "placeholders": { "COUNT": { "content": "$1" } }
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
   },
-  "sourceOrganizerSyncStarted": { "message": "Google Drive 동기화를 시작했습니다. 백그라운드에서 진행 중..." },
-  "sourceOrganizerSyncNoDrive": { "message": "동기화할 수 있는 Google Drive 소스를 찾지 못했습니다." },
-  "sourceOrganizerMerge": { "message": "소스 병합" },
-  "mergeDialogTitle": { "message": "소스 자료 병합" },
-  "mergeStepConfig": { "message": "1. 설정" },
-  "mergeStepFetch": { "message": "2. 추출" },
-  "mergeStepPreview": { "message": "3. 미리보기" },
-  "mergeInputTitle": { "message": "병합 후 소스 이름" },
-  "mergeDeleteCheckbox": { "message": "병합 성공 후 기존 소스 자동 삭제" },
-  "mergeSourcesCount": { "message": "병합할 소스 $COUNT$개 선택됨", "placeholders": { "COUNT": { "content": "$1" } } },
-  "btnStartMerge": { "message": "추출 시작" },
-  "mergeProgress": { "message": "텍스트 추출 중 ($CURRENT$/$TOTAL$): $TITLE$", "placeholders": { "CURRENT": { "content": "$1" }, "TOTAL": { "content": "$2" }, "TITLE": { "content": "$3" } } },
-  "mergeTotalChars": { "message": "병합 후 총 글자 수: $CHARS$ 자 (한도의 $PERCENT$%)", "placeholders": { "CHARS": { "content": "$1" }, "PERCENT": { "content": "$2" } } },
-  "mergeSplitWarning": { "message": "⚠️ 글자 수가 45만 자를 초과했습니다. 자동으로 $PARTS$개의 문서로 분할하여 업로드합니다.", "placeholders": { "PARTS": { "content": "$1" } } },
-  "btnUploadAndClear": { "message": "자동 업로드 및 정리" },
-  "mergeFallbackTip": { "message": "업로드 시간 초과가 감지되었습니다. 병합된 텍스트 파일을 다운로드했습니다. 수동으로 업로드하고 정리해주세요." },
-  "featureSourceCitation": { "message": "소스 인용" },
-  "featureSourceCitationDesc": { "message": "소스 문서 이름을 빠르게 인용하여 대화에서 정확한 참고 소스를 지정합니다" },
-  "sourceCitationTitle": { "message": "소스 인용" },
-  "sourceCitationPanelTitle": { "message": "📎 소스 인용" },
-  "sourceCitationSearchPlaceholder": { "message": "소스 검색..." },
-  "sourceCitationEmpty": { "message": "감지된 소스 없음" },
-  "sourceCitationInserted": { "message": "✓ 소스 인용 삽입됨" },
-  "featureMermaid": { "message": "Mermaid 미리보기" },
-  "featureMermaidDesc": { "message": "대화 메시지에서 Mermaid 구문을 자동으로 감지하여 시각적 다이어그램으로 렌더링합니다" },
-  "sourceCitationTooltip": { "message": "소스 문서를 빠르게 인용 (입력 창에서 @ 또는 /를 입력하여 호출)" },
-  "sourceCitationTip": { "message": "💡 팁: 질문 입력란에 @ 또는 /를 입력하면 이 인용 목록을 빠르게 불러올 수 있습니다." },
-  "mermaidPrefixTitle": { "message": "Mermaid 사전 정의 접두사" },
-  "mermaidPrefixPlaceholder": { "message": "예: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\n사용자 정의 스타일은 렌더링되는 모든 관계 다이어그램에 자동으로 적용됩니다." },
-  "exportSourcesTitle": { "message": "소스 목록" },
-  "btnCopySourceName": { "message": "파일명 복사" },
-  "toastSourceNameCopied": { "message": "✓ 파일명 복사됨" },
-  "sourceCitationTriggerLabel": { "message": "단축키:" },
-  "sourceCitationTriggerBoth": { "message": "@ 또는 /" },
-  "sourceCitationTriggerAt": { "message": "@" },
-  "sourceCitationTriggerSlash": { "message": "/" },
-  "sourceCitationTriggerNone": { "message": "비활성화" },
-  "btnAddSource": { "message": "소스에 추가" },
-  "btnUploading": { "message": "업로드 중..." },
-  "btnUploaded": { "message": "추가됨" },
-  "toastUploadSuccess": { "message": "소스에 성공적으로 추가되었습니다" },
-  "toastUploadFailed": { "message": "소스 추가에 실패했습니다. 다시 시도해 주세요" },
-  "btnCopySelection": { "message": "복사" },
-  "toastCopied": { "message": "✓ 클립보드에 복사되었습니다" },
-  "sourceOrganizerRenameMode": { "message": "이름 바꾸기 모드" },
-  "sourceOrganizerRenameModeAdd": { "message": "접두사 및 접미사 추가" },
-  "sourceOrganizerRenameModeReplace": { "message": "텍스트 찾기 및 바꾸기" },
-  "sourceOrganizerRenameModeNumeric": { "message": "일괄 이름 지정 + 일련번호" },
-  "sourceOrganizerRenamePrefix": { "message": "접두사" },
-  "sourceOrganizerRenameSuffix": { "message": "접미사" },
-  "sourceOrganizerRenameFind": { "message": "찾을 내용" },
-  "sourceOrganizerRenameReplace": { "message": "바꿀 내용" },
-  "sourceOrganizerRenameBase": { "message": "기본 파일 이름" },
-  "sourceOrganizerRenameStartNum": { "message": "시작 번호" },
-  "sourceOrganizerRenameDigits": { "message": "번호 자릿수" },
-  "sourceOrganizerRenameCancel": { "message": "취소" },
-  "sourceOrganizerRenameConfirm": { "message": "이름 바꾸기" }
+  "sourceOrganizerSyncStarted": {
+    "message": "Google Drive 동기화를 시작했습니다. 백그라운드에서 진행 중..."
+  },
+  "sourceOrganizerSyncNoDrive": {
+    "message": "동기화할 수 있는 Google Drive 소스를 찾지 못했습니다."
+  },
+  "sourceOrganizerMerge": {
+    "message": "소스 병합"
+  },
+  "mergeDialogTitle": {
+    "message": "소스 자료 병합"
+  },
+  "mergeStepConfig": {
+    "message": "1. 설정"
+  },
+  "mergeStepFetch": {
+    "message": "2. 추출"
+  },
+  "mergeStepPreview": {
+    "message": "3. 미리보기"
+  },
+  "mergeInputTitle": {
+    "message": "병합 후 소스 이름"
+  },
+  "mergeDeleteCheckbox": {
+    "message": "병합 성공 후 기존 소스 자동 삭제"
+  },
+  "mergeSourcesCount": {
+    "message": "병합할 소스 $COUNT$개 선택됨",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnStartMerge": {
+    "message": "추출 시작"
+  },
+  "mergeProgress": {
+    "message": "텍스트 추출 중 ($CURRENT$/$TOTAL$): $TITLE$",
+    "placeholders": {
+      "CURRENT": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      },
+      "TITLE": {
+        "content": "$3"
+      }
+    }
+  },
+  "mergeTotalChars": {
+    "message": "병합 후 총 글자 수: $CHARS$ 자 (한도의 $PERCENT$%)",
+    "placeholders": {
+      "CHARS": {
+        "content": "$1"
+      },
+      "PERCENT": {
+        "content": "$2"
+      }
+    }
+  },
+  "mergeSplitWarning": {
+    "message": "⚠️ 글자 수가 45만 자를 초과했습니다. 자동으로 $PARTS$개의 문서로 분할하여 업로드합니다.",
+    "placeholders": {
+      "PARTS": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnUploadAndClear": {
+    "message": "자동 업로드 및 정리"
+  },
+  "mergeFallbackTip": {
+    "message": "업로드 시간 초과가 감지되었습니다. 병합된 텍스트 파일을 다운로드했습니다. 수동으로 업로드하고 정리해주세요."
+  },
+  "featureSourceCitation": {
+    "message": "소스 인용"
+  },
+  "featureSourceCitationDesc": {
+    "message": "소스 문서 이름을 빠르게 인용하여 대화에서 정확한 참고 소스를 지정합니다"
+  },
+  "sourceCitationTitle": {
+    "message": "소스 인용"
+  },
+  "sourceCitationPanelTitle": {
+    "message": "📎 소스 인용"
+  },
+  "sourceCitationSearchPlaceholder": {
+    "message": "소스 검색..."
+  },
+  "sourceCitationEmpty": {
+    "message": "감지된 소스 없음"
+  },
+  "sourceCitationInserted": {
+    "message": "✓ 소스 인용 삽입됨"
+  },
+  "featureMermaid": {
+    "message": "Mermaid 미리보기"
+  },
+  "featureMermaidDesc": {
+    "message": "대화 메시지에서 Mermaid 구문을 자동으로 감지하여 시각적 다이어그램으로 렌더링합니다"
+  },
+  "sourceCitationTooltip": {
+    "message": "소스 문서를 빠르게 인용 (입력 창에서 @ 또는 /를 입력하여 호출)"
+  },
+  "sourceCitationTip": {
+    "message": "💡 팁: 질문 입력란에 @ 또는 /를 입력하면 이 인용 목록을 빠르게 불러올 수 있습니다."
+  },
+  "mermaidPrefixTitle": {
+    "message": "Mermaid 사전 정의 접두사"
+  },
+  "mermaidPrefixPlaceholder": {
+    "message": "예: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\n사용자 정의 스타일은 렌더링되는 모든 관계 다이어그램에 자동으로 적용됩니다."
+  },
+  "exportSourcesTitle": {
+    "message": "소스 목록"
+  },
+  "btnCopySourceName": {
+    "message": "파일명 복사"
+  },
+  "toastSourceNameCopied": {
+    "message": "✓ 파일명 복사됨"
+  },
+  "sourceCitationTriggerLabel": {
+    "message": "단축키:"
+  },
+  "sourceCitationTriggerBoth": {
+    "message": "@ 또는 /"
+  },
+  "sourceCitationTriggerAt": {
+    "message": "@"
+  },
+  "sourceCitationTriggerSlash": {
+    "message": "/"
+  },
+  "sourceCitationTriggerNone": {
+    "message": "비활성화"
+  },
+  "btnAddSource": {
+    "message": "소스에 추가"
+  },
+  "btnUploading": {
+    "message": "업로드 중..."
+  },
+  "btnUploaded": {
+    "message": "추가됨"
+  },
+  "toastUploadSuccess": {
+    "message": "소스에 성공적으로 추가되었습니다"
+  },
+  "toastUploadFailed": {
+    "message": "소스 추가에 실패했습니다. 다시 시도해 주세요"
+  },
+  "btnCopySelection": {
+    "message": "복사"
+  },
+  "toastCopied": {
+    "message": "✓ 클립보드에 복사되었습니다"
+  },
+  "sourceOrganizerRenameMode": {
+    "message": "이름 바꾸기 모드"
+  },
+  "sourceOrganizerRenameModeAdd": {
+    "message": "접두사 및 접미사 추가"
+  },
+  "sourceOrganizerRenameModeReplace": {
+    "message": "텍스트 찾기 및 바꾸기"
+  },
+  "sourceOrganizerRenameModeNumeric": {
+    "message": "일괄 이름 지정 + 일련번호"
+  },
+  "sourceOrganizerRenamePrefix": {
+    "message": "접두사"
+  },
+  "sourceOrganizerRenameSuffix": {
+    "message": "접미사"
+  },
+  "sourceOrganizerRenameFind": {
+    "message": "찾을 내용"
+  },
+  "sourceOrganizerRenameReplace": {
+    "message": "바꿀 내용"
+  },
+  "sourceOrganizerRenameBase": {
+    "message": "기본 파일 이름"
+  },
+  "sourceOrganizerRenameStartNum": {
+    "message": "시작 번호"
+  },
+  "sourceOrganizerRenameDigits": {
+    "message": "번호 자릿수"
+  },
+  "sourceOrganizerRenameCancel": {
+    "message": "취소"
+  },
+  "sourceOrganizerRenameConfirm": {
+    "message": "이름 바꾸기"
+  },
+  "btnExportFull": {
+    "message": "전체 로드 후 내보내기"
+  },
+  "btnExportCurrent": {
+    "message": "현재 화면 내보내기"
+  },
+  "exportPreloadTitle": {
+    "message": "모든 대화 기록 불러오는 중..."
+  },
+  "exportPreloadCount": {
+    "message": "$1개 대화 준비 완료",
+    "placeholders": {
+      "1": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportPreloadStopAndExport": {
+    "message": "중지 후 내보내기"
+  },
+  "exportPreloadCancel": {
+    "message": "취소"
+  }
 }

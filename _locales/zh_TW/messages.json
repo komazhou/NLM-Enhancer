@@ -492,161 +492,490 @@
   "btnOpen": {
     "message": "本地去水印"
   },
-  "updateTitle": { 
+  "updateTitle": {
     "message": "🚀 NLM Enhancer 新版本升級 (v[VERSION])",
-    "placeholders": { "VERSION": { "content": "$1" } }
+    "placeholders": {
+      "VERSION": {
+        "content": "$1"
+      }
+    }
   },
-  "updateFeature1": { "message": "📎 適配 Gemini Notebook 新域名" },
-  "updateFeature1Desc": { "message": "完美相容 notebook.google.com 新網址及內容安全策略(CSP)，徹底修復公式與圖表渲染受阻報錯；並規範頁面輸出消除 Quirks 模式。" },
-  "updateFeature2": { "message": "📊 匯出預覽一鍵“新增至來源”" },
-  "updateFeature2Desc": { "message": "在全量對話、筆記及購物車預覽介面提供一鍵“新增至來源”直連按鈕，無須先下載再拖曳，即可後台模擬全套貼上流程並快速合併入當前筆記本來源。" },
-  "updateFeature3": { "message": "⚡ 劃詞選單光標智能定位與收藏複製增強" },
-  "updateFeature3Desc": { "message": "選取文本後懸浮欄升級為三按鈕：支援一鍵引用、一键收藏段落到購物車、一鍵複製（智能保留 LaTeX 公式且去噪格式）；且功能欄隨滑鼠抬起最終位置智能展現。" },
-  "updateBtn": { "message": "好的" },
-  "wmOptTitle": { "message": "參數配置" },
-  "wmTrimName": { "message": "剪掉片尾" },
-  "wmTrimDesc": { "message": "自動剪除影片最後 2.5 秒的品牌片尾" },
-  "wmDelogoName": { "message": "去除浮水印" },
-  "wmDelogoDesc": { "message": "擦除畫面右下角的品牌浮水印區域" },
-  "wmModeTitle": { "message": "處理模式" },
-  "wmModeStandard": { "message": "標準模式 (30 FPS)" },
-  "wmLocalSource": { "message": "本地檔案" },
-  "wmPickBtnText": { "message": "選擇本地影片檔案並開始" },
-  "wmProcessTitle": { "message": "NLM Enhancer · 影片處理" },
-  "wmProcessSubtitle": { "message": "請先配置處理參數，然後選擇本地影片檔案" },
-  "wmLocalSourceText": { "message": "本地檔案" },
-  "wmTagTrim": { "message": "✂️ 剪掉結尾 2.5s" },
-  "wmTagDelogo": { "message": "🧹 去除右下角浮水印" },
-  "wmTagFps": { "message": "🎞️ 標準 30FPS" },
-  "wmWarnKeepOpen": { "message": "⚠️ 處理過程中請勿關閉此標籤頁。您可以切換回 NotebookLM 繼續使用。" },
-  "wmStatusProcessing": { "message": "正在處理影片..." },
-  "wmStatusErasing": { "message": "正在擦除浮水印..." },
-  "btnPreciseDelete": { "message": "✂️ 精準刪除模式" },
-  "btnPreciseDeleteDesc": { "message": "開啟後可透過紅色遮罩精準刪除內容" },
-  "clickToEditTitle": { "message": "點擊修改標題" },
-  "viewModeDetail": { "message": "詳細列表" },
-  "viewModeCompact": { "message": "緊湊列表" },
-  "viewModeGrid": { "message": "網格視圖" },
-  "statusWaitingData": { "message": "等待影片數據..." },
-  "statusReceiving": { "message": "正在從 NotebookLM 頁面接收影片" },
-  "btnClosePage": { "message": "關閉頁面" },
-  "statusProcessFailed": { "message": "處理失敗" },
-  "localFileDefaultName": { "message": "本地檔案" },
-  "sniffUrlAlert": { "message": "未嗅探到影片流，請先在頁面中點擊播放影片（或點擊影片一下）。" },
-  "procDone": { "message": "處理完成！" },
-  "procAutoDownloaded": { 
+  "updateFeature1": {
+    "message": "📎 適配 Gemini Notebook 新域名"
+  },
+  "updateFeature1Desc": {
+    "message": "完美相容 notebook.google.com 新網址及內容安全策略(CSP)，徹底修復公式與圖表渲染受阻報錯；並規範頁面輸出消除 Quirks 模式。"
+  },
+  "updateFeature2": {
+    "message": "📊 匯出預覽一鍵“新增至來源”"
+  },
+  "updateFeature2Desc": {
+    "message": "在全量對話、筆記及購物車預覽介面提供一鍵“新增至來源”直連按鈕，無須先下載再拖曳，即可後台模擬全套貼上流程並快速合併入當前筆記本來源。"
+  },
+  "updateFeature3": {
+    "message": "⚡ 劃詞選單光標智能定位與收藏複製增強"
+  },
+  "updateFeature3Desc": {
+    "message": "選取文本後懸浮欄升級為三按鈕：支援一鍵引用、一键收藏段落到購物車、一鍵複製（智能保留 LaTeX 公式且去噪格式）；且功能欄隨滑鼠抬起最終位置智能展現。"
+  },
+  "updateBtn": {
+    "message": "好的"
+  },
+  "wmOptTitle": {
+    "message": "參數配置"
+  },
+  "wmTrimName": {
+    "message": "剪掉片尾"
+  },
+  "wmTrimDesc": {
+    "message": "自動剪除影片最後 2.5 秒的品牌片尾"
+  },
+  "wmDelogoName": {
+    "message": "去除浮水印"
+  },
+  "wmDelogoDesc": {
+    "message": "擦除畫面右下角的品牌浮水印區域"
+  },
+  "wmModeTitle": {
+    "message": "處理模式"
+  },
+  "wmModeStandard": {
+    "message": "標準模式 (30 FPS)"
+  },
+  "wmLocalSource": {
+    "message": "本地檔案"
+  },
+  "wmPickBtnText": {
+    "message": "選擇本地影片檔案並開始"
+  },
+  "wmProcessTitle": {
+    "message": "NLM Enhancer · 影片處理"
+  },
+  "wmProcessSubtitle": {
+    "message": "請先配置處理參數，然後選擇本地影片檔案"
+  },
+  "wmLocalSourceText": {
+    "message": "本地檔案"
+  },
+  "wmTagTrim": {
+    "message": "✂️ 剪掉結尾 2.5s"
+  },
+  "wmTagDelogo": {
+    "message": "🧹 去除右下角浮水印"
+  },
+  "wmTagFps": {
+    "message": "🎞️ 標準 30FPS"
+  },
+  "wmWarnKeepOpen": {
+    "message": "⚠️ 處理過程中請勿關閉此標籤頁。您可以切換回 NotebookLM 繼續使用。"
+  },
+  "wmStatusProcessing": {
+    "message": "正在處理影片..."
+  },
+  "wmStatusErasing": {
+    "message": "正在擦除浮水印..."
+  },
+  "btnPreciseDelete": {
+    "message": "✂️ 精準刪除模式"
+  },
+  "btnPreciseDeleteDesc": {
+    "message": "開啟後可透過紅色遮罩精準刪除內容"
+  },
+  "clickToEditTitle": {
+    "message": "點擊修改標題"
+  },
+  "viewModeDetail": {
+    "message": "詳細列表"
+  },
+  "viewModeCompact": {
+    "message": "緊湊列表"
+  },
+  "viewModeGrid": {
+    "message": "網格視圖"
+  },
+  "statusWaitingData": {
+    "message": "等待影片數據..."
+  },
+  "statusReceiving": {
+    "message": "正在從 NotebookLM 頁面接收影片"
+  },
+  "btnClosePage": {
+    "message": "關閉頁面"
+  },
+  "statusProcessFailed": {
+    "message": "處理失敗"
+  },
+  "localFileDefaultName": {
+    "message": "本地檔案"
+  },
+  "sniffUrlAlert": {
+    "message": "未嗅探到影片流，請先在頁面中點擊播放影片（或點擊影片一下）。"
+  },
+  "procDone": {
+    "message": "處理完成！"
+  },
+  "procAutoDownloaded": {
     "message": "檔案 \"$NAME$\" 已自動下載",
-    "placeholders": { "NAME": { "content": "$1" } }
+    "placeholders": {
+      "NAME": {
+        "content": "$1"
+      }
+    }
   },
-  "procError": { "message": "處理出錯" },
-  "footerText": { "message": "為 NotebookLM 精心打造 ❤️" },
-  "btnMermaidDiagram": { "message": "查看圖表" },
-  "btnMermaidCode": { "message": "查看源碼" },
-  "featureBatchDelete": { "message": "來源管理" },
-  "featureBatchDeleteDesc": { "message": "在側邊欄源資料面板中添加來源管理入口，支持批量刪除、搜尋、智能去重、批量重命名、匯出清單和同步 Drive。" },
-  "batchDeleteBtnText": { "message": "來源整理" },
-  "batchDeleteSelectAll": { "message": "全選" },
-  "batchDeleteConfirm": { "message": "確定要批量刪除選中的源資料嗎？此操作不可撤銷。" },
-  "batchDeleteSuccess": { "message": "成功刪除 $COUNT$ 個源資料", "placeholders": { "COUNT": { "content": "$1" } } },
-  "batchDeleteProgress": { "message": "正在刪除 ($CURRENT$/$TOTAL$)...", "placeholders": { "CURRENT": { "content": "$1" }, "TOTAL": { "content": "$2" } } },
-  "batchDeletePreloading": { "message": "正在預加載並掃描列表..." },
-  "batchDeleteSearchPlaceholder": { "message": "搜尋源資料..." },
-  "batchDeleteSelectedCount": { 
-    "message": "已選取 $SELECTED$ / $TOTAL$ 個來源", 
-    "placeholders": { 
-      "SELECTED": { "content": "$1" }, 
-      "TOTAL": { "content": "$2" } 
-    } 
+  "procError": {
+    "message": "處理出錯"
   },
-  "batchDeleteConfirmBtn": { 
-    "message": "確認刪除 $COUNT$ 個源資料", 
-    "placeholders": { 
-      "COUNT": { "content": "$1" } 
-    } 
+  "footerText": {
+    "message": "為 NotebookLM 精心打造 ❤️"
   },
-  "batchDeleteProgressText": { 
-    "message": "正在刪除 ($CURRENT$/$TOTAL$): $TITLE$", 
-    "placeholders": { 
-      "CURRENT": { "content": "$1" }, 
-      "TOTAL": { "content": "$2" }, 
-      "TITLE": { "content": "$3" } 
-    } 
+  "btnMermaidDiagram": {
+    "message": "查看圖表"
   },
-  "sourceOrganizerTooltip": { "message": "管理與整理來源" },
-  "sourceOrganizerDeduplicate": { "message": "去重" },
-  "sourceOrganizerSync": { "message": "同步 Drive" },
-  "sourceOrganizerRename": { "message": "批量命名" },
-  "sourceOrganizerExport": { "message": "匯出清單" },
-  "sourceOrganizerNoDup": { "message": "未發現同名重複的來源。" },
-  "sourceOrganizerDupFound": { 
+  "btnMermaidCode": {
+    "message": "查看源碼"
+  },
+  "featureBatchDelete": {
+    "message": "來源管理"
+  },
+  "featureBatchDeleteDesc": {
+    "message": "在側邊欄源資料面板中添加來源管理入口，支持批量刪除、搜尋、智能去重、批量重命名、匯出清單和同步 Drive。"
+  },
+  "batchDeleteBtnText": {
+    "message": "來源整理"
+  },
+  "batchDeleteSelectAll": {
+    "message": "全選"
+  },
+  "batchDeleteConfirm": {
+    "message": "確定要批量刪除選中的源資料嗎？此操作不可撤銷。"
+  },
+  "batchDeleteSuccess": {
+    "message": "成功刪除 $COUNT$ 個源資料",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "batchDeleteProgress": {
+    "message": "正在刪除 ($CURRENT$/$TOTAL$)...",
+    "placeholders": {
+      "CURRENT": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      }
+    }
+  },
+  "batchDeletePreloading": {
+    "message": "正在預加載並掃描列表..."
+  },
+  "batchDeleteSearchPlaceholder": {
+    "message": "搜尋源資料..."
+  },
+  "batchDeleteSelectedCount": {
+    "message": "已選取 $SELECTED$ / $TOTAL$ 個來源",
+    "placeholders": {
+      "SELECTED": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      }
+    }
+  },
+  "batchDeleteConfirmBtn": {
+    "message": "確認刪除 $COUNT$ 個源資料",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "batchDeleteProgressText": {
+    "message": "正在刪除 ($CURRENT$/$TOTAL$): $TITLE$",
+    "placeholders": {
+      "CURRENT": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      },
+      "TITLE": {
+        "content": "$3"
+      }
+    }
+  },
+  "sourceOrganizerTooltip": {
+    "message": "管理與整理來源"
+  },
+  "sourceOrganizerDeduplicate": {
+    "message": "去重"
+  },
+  "sourceOrganizerSync": {
+    "message": "同步 Drive"
+  },
+  "sourceOrganizerRename": {
+    "message": "批量命名"
+  },
+  "sourceOrganizerExport": {
+    "message": "匯出清單"
+  },
+  "sourceOrganizerNoDup": {
+    "message": "未發現同名重複的來源。"
+  },
+  "sourceOrganizerDupFound": {
     "message": "已發現並勾選 $COUNT$ 個重複來源。",
-    "placeholders": { "COUNT": { "content": "$1" } }
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
   },
-  "sourceOrganizerRenamePrefixPrompt": { "message": "請輸入重命名置首文字/前綴（若不需要請留空）：" },
-  "sourceOrganizerRenameSuffixPrompt": { "message": "請輸入重命名置尾文字/後綴（若不需要請留空）：" },
-  "sourceOrganizerExportSuccess": { 
+  "sourceOrganizerRenamePrefixPrompt": {
+    "message": "請輸入重命名置首文字/前綴（若不需要請留空）："
+  },
+  "sourceOrganizerRenameSuffixPrompt": {
+    "message": "請輸入重命名置尾文字/後綴（若不需要請留空）："
+  },
+  "sourceOrganizerExportSuccess": {
     "message": "已成功將 $COUNT$ 個來源的 Markdown 清單複製到剪貼簿！",
-    "placeholders": { "COUNT": { "content": "$1" } }
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
   },
-  "sourceOrganizerRenameSuccess": { 
+  "sourceOrganizerRenameSuccess": {
     "message": "已成功批量重命名 $COUNT$ 個來源！",
-    "placeholders": { "COUNT": { "content": "$1" } }
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
   },
-  "sourceOrganizerSyncStarted": { "message": "已觸發 Google Drive 來源同步，正在背景處理..." },
-  "sourceOrganizerSyncNoDrive": { "message": "未檢測到可同步的 Google Drive 來源。" },
-  "sourceOrganizerMerge": { "message": "合併來源" },
-  "mergeDialogTitle": { "message": "合併來源資料" },
-  "mergeStepConfig": { "message": "1. 配置" },
-  "mergeStepFetch": { "message": "2. 提取" },
-  "mergeStepPreview": { "message": "3. 預覽" },
-  "mergeInputTitle": { "message": "合併後的來源名稱" },
-  "mergeDeleteCheckbox": { "message": "合併成功後自動刪除原來源" },
-  "mergeSourcesCount": { "message": "共選中了 $COUNT$ 個要合併的來源", "placeholders": { "COUNT": { "content": "$1" } } },
-  "btnStartMerge": { "message": "開始提取內容" },
-  "mergeProgress": { "message": "正在提取文本 ($CURRENT$/$TOTAL$): $TITLE$", "placeholders": { "CURRENT": { "content": "$1" }, "TOTAL": { "content": "$2" }, "TITLE": { "content": "$3" } } },
-  "mergeTotalChars": { "message": "合併後總字數: $CHARS$ 字 ($PERCENT$% 額度)", "placeholders": { "CHARS": { "content": "$1" }, "PERCENT": { "content": "$2" } } },
-  "mergeSplitWarning": { "message": "⚠️ 字符數已超過 45 萬字上限，將自動切份為 $PARTS$ 個文檔依次上傳。", "placeholders": { "PARTS": { "content": "$1" } } },
-  "btnUploadAndClear": { "message": "一鍵自動上傳並清理" },
-  "mergeFallbackTip": { "message": "檢測到上傳操作超時。已為您自動下載合併後的 `.txt` 文件，您可以手動將其粘貼上傳並清理原文件。" },
-  "featureSourceCitation": { "message": "來源引用" },
-  "featureSourceCitationDesc": { "message": "快捷引用來源文檔名稱，精準指定對話中的參考來源" },
-  "sourceCitationTitle": { "message": "來源引用" },
-  "sourceCitationPanelTitle": { "message": "📎 來源引用" },
-  "sourceCitationSearchPlaceholder": { "message": "搜尋來源..." },
-  "sourceCitationEmpty": { "message": "未檢測到任何來源" },
-  "sourceCitationInserted": { "message": "✓ 已插入來源引用" },
-  "featureMermaid": { "message": "Mermaid 圖表預覽" },
-  "featureMermaidDesc": { "message": "自動識別對話中的 Mermaid 語法並渲染為流程圖、時序圖等視覺化圖表" },
-  "sourceCitationTooltip": { "message": "快捷引用來源文檔（可在輸入框內輸入 @ 或 / 快捷喚起）" },
-  "sourceCitationTip": { "message": "💡 提示：在提問框內輸入 @ 或 / 即可快速喚起此引用清單。" },
-  "mermaidPrefixTitle": { "message": "Mermaid 預定義前缀" },
-  "mermaidPrefixPlaceholder": { "message": "例如: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\n自定義樣式將自動应用到所有渲染的關係圖中。" },
-  "exportSourcesTitle": { "message": "來源列表" },
-  "btnCopySourceName": { "message": "複製檔案名稱" },
-  "toastSourceNameCopied": { "message": "✓ 檔案名稱已複製" },
-  "sourceCitationTriggerLabel": { "message": "喚起鍵:" },
-  "sourceCitationTriggerBoth": { "message": "@ 或 /" },
-  "sourceCitationTriggerAt": { "message": "@" },
-  "sourceCitationTriggerSlash": { "message": "/" },
-  "sourceCitationTriggerNone": { "message": "禁用" },
-  "btnAddSource": { "message": "新增至來源" },
-  "btnUploading": { "message": "正在上傳..." },
-  "btnUploaded": { "message": "已新增" },
-  "toastUploadSuccess": { "message": "已成功新增至來源" },
-  "toastUploadFailed": { "message": "新增至來源失敗，請重試" },
-  "btnCopySelection": { "message": "複製" },
-  "toastCopied": { "message": "✓ 已複製到剪貼簿" },
-  "sourceOrganizerRenameMode": { "message": "重命名模式" },
-  "sourceOrganizerRenameModeAdd": { "message": "添加前綴與後綴" },
-  "sourceOrganizerRenameModeReplace": { "message": "搜尋並取代文字" },
-  "sourceOrganizerRenameModeNumeric": { "message": "統一命名 + 自動編號" },
-  "sourceOrganizerRenamePrefix": { "message": "置首文字 (前綴)" },
-  "sourceOrganizerRenameSuffix": { "message": "置尾文字 (後綴)" },
-  "sourceOrganizerRenameFind": { "message": "搜尋內容" },
-  "sourceOrganizerRenameReplace": { "message": "取代為" },
-  "sourceOrganizerRenameBase": { "message": "新檔名基準" },
-  "sourceOrganizerRenameStartNum": { "message": "起始編號" },
-  "sourceOrganizerRenameDigits": { "message": "編號位數" },
-  "sourceOrganizerRenameCancel": { "message": "取消" },
-  "sourceOrganizerRenameConfirm": { "message": "確定" }
+  "sourceOrganizerSyncStarted": {
+    "message": "已觸發 Google Drive 來源同步，正在背景處理..."
+  },
+  "sourceOrganizerSyncNoDrive": {
+    "message": "未檢測到可同步的 Google Drive 來源。"
+  },
+  "sourceOrganizerMerge": {
+    "message": "合併來源"
+  },
+  "mergeDialogTitle": {
+    "message": "合併來源資料"
+  },
+  "mergeStepConfig": {
+    "message": "1. 配置"
+  },
+  "mergeStepFetch": {
+    "message": "2. 提取"
+  },
+  "mergeStepPreview": {
+    "message": "3. 預覽"
+  },
+  "mergeInputTitle": {
+    "message": "合併後的來源名稱"
+  },
+  "mergeDeleteCheckbox": {
+    "message": "合併成功後自動刪除原來源"
+  },
+  "mergeSourcesCount": {
+    "message": "共選中了 $COUNT$ 個要合併的來源",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnStartMerge": {
+    "message": "開始提取內容"
+  },
+  "mergeProgress": {
+    "message": "正在提取文本 ($CURRENT$/$TOTAL$): $TITLE$",
+    "placeholders": {
+      "CURRENT": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      },
+      "TITLE": {
+        "content": "$3"
+      }
+    }
+  },
+  "mergeTotalChars": {
+    "message": "合併後總字數: $CHARS$ 字 ($PERCENT$% 額度)",
+    "placeholders": {
+      "CHARS": {
+        "content": "$1"
+      },
+      "PERCENT": {
+        "content": "$2"
+      }
+    }
+  },
+  "mergeSplitWarning": {
+    "message": "⚠️ 字符數已超過 45 萬字上限，將自動切份為 $PARTS$ 個文檔依次上傳。",
+    "placeholders": {
+      "PARTS": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnUploadAndClear": {
+    "message": "一鍵自動上傳並清理"
+  },
+  "mergeFallbackTip": {
+    "message": "檢測到上傳操作超時。已為您自動下載合併後的 `.txt` 文件，您可以手動將其粘貼上傳並清理原文件。"
+  },
+  "featureSourceCitation": {
+    "message": "來源引用"
+  },
+  "featureSourceCitationDesc": {
+    "message": "快捷引用來源文檔名稱，精準指定對話中的參考來源"
+  },
+  "sourceCitationTitle": {
+    "message": "來源引用"
+  },
+  "sourceCitationPanelTitle": {
+    "message": "📎 來源引用"
+  },
+  "sourceCitationSearchPlaceholder": {
+    "message": "搜尋來源..."
+  },
+  "sourceCitationEmpty": {
+    "message": "未檢測到任何來源"
+  },
+  "sourceCitationInserted": {
+    "message": "✓ 已插入來源引用"
+  },
+  "featureMermaid": {
+    "message": "Mermaid 圖表預覽"
+  },
+  "featureMermaidDesc": {
+    "message": "自動識別對話中的 Mermaid 語法並渲染為流程圖、時序圖等視覺化圖表"
+  },
+  "sourceCitationTooltip": {
+    "message": "快捷引用來源文檔（可在輸入框內輸入 @ 或 / 快捷喚起）"
+  },
+  "sourceCitationTip": {
+    "message": "💡 提示：在提問框內輸入 @ 或 / 即可快速喚起此引用清單。"
+  },
+  "mermaidPrefixTitle": {
+    "message": "Mermaid 預定義前缀"
+  },
+  "mermaidPrefixPlaceholder": {
+    "message": "例如: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\n自定義樣式將自動应用到所有渲染的關係圖中。"
+  },
+  "exportSourcesTitle": {
+    "message": "來源列表"
+  },
+  "btnCopySourceName": {
+    "message": "複製檔案名稱"
+  },
+  "toastSourceNameCopied": {
+    "message": "✓ 檔案名稱已複製"
+  },
+  "sourceCitationTriggerLabel": {
+    "message": "喚起鍵:"
+  },
+  "sourceCitationTriggerBoth": {
+    "message": "@ 或 /"
+  },
+  "sourceCitationTriggerAt": {
+    "message": "@"
+  },
+  "sourceCitationTriggerSlash": {
+    "message": "/"
+  },
+  "sourceCitationTriggerNone": {
+    "message": "禁用"
+  },
+  "btnAddSource": {
+    "message": "新增至來源"
+  },
+  "btnUploading": {
+    "message": "正在上傳..."
+  },
+  "btnUploaded": {
+    "message": "已新增"
+  },
+  "toastUploadSuccess": {
+    "message": "已成功新增至來源"
+  },
+  "toastUploadFailed": {
+    "message": "新增至來源失敗，請重試"
+  },
+  "btnCopySelection": {
+    "message": "複製"
+  },
+  "toastCopied": {
+    "message": "✓ 已複製到剪貼簿"
+  },
+  "sourceOrganizerRenameMode": {
+    "message": "重命名模式"
+  },
+  "sourceOrganizerRenameModeAdd": {
+    "message": "添加前綴與後綴"
+  },
+  "sourceOrganizerRenameModeReplace": {
+    "message": "搜尋並取代文字"
+  },
+  "sourceOrganizerRenameModeNumeric": {
+    "message": "統一命名 + 自動編號"
+  },
+  "sourceOrganizerRenamePrefix": {
+    "message": "置首文字 (前綴)"
+  },
+  "sourceOrganizerRenameSuffix": {
+    "message": "置尾文字 (後綴)"
+  },
+  "sourceOrganizerRenameFind": {
+    "message": "搜尋內容"
+  },
+  "sourceOrganizerRenameReplace": {
+    "message": "取代為"
+  },
+  "sourceOrganizerRenameBase": {
+    "message": "新檔名基準"
+  },
+  "sourceOrganizerRenameStartNum": {
+    "message": "起始編號"
+  },
+  "sourceOrganizerRenameDigits": {
+    "message": "編號位數"
+  },
+  "sourceOrganizerRenameCancel": {
+    "message": "取消"
+  },
+  "sourceOrganizerRenameConfirm": {
+    "message": "確定"
+  },
+  "btnExportFull": {
+    "message": "全量載入匯出"
+  },
+  "btnExportCurrent": {
+    "message": "當前載入匯出"
+  },
+  "exportPreloadTitle": {
+    "message": "正在回溯載入全部歷史對話..."
+  },
+  "exportPreloadCount": {
+    "message": "已就緒 $1 條對話",
+    "placeholders": {
+      "1": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportPreloadStopAndExport": {
+    "message": "停止載入並匯出"
+  },
+  "exportPreloadCancel": {
+    "message": "取消"
+  }
 }

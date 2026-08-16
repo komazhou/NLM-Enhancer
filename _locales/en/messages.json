@@ -497,194 +497,592 @@
   "btnOpen": {
     "message": "Local Removal"
   },
-  "updateTitle": { 
+  "updateTitle": {
     "message": "🚀 NLM Enhancer New Version Upgrade (v[VERSION])",
-    "placeholders": { "VERSION": { "content": "$1" } }
+    "placeholders": {
+      "VERSION": {
+        "content": "$1"
+      }
+    }
   },
-  "updateFeature1": { "message": "📎 Gemini Notebook Domain Migration Compatibility" },
-  "updateFeature1Desc": { "message": "Fully compatible with the new notebook.google.com domain and CSP rules. Fixes rendering blocks for charts and formulas, and resolves Quirks Mode issues." },
-  "updateFeature2": { "message": "📊 Add to Sources directly from Export Preview" },
-  "updateFeature2Desc": { "message": "Introduces a quick 'Add to Sources' button in preview interfaces (Chat, Notes, and Stash Card). Directly uploads selected content to the notebook in the background." },
-  "updateFeature3": { "message": "⚡ Enhanced Selection Toolbar with Position Tracking" },
-  "updateFeature3Desc": { "message": "Selection tooltip now supports Cite, Stash, and Copy (with LaTeX preserved). Tooltip intelligently follows the cursor to the mouseup position." },
-  "updateBtn": { "message": "OK" },
-  "wmOptTitle": { "message": "Configuration" },
-  "wmTrimName": { "message": "Trim End" },
-  "wmTrimDesc": { "message": "Auto-trim the last 2.5s brand ending" },
-  "wmDelogoName": { "message": "Remove Watermark" },
-  "wmDelogoDesc": { "message": "Erase the brand watermark in the bottom right" },
-  "wmModeTitle": { "message": "Processing Mode" },
-  "wmModeStandard": { "message": "Standard (30 FPS)" },
-  "wmLocalSource": { "message": "Local File" },
-  "wmPickBtnText": { "message": "Select local video and start" },
-  "wmProcessTitle": { "message": "NLM Enhancer · Video Processing" },
-  "wmProcessSubtitle": { "message": "Please configure parameters, then select a local video" },
-  "wmLocalSourceText": { "message": "Local File" },
-  "wmTagTrim": { "message": "✂️ Trim End 2.5s" },
-  "wmTagDelogo": { "message": "🧹 Remove Watermark" },
-  "wmTagFps": { "message": "🎞️ Standard 30FPS" },
-  "wmWarnKeepOpen": { "message": "⚠️ Please do not close this tab during processing. You can switch back to NotebookLM." },
-  "wmStatusProcessing": { "message": "Processing video..." },
-  "wmStatusErasing": { "message": "Erasing watermark..." },
-  "btnPreciseDelete": { "message": "✂️ Precise Delete Mode" },
-  "btnPreciseDeleteDesc": { "message": "When enabled, click to delete elements with precision" },
-  "clickToEditTitle": { "message": "Click to edit title" },
-  "viewModeDetail": { "message": "Detail View" },
-  "viewModeCompact": { "message": "Compact View" },
-  "viewModeGrid": { "message": "Grid View" },
-  "statusWaitingData": { "message": "Waiting for video data..." },
-  "statusReceiving": { "message": "Receiving video from NotebookLM page" },
-  "btnClosePage": { "message": "Close Page" },
-  "statusProcessFailed": { "message": "Processing Failed" },
-  "localFileDefaultName": { "message": "Local File" },
-  "sniffUrlAlert": { "message": "No video stream sniffed. Please play the video (or click it) first." },
-  "procDone": { "message": "Processing Complete!" },
-  "procAutoDownloaded": { 
+  "updateFeature1": {
+    "message": "📎 Gemini Notebook Domain Migration Compatibility"
+  },
+  "updateFeature1Desc": {
+    "message": "Fully compatible with the new notebook.google.com domain and CSP rules. Fixes rendering blocks for charts and formulas, and resolves Quirks Mode issues."
+  },
+  "updateFeature2": {
+    "message": "📊 Add to Sources directly from Export Preview"
+  },
+  "updateFeature2Desc": {
+    "message": "Introduces a quick 'Add to Sources' button in preview interfaces (Chat, Notes, and Stash Card). Directly uploads selected content to the notebook in the background."
+  },
+  "updateFeature3": {
+    "message": "⚡ Enhanced Selection Toolbar with Position Tracking"
+  },
+  "updateFeature3Desc": {
+    "message": "Selection tooltip now supports Cite, Stash, and Copy (with LaTeX preserved). Tooltip intelligently follows the cursor to the mouseup position."
+  },
+  "updateBtn": {
+    "message": "OK"
+  },
+  "wmOptTitle": {
+    "message": "Configuration"
+  },
+  "wmTrimName": {
+    "message": "Trim End"
+  },
+  "wmTrimDesc": {
+    "message": "Auto-trim the last 2.5s brand ending"
+  },
+  "wmDelogoName": {
+    "message": "Remove Watermark"
+  },
+  "wmDelogoDesc": {
+    "message": "Erase the brand watermark in the bottom right"
+  },
+  "wmModeTitle": {
+    "message": "Processing Mode"
+  },
+  "wmModeStandard": {
+    "message": "Standard (30 FPS)"
+  },
+  "wmLocalSource": {
+    "message": "Local File"
+  },
+  "wmPickBtnText": {
+    "message": "Select local video and start"
+  },
+  "wmProcessTitle": {
+    "message": "NLM Enhancer · Video Processing"
+  },
+  "wmProcessSubtitle": {
+    "message": "Please configure parameters, then select a local video"
+  },
+  "wmLocalSourceText": {
+    "message": "Local File"
+  },
+  "wmTagTrim": {
+    "message": "✂️ Trim End 2.5s"
+  },
+  "wmTagDelogo": {
+    "message": "🧹 Remove Watermark"
+  },
+  "wmTagFps": {
+    "message": "🎞️ Standard 30FPS"
+  },
+  "wmWarnKeepOpen": {
+    "message": "⚠️ Please do not close this tab during processing. You can switch back to NotebookLM."
+  },
+  "wmStatusProcessing": {
+    "message": "Processing video..."
+  },
+  "wmStatusErasing": {
+    "message": "Erasing watermark..."
+  },
+  "btnPreciseDelete": {
+    "message": "✂️ Precise Delete Mode"
+  },
+  "btnPreciseDeleteDesc": {
+    "message": "When enabled, click to delete elements with precision"
+  },
+  "clickToEditTitle": {
+    "message": "Click to edit title"
+  },
+  "viewModeDetail": {
+    "message": "Detail View"
+  },
+  "viewModeCompact": {
+    "message": "Compact View"
+  },
+  "viewModeGrid": {
+    "message": "Grid View"
+  },
+  "statusWaitingData": {
+    "message": "Waiting for video data..."
+  },
+  "statusReceiving": {
+    "message": "Receiving video from NotebookLM page"
+  },
+  "btnClosePage": {
+    "message": "Close Page"
+  },
+  "statusProcessFailed": {
+    "message": "Processing Failed"
+  },
+  "localFileDefaultName": {
+    "message": "Local File"
+  },
+  "sniffUrlAlert": {
+    "message": "No video stream sniffed. Please play the video (or click it) first."
+  },
+  "procDone": {
+    "message": "Processing Complete!"
+  },
+  "procAutoDownloaded": {
     "message": "File \"$NAME$\" has been automatically downloaded",
-    "placeholders": { "NAME": { "content": "$1" } }
+    "placeholders": {
+      "NAME": {
+        "content": "$1"
+      }
+    }
   },
-  "procError": { "message": "Processing Error" },
-  "footerText": { "message": "Made with ❤️ for NotebookLM" },
-  "btnMermaidDiagram": { "message": "View Diagram" },
-  "btnMermaidCode": { "message": "View Code" },
-  "featureBatchDelete": { "message": "Source Manager", "description": "Feature name" },
-  "featureBatchDeleteDesc": { "message": "Add a Source Manager button in the sidebar sources panel. Supports batch deletion, search, de-duplication, batch renaming, exporting lists, and Google Drive syncing.", "description": "Feature description" },
-  "batchDeleteBtnText": { "message": "Source Organizer", "description": "Delete button text" },
-  "batchDeleteSelectAll": { "message": "Select All", "description": "Select all checkbox label" },
-  "batchDeleteConfirm": { "message": "Are you sure you want to batch delete the selected sources? This action cannot be undone.", "description": "Confirmation prompt" },
-  "batchDeleteSuccess": { "message": "Successfully deleted $COUNT$ sources", "placeholders": { "COUNT": { "content": "$1" } }, "description": "Success message" },
-  "batchDeleteProgress": { "message": "Deleting ($CURRENT$/$TOTAL$)...", "placeholders": { "CURRENT": { "content": "$1" }, "TOTAL": { "content": "$2" } }, "description": "Progress message" },
-  "batchDeletePreloading": { "message": "Preloading and scanning list...", "description": "Preload message" },
-  "batchDeleteSearchPlaceholder": { "message": "Search sources...", "description": "Search input placeholder" },
-  "batchDeleteSelectedCount": { 
-    "message": "$SELECTED$ of $TOTAL$ selected", 
-    "placeholders": { 
-      "SELECTED": { "content": "$1" }, 
-      "TOTAL": { "content": "$2" } 
+  "procError": {
+    "message": "Processing Error"
+  },
+  "footerText": {
+    "message": "Made with ❤️ for NotebookLM"
+  },
+  "btnMermaidDiagram": {
+    "message": "View Diagram"
+  },
+  "btnMermaidCode": {
+    "message": "View Code"
+  },
+  "featureBatchDelete": {
+    "message": "Source Manager",
+    "description": "Feature name"
+  },
+  "featureBatchDeleteDesc": {
+    "message": "Add a Source Manager button in the sidebar sources panel. Supports batch deletion, search, de-duplication, batch renaming, exporting lists, and Google Drive syncing.",
+    "description": "Feature description"
+  },
+  "batchDeleteBtnText": {
+    "message": "Source Organizer",
+    "description": "Delete button text"
+  },
+  "batchDeleteSelectAll": {
+    "message": "Select All",
+    "description": "Select all checkbox label"
+  },
+  "batchDeleteConfirm": {
+    "message": "Are you sure you want to batch delete the selected sources? This action cannot be undone.",
+    "description": "Confirmation prompt"
+  },
+  "batchDeleteSuccess": {
+    "message": "Successfully deleted $COUNT$ sources",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    },
+    "description": "Success message"
+  },
+  "batchDeleteProgress": {
+    "message": "Deleting ($CURRENT$/$TOTAL$)...",
+    "placeholders": {
+      "CURRENT": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      }
+    },
+    "description": "Progress message"
+  },
+  "batchDeletePreloading": {
+    "message": "Preloading and scanning list...",
+    "description": "Preload message"
+  },
+  "batchDeleteSearchPlaceholder": {
+    "message": "Search sources...",
+    "description": "Search input placeholder"
+  },
+  "batchDeleteSelectedCount": {
+    "message": "$SELECTED$ of $TOTAL$ selected",
+    "placeholders": {
+      "SELECTED": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      }
     },
     "description": "Selected indicator text"
   },
-  "batchDeleteConfirmBtn": { 
-    "message": "Delete $COUNT$ source(s)", 
-    "placeholders": { 
-      "COUNT": { "content": "$1" } 
+  "batchDeleteConfirmBtn": {
+    "message": "Delete $COUNT$ source(s)",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
     },
     "description": "Confirm deletion button text"
   },
-  "batchDeleteProgressText": { 
-    "message": "Deleting ($CURRENT$/$TOTAL$): $TITLE$", 
-    "placeholders": { 
-      "CURRENT": { "content": "$1" }, 
-      "TOTAL": { "content": "$2" }, 
-      "TITLE": { "content": "$3" } 
+  "batchDeleteProgressText": {
+    "message": "Deleting ($CURRENT$/$TOTAL$): $TITLE$",
+    "placeholders": {
+      "CURRENT": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      },
+      "TITLE": {
+        "content": "$3"
+      }
     },
     "description": "Progress description text"
   },
-  "sourceOrganizerTooltip": { "message": "Manage and Organize Sources" },
-  "sourceOrganizerDeduplicate": { "message": "De-duplicate" },
-  "sourceOrganizerSync": { "message": "Sync Drive" },
-  "sourceOrganizerRename": { "message": "Rename" },
-  "sourceOrganizerExport": { "message": "Export List" },
-  "sourceOrganizerNoDup": { "message": "No duplicate sources found." },
-  "sourceOrganizerDupFound": { 
+  "sourceOrganizerTooltip": {
+    "message": "Manage and Organize Sources"
+  },
+  "sourceOrganizerDeduplicate": {
+    "message": "De-duplicate"
+  },
+  "sourceOrganizerSync": {
+    "message": "Sync Drive"
+  },
+  "sourceOrganizerRename": {
+    "message": "Rename"
+  },
+  "sourceOrganizerExport": {
+    "message": "Export List"
+  },
+  "sourceOrganizerNoDup": {
+    "message": "No duplicate sources found."
+  },
+  "sourceOrganizerDupFound": {
     "message": "Found and selected $COUNT$ duplicate sources.",
-    "placeholders": { "COUNT": { "content": "$1" } }
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
   },
-  "sourceOrganizerRenamePrefixPrompt": { "message": "Please enter a rename prefix (leave blank if none):" },
-  "sourceOrganizerRenameSuffixPrompt": { "message": "Please enter a rename suffix (leave blank if none):" },
-  "sourceOrganizerExportSuccess": { 
+  "sourceOrganizerRenamePrefixPrompt": {
+    "message": "Please enter a rename prefix (leave blank if none):"
+  },
+  "sourceOrganizerRenameSuffixPrompt": {
+    "message": "Please enter a rename suffix (leave blank if none):"
+  },
+  "sourceOrganizerExportSuccess": {
     "message": "Successfully copied Markdown list of $COUNT$ sources to clipboard!",
-    "placeholders": { "COUNT": { "content": "$1" } }
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
   },
-  "sourceOrganizerRenameSuccess": { 
+  "sourceOrganizerRenameSuccess": {
     "message": "Successfully renamed $COUNT$ sources!",
-    "placeholders": { "COUNT": { "content": "$1" } }
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
   },
-  "sourceOrganizerSyncStarted": { "message": "Google Drive sync triggered. Processing in background..." },
-  "sourceOrganizerSyncNoDrive": { "message": "No syncable Google Drive sources found." },
-  "batchDeleteFilterTitle": { "message": "Filter file types" },
-  "batchDeleteFilterAll": { "message": "All types" },
-  "batchDeleteFilterPDF": { "message": "PDF Documents" },
-  "batchDeleteFilterDrive": { "message": "Google Drive" },
-  "batchDeleteFilterLink": { "message": "Websites & Links" },
-  "batchDeleteFilterYoutube": { "message": "YouTube Videos" },
-  "batchDeleteFilterText": { "message": "Texts & Others" },
-  "dupScanSubtitle": { "message": "Choose how to detect duplicates:" },
-  "dupScanFastMode": { "message": "Fast Scan (Recommended)" },
-  "dupScanFastDesc": { "message": "Match by URL and similar titles. Instant results, no API calls. High accuracy (95%+)." },
-  "dupScanDeepMode": { "message": "Deep Scan" },
-  "dupScanDeepDesc": { "message": "Also compare source content. Slower - fetches all source content (Temporarily unavailable due to Google protocol constraints)." },
-  "dupScanDeepDisabledTip": { "message": "Deep scan is temporarily unavailable" },
-  "dupScanThresholdLabel": { "message": "Title Similarity Threshold" },
-  "dupScanThresholdTip": { "message": "90% is recommended. Lower values increase tolerance; higher values require exact matches." },
-  "dupScanBtnBack": { "message": "Cancel" },
-  "dupScanBtnStart": { "message": "Start Scan" },
-  "dupScanResultsSummary": { "message": "Found {0} duplicate groups, {1} sources can be cleaned up" },
-  "dupScanStrategyLabel": { "message": "Default keep preference:" },
-  "dupScanStratOldest": { "message": "Keep Oldest" },
-  "dupScanStratNewest": { "message": "Keep Newest" },
-  "dupSimilarity": { "message": "Match" },
-  "dupSourcesCount": { "message": "sources" },
-  "dupTagNewest": { "message": "newest" },
-  "dupTagOldest": { "message": "oldest" },
-  "dupScanBtnRescan": { "message": "Scan Again" },
-  "dupScanBtnBackToMain": { "message": "Apply to List" },
-  "dupScanBtnClean": { "message": "Clean Up Selected ({0})" },
-  "dupNoDuplicatesFound": { "message": "No removable duplicate files found." },
-  "dupCleanConfirm": { "message": "Are you sure you want to delete these {0} duplicate files? This action cannot be undone." },
-  "sourceOrganizerMerge": { "message": "Merge" },
-  "mergeDialogTitle": { "message": "Merge Sources" },
-  "mergeStepConfig": { "message": "1. Configure" },
-  "mergeStepFetch": { "message": "2. Fetch" },
-  "mergeStepPreview": { "message": "3. Preview" },
-  "mergeInputTitle": { "message": "Merged Source Title" },
-  "mergeDeleteCheckbox": { "message": "Delete original sources after merge" },
-  "mergeSourcesCount": { "message": "Selected $COUNT$ sources to merge", "placeholders": { "COUNT": { "content": "$1" } } },
-  "btnStartMerge": { "message": "Fetch Content" },
-  "mergeProgress": { "message": "Fetching text ($CURRENT$/$TOTAL$): $TITLE$", "placeholders": { "CURRENT": { "content": "$1" }, "TOTAL": { "content": "$2" }, "TITLE": { "content": "$3" } } },
-  "mergeTotalChars": { "message": "Total Characters: $CHARS$ ($PERCENT$% of limit)", "placeholders": { "CHARS": { "content": "$1" }, "PERCENT": { "content": "$2" } } },
-  "mergeSplitWarning": { "message": "⚠️ Exceeded 450K chars. Will be split into $PARTS$ documents to upload.", "placeholders": { "PARTS": { "content": "$1" } } },
-  "btnUploadAndClear": { "message": "Auto Upload & Clean" },
-  "mergeFallbackTip": { "message": "Upload timeout detected. Merged text file downloaded. Please upload and clean manually." },
-  "featureSourceCitation": { "message": "Source Citation" },
-  "featureSourceCitationDesc": { "message": "Quickly cite source names to precisely reference sources in conversations" },
-  "sourceCitationTitle": { "message": "Cite Source" },
-  "sourceCitationPanelTitle": { "message": "📎 Cite Source" },
-  "sourceCitationSearchPlaceholder": { "message": "Search sources..." },
-  "sourceCitationEmpty": { "message": "No sources detected" },
-  "sourceCitationInserted": { "message": "✓ Source citation inserted" },
-  "featureMermaid": { "message": "Mermaid Preview" },
-  "featureMermaidDesc": { "message": "Automatically detect Mermaid syntax in messages and render them as visual diagrams" },
-  "sourceCitationTooltip": { "message": "Quickly cite source documents (type @ or / in the input field to trigger)" },
-  "sourceCitationTip": { "message": "💡 Tip: Type @ or / in the prompt input to quickly summon this citation list." },
-  "mermaidPrefixTitle": { "message": "Mermaid Predefined Prefix" },
-  "mermaidPrefixPlaceholder": { "message": "e.g.: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\nCustom styling will be automatically prepended to all rendered diagrams." },
-  "exportSourcesTitle": { "message": "Sources List" },
-  "btnCopySourceName": { "message": "Copy File Name" },
-  "toastSourceNameCopied": { "message": "✓ File name copied" },
-  "sourceCitationTriggerLabel": { "message": "Trigger:" },
-  "sourceCitationTriggerBoth": { "message": "@ or /" },
-  "sourceCitationTriggerAt": { "message": "@" },
-  "sourceCitationTriggerSlash": { "message": "/" },
-  "sourceCitationTriggerNone": { "message": "None" },
-  "btnAddSource": { "message": "Add to Sources" },
-  "btnUploading": { "message": "Uploading..." },
-  "btnUploaded": { "message": "Added" },
-  "toastUploadSuccess": { "message": "Successfully added to sources" },
-  "toastUploadFailed": { "message": "Failed to add to sources, please try again" },
-  "btnCopySelection": { "message": "Copy" },
-  "toastCopied": { "message": "✓ Copied to clipboard" },
-  "sourceOrganizerRenameMode": { "message": "Rename Mode" },
-  "sourceOrganizerRenameModeAdd": { "message": "Add Prefix & Suffix" },
-  "sourceOrganizerRenameModeReplace": { "message": "Find & Replace Text" },
-  "sourceOrganizerRenameModeNumeric": { "message": "Auto-numbered Naming" },
-  "sourceOrganizerRenamePrefix": { "message": "Prefix Text" },
-  "sourceOrganizerRenameSuffix": { "message": "Suffix Text" },
-  "sourceOrganizerRenameFind": { "message": "Find Text" },
-  "sourceOrganizerRenameReplace": { "message": "Replace With" },
-  "sourceOrganizerRenameBase": { "message": "Base File Name" },
-  "sourceOrganizerRenameStartNum": { "message": "Start Number" },
-  "sourceOrganizerRenameDigits": { "message": "Number Digits" },
-  "sourceOrganizerRenameCancel": { "message": "Cancel" },
-  "sourceOrganizerRenameConfirm": { "message": "Rename" }
+  "sourceOrganizerSyncStarted": {
+    "message": "Google Drive sync triggered. Processing in background..."
+  },
+  "sourceOrganizerSyncNoDrive": {
+    "message": "No syncable Google Drive sources found."
+  },
+  "batchDeleteFilterTitle": {
+    "message": "Filter file types"
+  },
+  "batchDeleteFilterAll": {
+    "message": "All types"
+  },
+  "batchDeleteFilterPDF": {
+    "message": "PDF Documents"
+  },
+  "batchDeleteFilterDrive": {
+    "message": "Google Drive"
+  },
+  "batchDeleteFilterLink": {
+    "message": "Websites & Links"
+  },
+  "batchDeleteFilterYoutube": {
+    "message": "YouTube Videos"
+  },
+  "batchDeleteFilterText": {
+    "message": "Texts & Others"
+  },
+  "dupScanSubtitle": {
+    "message": "Choose how to detect duplicates:"
+  },
+  "dupScanFastMode": {
+    "message": "Fast Scan (Recommended)"
+  },
+  "dupScanFastDesc": {
+    "message": "Match by URL and similar titles. Instant results, no API calls. High accuracy (95%+)."
+  },
+  "dupScanDeepMode": {
+    "message": "Deep Scan"
+  },
+  "dupScanDeepDesc": {
+    "message": "Also compare source content. Slower - fetches all source content (Temporarily unavailable due to Google protocol constraints)."
+  },
+  "dupScanDeepDisabledTip": {
+    "message": "Deep scan is temporarily unavailable"
+  },
+  "dupScanThresholdLabel": {
+    "message": "Title Similarity Threshold"
+  },
+  "dupScanThresholdTip": {
+    "message": "90% is recommended. Lower values increase tolerance; higher values require exact matches."
+  },
+  "dupScanBtnBack": {
+    "message": "Cancel"
+  },
+  "dupScanBtnStart": {
+    "message": "Start Scan"
+  },
+  "dupScanResultsSummary": {
+    "message": "Found {0} duplicate groups, {1} sources can be cleaned up"
+  },
+  "dupScanStrategyLabel": {
+    "message": "Default keep preference:"
+  },
+  "dupScanStratOldest": {
+    "message": "Keep Oldest"
+  },
+  "dupScanStratNewest": {
+    "message": "Keep Newest"
+  },
+  "dupSimilarity": {
+    "message": "Match"
+  },
+  "dupSourcesCount": {
+    "message": "sources"
+  },
+  "dupTagNewest": {
+    "message": "newest"
+  },
+  "dupTagOldest": {
+    "message": "oldest"
+  },
+  "dupScanBtnRescan": {
+    "message": "Scan Again"
+  },
+  "dupScanBtnBackToMain": {
+    "message": "Apply to List"
+  },
+  "dupScanBtnClean": {
+    "message": "Clean Up Selected ({0})"
+  },
+  "dupNoDuplicatesFound": {
+    "message": "No removable duplicate files found."
+  },
+  "dupCleanConfirm": {
+    "message": "Are you sure you want to delete these {0} duplicate files? This action cannot be undone."
+  },
+  "sourceOrganizerMerge": {
+    "message": "Merge"
+  },
+  "mergeDialogTitle": {
+    "message": "Merge Sources"
+  },
+  "mergeStepConfig": {
+    "message": "1. Configure"
+  },
+  "mergeStepFetch": {
+    "message": "2. Fetch"
+  },
+  "mergeStepPreview": {
+    "message": "3. Preview"
+  },
+  "mergeInputTitle": {
+    "message": "Merged Source Title"
+  },
+  "mergeDeleteCheckbox": {
+    "message": "Delete original sources after merge"
+  },
+  "mergeSourcesCount": {
+    "message": "Selected $COUNT$ sources to merge",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnStartMerge": {
+    "message": "Fetch Content"
+  },
+  "mergeProgress": {
+    "message": "Fetching text ($CURRENT$/$TOTAL$): $TITLE$",
+    "placeholders": {
+      "CURRENT": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      },
+      "TITLE": {
+        "content": "$3"
+      }
+    }
+  },
+  "mergeTotalChars": {
+    "message": "Total Characters: $CHARS$ ($PERCENT$% of limit)",
+    "placeholders": {
+      "CHARS": {
+        "content": "$1"
+      },
+      "PERCENT": {
+        "content": "$2"
+      }
+    }
+  },
+  "mergeSplitWarning": {
+    "message": "⚠️ Exceeded 450K chars. Will be split into $PARTS$ documents to upload.",
+    "placeholders": {
+      "PARTS": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnUploadAndClear": {
+    "message": "Auto Upload & Clean"
+  },
+  "mergeFallbackTip": {
+    "message": "Upload timeout detected. Merged text file downloaded. Please upload and clean manually."
+  },
+  "featureSourceCitation": {
+    "message": "Source Citation"
+  },
+  "featureSourceCitationDesc": {
+    "message": "Quickly cite source names to precisely reference sources in conversations"
+  },
+  "sourceCitationTitle": {
+    "message": "Cite Source"
+  },
+  "sourceCitationPanelTitle": {
+    "message": "📎 Cite Source"
+  },
+  "sourceCitationSearchPlaceholder": {
+    "message": "Search sources..."
+  },
+  "sourceCitationEmpty": {
+    "message": "No sources detected"
+  },
+  "sourceCitationInserted": {
+    "message": "✓ Source citation inserted"
+  },
+  "featureMermaid": {
+    "message": "Mermaid Preview"
+  },
+  "featureMermaidDesc": {
+    "message": "Automatically detect Mermaid syntax in messages and render them as visual diagrams"
+  },
+  "sourceCitationTooltip": {
+    "message": "Quickly cite source documents (type @ or / in the input field to trigger)"
+  },
+  "sourceCitationTip": {
+    "message": "💡 Tip: Type @ or / in the prompt input to quickly summon this citation list."
+  },
+  "mermaidPrefixTitle": {
+    "message": "Mermaid Predefined Prefix"
+  },
+  "mermaidPrefixPlaceholder": {
+    "message": "e.g.: %%{init: {'theme': 'default', 'themeVariables': {'fontSize': '12px'}}}%%\nCustom styling will be automatically prepended to all rendered diagrams."
+  },
+  "exportSourcesTitle": {
+    "message": "Sources List"
+  },
+  "btnCopySourceName": {
+    "message": "Copy File Name"
+  },
+  "toastSourceNameCopied": {
+    "message": "✓ File name copied"
+  },
+  "sourceCitationTriggerLabel": {
+    "message": "Trigger:"
+  },
+  "sourceCitationTriggerBoth": {
+    "message": "@ or /"
+  },
+  "sourceCitationTriggerAt": {
+    "message": "@"
+  },
+  "sourceCitationTriggerSlash": {
+    "message": "/"
+  },
+  "sourceCitationTriggerNone": {
+    "message": "None"
+  },
+  "btnAddSource": {
+    "message": "Add to Sources"
+  },
+  "btnUploading": {
+    "message": "Uploading..."
+  },
+  "btnUploaded": {
+    "message": "Added"
+  },
+  "toastUploadSuccess": {
+    "message": "Successfully added to sources"
+  },
+  "toastUploadFailed": {
+    "message": "Failed to add to sources, please try again"
+  },
+  "btnCopySelection": {
+    "message": "Copy"
+  },
+  "toastCopied": {
+    "message": "✓ Copied to clipboard"
+  },
+  "sourceOrganizerRenameMode": {
+    "message": "Rename Mode"
+  },
+  "sourceOrganizerRenameModeAdd": {
+    "message": "Add Prefix & Suffix"
+  },
+  "sourceOrganizerRenameModeReplace": {
+    "message": "Find & Replace Text"
+  },
+  "sourceOrganizerRenameModeNumeric": {
+    "message": "Auto-numbered Naming"
+  },
+  "sourceOrganizerRenamePrefix": {
+    "message": "Prefix Text"
+  },
+  "sourceOrganizerRenameSuffix": {
+    "message": "Suffix Text"
+  },
+  "sourceOrganizerRenameFind": {
+    "message": "Find Text"
+  },
+  "sourceOrganizerRenameReplace": {
+    "message": "Replace With"
+  },
+  "sourceOrganizerRenameBase": {
+    "message": "Base File Name"
+  },
+  "sourceOrganizerRenameStartNum": {
+    "message": "Start Number"
+  },
+  "sourceOrganizerRenameDigits": {
+    "message": "Number Digits"
+  },
+  "sourceOrganizerRenameCancel": {
+    "message": "Cancel"
+  },
+  "sourceOrganizerRenameConfirm": {
+    "message": "Rename"
+  },
+  "btnExportFull": {
+    "message": "Full Export (Auto-load)"
+  },
+  "btnExportCurrent": {
+    "message": "Export Current"
+  },
+  "exportPreloadTitle": {
+    "message": "Loading all conversation history..."
+  },
+  "exportPreloadCount": {
+    "message": "$1 messages ready",
+    "placeholders": {
+      "1": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportPreloadStopAndExport": {
+    "message": "Stop & Export"
+  },
+  "exportPreloadCancel": {
+    "message": "Cancel"
+  }
 }

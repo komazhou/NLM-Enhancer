@@ -471,6 +471,134 @@ NLM.Export = (() => {
     });
   }
 
+  /**
+   * 递归定位当前聊天对话的滚动容器
+   */
+  function findChatScrollContainer() {
+    const msg = document.querySelector('.individual-message, .chat-message-pair, mat-mdc-card.from-user-message-card-content, mat-mdc-card.to-user-message-card-content');
+    if (msg) {
+      let parent = msg.parentElement;
+      while (parent && parent !== document.body) {
+        const style = window.getComputedStyle(parent);
+        const overflowY = style.overflowY;
+        if ((overflowY === 'auto' || overflowY === 'scroll') && parent.scrollHeight > parent.clientHeight) {
+          return parent;
+        }
+        parent = parent.parentElement;
+      }
+    }
+    return document.querySelector('.chat-panel-content, .scroll-area-desktop, .scroll-container, cdk-virtual-scroll-viewport, .chat-viewport, .chat-panel') || document.documentElement;
+  }
+
+  /**
+   * 全量加载并导出 (自动向上回溯加载全部历史消息)
+   */
+  async function openFullExportWithPreload() {
+    const initialMessages = NLM.DOM.findAllMessages();
+    if (initialMessages.length === 0) {
+      NLM.DOM.showToast(NLM.i18n.get('toastNoConversation'), window.innerWidth / 2, 100, false);
+      return;
+    }
+
+    const scrollContainer = findChatScrollContainer();
+    if (!scrollContainer) {
+      // 找不到滚动容器，直接降级到常规导出
+      openExportPreview();
+      return;
+    }
+
+    // 创建全量加载浮动进度弹窗
+    const overlay = document.createElement('div');
+    overlay.className = 'nlm-export-preloader-overlay';
+    overlay.innerHTML = `
+      <div class="nlm-export-preloader-modal">
+        <div class="nlm-export-preloader-spinner"></div>
+        <div class="nlm-export-preloader-title">${NLM.i18n.get('exportPreloadTitle') || '正在回溯加载全部历史对话...'}</div>
+        <div class="nlm-export-preloader-count">${NLM.i18n.get('exportPreloadCount', [initialMessages.length.toString()]) || `已就绪 ${initialMessages.length} 条对话`}</div>
+        <div class="nlm-export-preloader-tip">已自动触顶加载前序消息，到达顶端后将自动开启完整导出</div>
+        <div class="nlm-export-preloader-actions">
+          <button class="nlm-export-preloader-btn-stop" type="button">${NLM.i18n.get('exportPreloadStopAndExport') || '停止加载并导出'}</button>
+          <button class="nlm-export-preloader-btn-cancel" type="button">${NLM.i18n.get('exportPreloadCancel') || '取消'}</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const countEl = overlay.querySelector('.nlm-export-preloader-count');
+    const stopBtn = overlay.querySelector('.nlm-export-preloader-btn-stop');
+    const cancelBtn = overlay.querySelector('.nlm-export-preloader-btn-cancel');
+
+    let isAborted = false;
+    let forceStop = false;
+
+    cancelBtn.onclick = () => {
+      isAborted = true;
+      overlay.remove();
+    };
+
+    stopBtn.onclick = () => {
+      forceStop = true;
+    };
+
+    // 记录初始滚动位置
+    const originalScrollTop = scrollContainer.scrollTop;
+    let prevCount = initialMessages.length;
+    let stagnantRounds = 0;
+    const MAX_STAGNANT = 3; // 连续 3 次触顶且消息数无变化，视为已达最顶端
+
+    try {
+      while (!isAborted && !forceStop && stagnantRounds < MAX_STAGNANT) {
+        // 1. 模拟滚动触顶
+        scrollContainer.scrollTop = 0;
+        
+        // 触发 wheel 和 scroll 事件以唤醒 Angular CDK 虚拟滚动/懒加载
+        scrollContainer.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true }));
+        scrollContainer.dispatchEvent(new Event('scroll', { bubbles: true }));
+
+        // 2. 等待网络请求与 DOM 渲染
+        await new Promise(r => setTimeout(r, 650));
+
+        if (isAborted) return;
+
+        // 3. 统计当前消息总数
+        const currentMsgs = NLM.DOM.findAllMessages();
+        const currentCount = currentMsgs.length;
+
+        if (currentCount > prevCount) {
+          prevCount = currentCount;
+          stagnantRounds = 0;
+          if (countEl) {
+            countEl.textContent = NLM.i18n.get('exportPreloadCount', [currentCount.toString()]) || `已就绪 ${currentCount} 条对话`;
+          }
+        } else {
+          stagnantRounds++;
+        }
+
+        // 检查是否有明显的顶部欢迎卡片或顶部标识
+        const topWelcome = document.querySelector('.notebook-empty-header, .welcome-message, .notebook-title-header');
+        if (topWelcome && stagnantRounds >= 1) {
+          break;
+        }
+      }
+
+      if (isAborted) return;
+
+      // 回归原有滚动位置
+      try {
+        scrollContainer.scrollTop = originalScrollTop;
+      } catch (_) {}
+
+      overlay.remove();
+
+      // 自动开启全量导出预览
+      openExportPreview();
+    } catch (err) {
+      console.error(LOG, '全量回溯加载异常:', err);
+      overlay.remove();
+      openExportPreview();
+    }
+  }
+
   function openExportPreview() {
     const messages = NLM.DOM.findAllMessages();
     if (messages.length === 0) {
@@ -891,17 +1019,42 @@ NLM.Export = (() => {
 
   function init() {
     if (isInitialized) return;
-    exportBtn = document.createElement("button");
-    exportBtn.className = "nlm-export-btn";
+    exportBtn = document.createElement("div");
+    exportBtn.className = "nlm-export-btn nlm-export-btn-group";
     exportBtn.innerHTML = `
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-        <polyline points="7 10 12 15 17 10"></polyline>
-        <line x1="12" y1="15" x2="12" y2="3"></line>
-      </svg>
-      <span>${NLM.i18n.get('btnExport')}</span>
+      <button class="nlm-export-sub-btn nlm-btn-export-full" type="button" title="自动向上回溯加载全部历史对话并导出">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>${NLM.i18n.get('btnExportFull') || '全量加载导出'}</span>
+      </button>
+      <button class="nlm-export-sub-btn nlm-btn-export-current" type="button" title="直接导出当前可见已加载的对话">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+          <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+        <span>${NLM.i18n.get('btnExportCurrent') || '当前加载导出'}</span>
+      </button>
     `;
-    exportBtn.onclick = openExportPreview;
+
+    const fullBtn = exportBtn.querySelector('.nlm-btn-export-full');
+    const currentBtn = exportBtn.querySelector('.nlm-btn-export-current');
+
+    fullBtn.onclick = (e) => {
+      e.stopPropagation();
+      openFullExportWithPreload();
+    };
+
+    currentBtn.onclick = (e) => {
+      e.stopPropagation();
+      openExportPreview();
+    };
+
     document.body.appendChild(exportBtn);
     update();
 
