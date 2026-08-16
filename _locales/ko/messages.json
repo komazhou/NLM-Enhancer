@@ -995,5 +995,32 @@
   },
   "searchHistoryPlaceholder": {
     "message": "대화 내용 검색 (질문 및 답변)..."
+  },
+  "promptVaultTriggerLabel": {
+    "message": "단축키:"
+  },
+  "promptVaultTriggerHash": {
+    "message": "# (권장)"
+  },
+  "promptVaultTriggerSlash": {
+    "message": "/ (슬래시)"
+  },
+  "promptVaultTriggerDollar": {
+    "message": "$ (달러)"
+  },
+  "promptVaultTriggerExclam": {
+    "message": "! (느낌표)"
+  },
+  "promptVaultTriggerNone": {
+    "message": "비활성화"
+  },
+  "promptVaultTooltip": {
+    "message": "프롬프트 보관함 (입력창에 # 입력 시 자동 검색)"
+  },
+  "promptVaultEmpty": {
+    "message": "일치하는 프롬프트가 없습니다"
+  },
+  "promptVaultAutocompleteFooter": {
+    "message": "↑↓ 이동, Enter/Tab 선택, Esc 취소"
   }
 }

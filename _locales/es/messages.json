@@ -995,5 +995,32 @@
   },
   "searchHistoryPlaceholder": {
     "message": "Buscar preguntas y respuestas..."
+  },
+  "promptVaultTriggerLabel": {
+    "message": "Disparador:"
+  },
+  "promptVaultTriggerHash": {
+    "message": "# (Recomendado)"
+  },
+  "promptVaultTriggerSlash": {
+    "message": "/ (Barra)"
+  },
+  "promptVaultTriggerDollar": {
+    "message": "$ (Dólar)"
+  },
+  "promptVaultTriggerExclam": {
+    "message": "! (Exclamación)"
+  },
+  "promptVaultTriggerNone": {
+    "message": "Desactivado"
+  },
+  "promptVaultTooltip": {
+    "message": "Bóveda de Prompts (Escribe # en el chat para autocompletar)"
+  },
+  "promptVaultEmpty": {
+    "message": "No se encontraron prompts"
+  },
+  "promptVaultAutocompleteFooter": {
+    "message": "↑↓ Navegar, Enter/Tab Seleccionar, Esc Cancelar"
   }
 }

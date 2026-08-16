@@ -995,5 +995,32 @@
   },
   "searchHistoryPlaceholder": {
     "message": "会話内容（質問と回答）を検索..."
+  },
+  "promptVaultTriggerLabel": {
+    "message": "起動キー:"
+  },
+  "promptVaultTriggerHash": {
+    "message": "# (推奨)"
+  },
+  "promptVaultTriggerSlash": {
+    "message": "/ (スラッシュ)"
+  },
+  "promptVaultTriggerDollar": {
+    "message": "$ (ドル)"
+  },
+  "promptVaultTriggerExclam": {
+    "message": "! (感嘆符)"
+  },
+  "promptVaultTriggerNone": {
+    "message": "無効"
+  },
+  "promptVaultTooltip": {
+    "message": "プロンプト保管庫（入力欄で # を入力して検索）"
+  },
+  "promptVaultEmpty": {
+    "message": "プロンプトが見つかりません"
+  },
+  "promptVaultAutocompleteFooter": {
+    "message": "↑↓ 移動、Enter/Tab 選択、Esc キャンセル"
   }
 }

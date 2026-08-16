@@ -1099,5 +1099,32 @@
   },
   "searchHistoryPlaceholder": {
     "message": "Search conversation (questions & answers)..."
+  },
+  "promptVaultTriggerLabel": {
+    "message": "Trigger:"
+  },
+  "promptVaultTriggerHash": {
+    "message": "# (Recommended)"
+  },
+  "promptVaultTriggerSlash": {
+    "message": "/ (Slash)"
+  },
+  "promptVaultTriggerDollar": {
+    "message": "$ (Dollar)"
+  },
+  "promptVaultTriggerExclam": {
+    "message": "! (Exclamation)"
+  },
+  "promptVaultTriggerNone": {
+    "message": "Disabled"
+  },
+  "promptVaultTooltip": {
+    "message": "Prompt Vault (Type # in chat input for quick fuzzy search)"
+  },
+  "promptVaultEmpty": {
+    "message": "No matching prompts found"
+  },
+  "promptVaultAutocompleteFooter": {
+    "message": "↑↓ Navigate, Enter/Tab Select, Esc Cancel"
   }
 }

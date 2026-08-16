@@ -992,5 +992,32 @@
   },
   "searchHistoryPlaceholder": {
     "message": "搜尋全部對話內容(提問與回答)..."
+  },
+  "promptVaultTriggerLabel": {
+    "message": "喚起鍵:"
+  },
+  "promptVaultTriggerHash": {
+    "message": "# (推薦)"
+  },
+  "promptVaultTriggerSlash": {
+    "message": "/ (斜槓)"
+  },
+  "promptVaultTriggerDollar": {
+    "message": "$ (美元符)"
+  },
+  "promptVaultTriggerExclam": {
+    "message": "! (驚嘆號)"
+  },
+  "promptVaultTriggerNone": {
+    "message": "禁用"
+  },
+  "promptVaultTooltip": {
+    "message": "快捷提示詞庫（可在輸入框內輸入 # 快捷喚起並模糊匹配）"
+  },
+  "promptVaultEmpty": {
+    "message": "未匹配到提示詞"
+  },
+  "promptVaultAutocompleteFooter": {
+    "message": "按 ↑↓ 切換，Enter/Tab 確認，Esc 取消"
   }
 }

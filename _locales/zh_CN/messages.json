@@ -1088,5 +1088,32 @@
   },
   "searchHistoryPlaceholder": {
     "message": "搜索全部对话内容(提问与回答)..."
+  },
+  "promptVaultTriggerLabel": {
+    "message": "唤起键:"
+  },
+  "promptVaultTriggerHash": {
+    "message": "# (推荐)"
+  },
+  "promptVaultTriggerSlash": {
+    "message": "/ (斜杠)"
+  },
+  "promptVaultTriggerDollar": {
+    "message": "$ (美元符)"
+  },
+  "promptVaultTriggerExclam": {
+    "message": "! (感叹号)"
+  },
+  "promptVaultTriggerNone": {
+    "message": "禁用"
+  },
+  "promptVaultTooltip": {
+    "message": "快捷提示词库（可在输入框内输入 # 快捷唤起并模糊匹配）"
+  },
+  "promptVaultEmpty": {
+    "message": "未匹配到提示词"
+  },
+  "promptVaultAutocompleteFooter": {
+    "message": "按 ↑↓ 切换，Enter/Tab 确认，Esc 取消"
   }
 }
