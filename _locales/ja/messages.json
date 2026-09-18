@@ -20,6 +20,21 @@
   "featureQuoteReplyDesc": {
     "message": "テキスト選択時に引用ボタンを表示"
   },
+  "quoteReplyFormat": {
+    "message": "引用形式"
+  },
+  "quoteFormatCodeBlock": {
+    "message": "コードブロック (```) [デフォルト]"
+  },
+  "quoteFormatMarkdown": {
+    "message": "Markdown引用 (>)"
+  },
+  "quoteFormatCorner": {
+    "message": "鉤括弧 (「」)"
+  },
+  "quoteFormatQuotes": {
+    "message": "二重引用符 (“”)"
+  },
   "featureFormulaCopy": {
     "message": "数式クリックコピー"
   },
@@ -501,22 +516,34 @@
     }
   },
   "updateFeature1": {
-    "message": "右側コンパクトナビゲーションバー"
+    "message": "会話ヘルス状態とAI使用量バー"
   },
   "updateFeature1Desc": {
-    "message": "チャット右端に3-in-1ツールバーを追加：【トップへ移動＆読込】全履歴を自動遡行読込；【会話検索】質問と回答を全文検索してジャンプ；【最新へ】瞬時に最新メッセージへ移動。"
+    "message": "入力欄の下部に対称配置されたヘルスバーと使用量バー。複数段階の折りたたみによる衝突回避、ワンクリックで全履歴読み込み＆ソース保存、安全なローカルバックアップに対応。"
   },
   "updateFeature2": {
-    "message": "全量エクスポート＆即時オープン"
+    "message": "長文回答時の質問ピン留めとスムーズ移動"
   },
   "updateFeature2Desc": {
-    "message": "【全量読込エクスポート】と【現在読込エクスポート】ボタンを追加。セッション状態を共有し、一度読込完了すれば即時起動します。エクスポートタイトルに（GNB対話）プレフィックスを適用。"
+    "message": "長い回答を上にスクロールする際、質問がビューポート上端に自動的に固定表示されます。クリックすると対応するカードへ滑らかにジャンプします。"
   },
   "updateFeature3": {
-    "message": "プロンプト保管庫の # ショートカット＆UI刷新"
+    "message": "Mermaid プレビュー操作と直接テキスト編集の大幅改善"
   },
   "updateFeature3Desc": {
-    "message": "入力欄で #（または /、$、!）を入力するとプロンプトをインクリメンタル検索して即座に挿入できます。UIデザインもよりコンパクトで洗練された外観に刷新。"
+    "message": "特許基準の白黒ライン＆Visioスタイル描画、図上の文字をダブルクリックするだけで直接編集可能（コード編集不要）、ピクセル級トリミングと高解像度出力に対応。"
+  },
+  "updateFeature4": {
+    "message": "ソース名変更・マルチタグ・重複検出クリーン"
+  },
+  "updateFeature4Desc": {
+    "message": "マルチタグ対応と元ファイル名の美表示。接頭辞/置換/連番の命名モードと類似度ディープスキャンで重複ソースを一掃できます。"
+  },
+  "updateFeature5": {
+    "message": "入力下書きの自動保存とショートカット変更"
+  },
+  "updateFeature5Desc": {
+    "message": "入力内容を自動下書き保存し再読み込み時にも復元。Ctrl+Enter送信（Enterで改行）やAI生成中の自動スクロール防止に対応。"
   },
   "updateBtn": {
     "message": "了解しました"
@@ -631,11 +658,26 @@
   "footerText": {
     "message": "NotebookLM のために ❤️ を込めて"
   },
+  "btnMermaidPreview": {
+    "message": "📊 図をプレビュー"
+  },
   "btnMermaidDiagram": {
     "message": "図を表示"
   },
   "btnMermaidCode": {
     "message": "ソースを表示"
+  },
+  "btnMermaidModal": {
+    "message": "🔍 拡大プレビュー"
+  },
+  "btnMermaidFit": {
+    "message": "🎯 ウィンドウに合わせる"
+  },
+  "btnMermaidCopyImg": {
+    "message": "📷 画像をコピー"
+  },
+  "btnMermaidCopyCode": {
+    "message": "📋 コードをコピー"
   },
   "featureBatchDelete": {
     "message": "ソース管理"
@@ -897,6 +939,27 @@
   },
   "sourceCitationTriggerNone": {
     "message": "無効"
+  },
+  "sourceCitationQuoteFormat": {
+    "message": "囲み記号形式"
+  },
+  "sourceCitationQuoteLabel": {
+    "message": "形式:"
+  },
+  "sourceCitationQuoteBook": {
+    "message": "《二重山括弧》 [デフォルト]"
+  },
+  "sourceCitationQuoteDouble": {
+    "message": "\"二重引用符\""
+  },
+  "sourceCitationQuoteCnDouble": {
+    "message": "“全角引用符”"
+  },
+  "sourceCitationQuoteCorner": {
+    "message": "「鉤括弧」"
+  },
+  "sourceCitationQuoteNone": {
+    "message": "なし (記号なし)"
   },
   "btnAddSource": {
     "message": "ソースに追加"

@@ -8,6 +8,12 @@ window.NLM = NLM;
 
 NLM.DraftSave = (() => {
   const LOG = '[NLM Enhancer DraftSave]';
+
+  // Iframe 安全门
+  if (window.self !== window.top) {
+    return { init() {}, destroy() {} };
+  }
+
   const DRAFT_PREFIX = 'nlmDraft_';
   const MAX_DRAFTS = 5;
   const SAVE_DEBOUNCE_MS = 1000;

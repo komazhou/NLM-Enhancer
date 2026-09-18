@@ -9,6 +9,11 @@ window.NLM = NLM;
 NLM.Timeline = (() => {
   const LOG = '[NLM Enhancer Timeline]';
 
+  // Iframe 安全门
+  if (window.self !== window.top) {
+    return { init() {}, destroy() {} };
+  }
+
   let timelineBar = null;
   let tooltip = null;
   let observer = null;
@@ -118,14 +123,17 @@ NLM.Timeline = (() => {
       dot.className = `nlm-timeline-dot nlm-dot-user`;
       dot.dataset.index = turn.index;
 
-      // 悬停显示预览
+      // 悬停显示预览（向左气泡，绝不遮挡时间轴及上下圆点）
       dot.addEventListener('mouseenter', (e) => {
         tooltip.textContent = turn.text;
         tooltip.classList.remove('nlm-hidden');
         const rect = dot.getBoundingClientRect();
-        // 工具提示显示在点的左侧（对话区域内）
+        
+        // 精确使用 right 定位，使气泡完全向左侧舒展
+        const rightOffset = window.innerWidth - rect.left + 12;
+        tooltip.style.right = `${rightOffset}px`;
+        tooltip.style.left = 'auto';
         tooltip.style.top = `${rect.top + rect.height / 2}px`;
-        tooltip.style.left = `${rect.left - 250}px`; // 240px 宽度 + 10px 间距
         tooltip.style.transform = 'translateY(-50%)';
       });
 

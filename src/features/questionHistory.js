@@ -8,6 +8,12 @@ window.NLM = NLM;
 
 NLM.QuestionHistory = (() => {
   const LOG = '[NLM Enhancer QuestionHistory]';
+
+  // Iframe 安全门
+  if (window.self !== window.top) {
+    return { init() {}, destroy() {}, closePanel() {} };
+  }
+
   const MAX_HISTORY = 50;
 
   let isInitialized = false;
@@ -55,8 +61,10 @@ NLM.QuestionHistory = (() => {
       }
     }, true);
     document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button, [role="button"]');
+      if (!btn) return; // 快速跳过非按钮点击，0 损耗
       const sendBtn = NLM.DOM.findSendButton();
-      if (sendBtn && (sendBtn === e.target || sendBtn.contains(e.target))) {
+      if (sendBtn && (sendBtn === btn || sendBtn.contains(e.target))) {
         const input = NLM.DOM.findChatInput();
         if (input) {
           const text = NLM.DOM.getInputText(input);
@@ -75,22 +83,30 @@ NLM.QuestionHistory = (() => {
     document.body.appendChild(triggerBtn);
   }
 
+  let lastLeft = -1;
+  let lastTop = -1;
+  let lastDisplay = '';
+
   function updateBtnPosition() {
     if (triggerBtn) {
       const container = NLM.DOM.findChatInputContainer();
       if (container) {
         const rect = container.getBoundingClientRect();
         if (rect.width > 0 && rect.top > 0) {
-          triggerBtn.style.display = '';
           const promptBtn = document.querySelector('.nlm-prompt-trigger');
           const offset = promptBtn ? promptBtn.offsetWidth + 8 : 100;
-          triggerBtn.style.left = `${rect.left + offset}px`;
-          triggerBtn.style.top = `${rect.top - triggerBtn.offsetHeight}px`;
-        } else {
+          const left = Math.round(rect.left + offset);
+          const top = Math.round(rect.top - triggerBtn.offsetHeight);
+          if (lastDisplay !== '') { triggerBtn.style.display = ''; lastDisplay = ''; }
+          if (lastLeft !== left) { triggerBtn.style.left = `${left}px`; lastLeft = left; }
+          if (lastTop !== top) { triggerBtn.style.top = `${top}px`; lastTop = top; }
+        } else if (lastDisplay !== 'none') {
           triggerBtn.style.display = 'none';
+          lastDisplay = 'none';
         }
-      } else {
+      } else if (lastDisplay !== 'none') {
         triggerBtn.style.display = 'none';
+        lastDisplay = 'none';
       }
     }
     posTimer = requestAnimationFrame(updateBtnPosition);
@@ -100,9 +116,7 @@ NLM.QuestionHistory = (() => {
 
   function openPanel() {
     if (panel) return;
-    // 互斥逻辑：打开历史记录时，关闭提示词库和购物车
-    if (NLM.PromptVault && NLM.PromptVault.closePanel) NLM.PromptVault.closePanel();
-    if (NLM.StashCart && NLM.StashCart.closeCartPanel) NLM.StashCart.closeCartPanel();
+    NLM.PanelManager?.activate('questionHistory');
     panel = document.createElement('div');
     panel.className = 'nlm-prompt-panel nlm-history-panel';
     if (triggerBtn) {
@@ -120,35 +134,22 @@ NLM.QuestionHistory = (() => {
   }
 
   function setupResizeHandler() {
-    const handle = panel.querySelector('.nlm-resize-handle-tr');
-    let isResizing = false;
-    let startX, startY, startWidth, startHeight;
-    handle.addEventListener('mousedown', (e) => {
-      isResizing = true; startX = e.clientX; startY = e.clientY;
-      startWidth = panel.offsetWidth; startHeight = panel.offsetHeight;
-      document.addEventListener('mousemove', onMouseMove);
-      document.addEventListener('mouseup', onMouseUp);
-      e.preventDefault();
+    NLM.DOM.makeResizable(panel, {
+      handleSelector: '.nlm-resize-handle-tr',
+      minWidth: 300,
+      minHeight: 300,
+      onResizeEnd: ({ width, height }) => {
+        panelSize = { width, height };
+        saveData();
+      }
     });
-    function onMouseMove(e) {
-      if (!isResizing) return;
-      const dx = e.clientX - startX;
-      const dy = startY - e.clientY;
-      const newW = Math.max(300, startWidth + dx);
-      const newH = Math.max(300, startHeight + dy);
-      panel.style.width = `${newW}px`;
-      panel.style.height = `${newH}px`;
-      panelSize = { width: newW, height: newH };
-    }
-    function onMouseUp() {
-      if (isResizing) { isResizing = false; saveData(); document.removeEventListener('mousemove', onMouseMove); document.removeEventListener('mouseup', onMouseUp); }
-    }
   }
 
   function closePanel() {
     if (panel) panel.remove();
     panel = null;
     document.removeEventListener('click', handleOutsideClick);
+    NLM.PanelManager?.deactivate('questionHistory');
   }
 
   function handleOutsideClick(e) {
@@ -213,7 +214,7 @@ NLM.QuestionHistory = (() => {
   }
 
   function escapeHtml(str) {
-    const div = document.createElement('div'); div.textContent = str; return div.innerHTML;
+    return NLM.DOM.escapeHtml(str);
   }
 
   async function init() {
@@ -222,12 +223,14 @@ NLM.QuestionHistory = (() => {
     createTriggerButton();
     setupCapture();
     posTimer = requestAnimationFrame(updateBtnPosition);
+    NLM.PanelManager?.register('questionHistory', { close: closePanel });
     isInitialized = true;
     console.log(LOG, '已启动 (v1.3.1.1)');
   }
 
   function destroy() {
     closePanel();
+    NLM.PanelManager?.unregister('questionHistory');
     if (triggerBtn) triggerBtn.remove();
     if (posTimer) cancelAnimationFrame(posTimer);
     triggerBtn = null;

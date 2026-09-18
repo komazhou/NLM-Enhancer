@@ -472,22 +472,10 @@ NLM.Export = (() => {
   }
 
   /**
-   * 递归定位当前聊天对话的滚动容器
+   * 递归定位当前聊天对话的滚动容器（下沉复用 NLM.DOM）
    */
   function findChatScrollContainer() {
-    const msg = document.querySelector('.individual-message, .chat-message-pair, mat-mdc-card.from-user-message-card-content, mat-mdc-card.to-user-message-card-content');
-    if (msg) {
-      let parent = msg.parentElement;
-      while (parent && parent !== document.body) {
-        const style = window.getComputedStyle(parent);
-        const overflowY = style.overflowY;
-        if ((overflowY === 'auto' || overflowY === 'scroll') && parent.scrollHeight > parent.clientHeight) {
-          return parent;
-        }
-        parent = parent.parentElement;
-      }
-    }
-    return document.querySelector('.chat-panel-content, .scroll-area-desktop, .scroll-container, cdk-virtual-scroll-viewport, .chat-viewport, .chat-panel') || document.documentElement;
+    return NLM.DOM.findChatScrollContainer();
   }
 
   /**
@@ -1029,8 +1017,10 @@ NLM.Export = (() => {
   let posTimer = null;
   let exportBtn = null;
   let studioObserver = null;
-
-
+  let lastExportLeft = -1;
+  let lastExportTop = -1;
+  let lastExportDisplay = '';
+  let lastStudioExpanded = null;
 
   function update() {
     if (exportBtn) {
@@ -1038,14 +1028,27 @@ NLM.Export = (() => {
       if (container) {
         const rect = container.getBoundingClientRect();
         if (rect && rect.width > 0 && rect.top > 0) {
-          exportBtn.style.display = "";
-          exportBtn.style.left = (rect.right - exportBtn.offsetWidth) + "px";
-          exportBtn.style.top = (rect.top - exportBtn.offsetHeight) + "px";
-        } else {
-          exportBtn.style.display = "none";
+          const left = Math.round(rect.right - exportBtn.offsetWidth);
+          const top = Math.round(rect.top - exportBtn.offsetHeight);
+          if (lastExportDisplay !== '') {
+            exportBtn.style.display = '';
+            lastExportDisplay = '';
+          }
+          if (lastExportLeft !== left) {
+            exportBtn.style.left = `${left}px`;
+            lastExportLeft = left;
+          }
+          if (lastExportTop !== top) {
+            exportBtn.style.top = `${top}px`;
+            lastExportTop = top;
+          }
+        } else if (lastExportDisplay !== 'none') {
+          exportBtn.style.display = 'none';
+          lastExportDisplay = 'none';
         }
-      } else {
-        exportBtn.style.display = "none";
+      } else if (lastExportDisplay !== 'none') {
+        exportBtn.style.display = 'none';
+        lastExportDisplay = 'none';
       }
     }
     // 持续检测 Studio 面板展开状态（样式变化不会触发 MutationObserver）
@@ -1056,7 +1059,7 @@ NLM.Export = (() => {
   function init() {
     if (isInitialized) return;
     exportBtn = document.createElement("div");
-    exportBtn.className = "nlm-export-btn nlm-export-btn-group";
+    exportBtn.className = "nlm-export-btn-group";
     exportBtn.innerHTML = `
       <button class="nlm-export-sub-btn nlm-btn-export-full" type="button" title="自动向上回溯加载全部历史对话并导出">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1147,7 +1150,10 @@ NLM.Export = (() => {
       }
     }
     
-    document.body.classList.toggle('nlm-studio-expanded', expanded);
+    if (lastStudioExpanded !== expanded) {
+      document.body.classList.toggle('nlm-studio-expanded', expanded);
+      lastStudioExpanded = expanded;
+    }
   }
 
   /**

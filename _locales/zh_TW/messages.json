@@ -20,6 +20,21 @@
   "featureQuoteReplyDesc": {
     "message": "選中文字後彈出引用按鈕"
   },
+  "quoteReplyFormat": {
+    "message": "引用格式"
+  },
+  "quoteFormatCodeBlock": {
+    "message": "代碼塊 (```) [默認推薦]"
+  },
+  "quoteFormatMarkdown": {
+    "message": "Markdown引用 (>)"
+  },
+  "quoteFormatCorner": {
+    "message": "直角引號 (「」)"
+  },
+  "quoteFormatQuotes": {
+    "message": "雙引號 (“”)"
+  },
   "featureFormulaCopy": {
     "message": "公式點擊複製"
   },
@@ -165,10 +180,10 @@
     "message": "全量匯出"
   },
   "promptVaultTitle": {
-    "message": "提示詞庫"
+    "message": "提示詞"
   },
   "promptVaultPanelTitle": {
-    "message": "⚡ 提示詞庫"
+    "message": "⚡ 提示詞"
   },
   "btnAddPrompt": {
     "message": "新增自定義提示詞"
@@ -183,7 +198,16 @@
     "message": "✓ 已插入"
   },
   "dialogAddPromptTitle": {
-    "message": "新增自定義提示詞"
+    "message": "新增自訂提示詞"
+  },
+  "dialogTitlePlaceholder": {
+    "message": "標題（如：📌 程式碼審查）"
+  },
+  "dialogTagsPlaceholder": {
+    "message": "標籤（以逗號分隔，如：程式碼, 審查）"
+  },
+  "dialogTextPlaceholder": {
+    "message": "提示詞內容..."
   },
   "dialogPromptTitlePlaceholder": {
     "message": "標題（如：📌 程式碼審查）"
@@ -195,7 +219,7 @@
     "message": "取消"
   },
   "btnSave": {
-    "message": "保存"
+    "message": "儲存"
   },
   "toastSaved": {
     "message": "✓ 已保存"
@@ -258,19 +282,28 @@
     "message": "暫存對話區塊，合併匯出"
   },
   "stashTooltip": {
-    "message": "暫存以合併匯出"
+    "message": "標記為有用回答，支持集中導出"
   },
   "stashBtnLabel": {
-    "message": "暫存"
+    "message": "標記為有用"
   },
   "stashBtnStashed": {
-    "message": "已暫存"
+    "message": "已標記為有用"
   },
   "toastStashed": {
-    "message": "✓ 已暫存"
+    "message": "✓ 已標記為有用"
   },
   "toastUnstashed": {
-    "message": "✓ 已移出購物車"
+    "message": "✓ 已取消標記"
+  },
+  "healthCapsuleTooltip": {
+    "message": "對話健康度與負荷指示條（點擊展開設定）"
+  },
+  "archiveClearBtnLabel": {
+    "message": "存入來源並清空"
+  },
+  "archiveClearTooltip": {
+    "message": "直接將當前全部對話以Markdown存入左側來源面板，並清空當前對話開啟新會話"
   },
   "cartPanelTitle": {
     "message": "📦 知識購物車"
@@ -501,22 +534,34 @@
     }
   },
   "updateFeature1": {
-    "message": "對話區右側超緊湊快捷導航列"
+    "message": "對話健康度監控與用量指示條"
   },
   "updateFeature1Desc": {
-    "message": "在聊天流右邊緣緊貼新增三合一導航條：【到頂載入】支援一鍵連續回溯載入全部歷史對話；【搜尋對話】全文檢索提問與回答並一鍵跳轉高亮；【到底】平滑直達最新消息。"
+    "message": "輸入框底部對稱佈局健康度與用量監控，支援智慧多級防擠壓摺疊；一鍵回溯全量載入並存入來源，支援安全本機備份。"
   },
   "updateFeature2": {
-    "message": "全量載入匯出與智慧秒開機制"
+    "message": "長回答提問吸頂與平滑定位"
   },
   "updateFeature2Desc": {
-    "message": "新增【全量載入匯出】與【目前載入匯出】雙按鈕，並打通會話級全量狀態機：只要載入過一次，後續匯出與搜尋直接秒開；匯出支援（GNB對話）置頂前綴與標題直接點擊修改。"
+    "message": "長篇深度回答向上捲動時，提問內容自動吸頂懸浮在視窗正頂部；點擊即可平滑飛躍回溯該輪問答卡片。"
   },
   "updateFeature3": {
-    "message": "提示詞庫先導符號（#）模糊聯想與介面重塑"
+    "message": "Mermaid 預覽互動與原位編輯重磅最佳化"
   },
   "updateFeature3Desc": {
-    "message": "支援在提問框輸入 #（可配置為 /、$、!）即時模糊匹配提示詞並一鍵填入；提示詞庫介面全面美化，消除重複方塊，卡片緊湊度提升 50%。"
+    "message": "支援專利級 SVG 純白黑線與 Visio 風格渲染、連按兩下圖上文字即可原地直接編輯（無需手寫程式碼）、像素級自動邊緣裁剪與 2x/4x 高清匯出。"
+  },
+  "updateFeature4": {
+    "message": "來源重新命名、多標籤與去重清理"
+  },
+  "updateFeature4Desc": {
+    "message": "支援多重彩色標籤並存與清單純名還原；提供前後綴/取代/序號命名模式與相似度深度掃描，一鍵告別重複知識來源。"
+  },
+  "updateFeature5": {
+    "message": "輸入草稿保護與快捷鍵自訂"
+  },
+  "updateFeature5Desc": {
+    "message": "輸入框內容自動定時暫存、重新整理後自動恢復；支援 Ctrl+Enter 傳送（Enter 換行）與 AI 生成中上捲防強制拉底。"
   },
   "updateBtn": {
     "message": "好的"
@@ -628,11 +673,26 @@
   "footerText": {
     "message": "為 NotebookLM 精心打造 ❤️"
   },
+  "btnMermaidPreview": {
+    "message": "📊 預覽圖表"
+  },
   "btnMermaidDiagram": {
     "message": "查看圖表"
   },
   "btnMermaidCode": {
     "message": "查看源碼"
+  },
+  "btnMermaidModal": {
+    "message": "🔍 彈窗放大"
+  },
+  "btnMermaidFit": {
+    "message": "🎯 適合視窗"
+  },
+  "btnMermaidCopyImg": {
+    "message": "📷 複製圖片"
+  },
+  "btnMermaidCopyCode": {
+    "message": "📋 複製代碼"
   },
   "featureBatchDelete": {
     "message": "來源管理"
@@ -895,6 +955,27 @@
   "sourceCitationTriggerNone": {
     "message": "禁用"
   },
+  "sourceCitationQuoteFormat": {
+    "message": "包裹格式"
+  },
+  "sourceCitationQuoteLabel": {
+    "message": "格式:"
+  },
+  "sourceCitationQuoteBook": {
+    "message": "《書名號》 [推薦]"
+  },
+  "sourceCitationQuoteDouble": {
+    "message": "\"英文雙引號\""
+  },
+  "sourceCitationQuoteCnDouble": {
+    "message": "“中文雙引號”"
+  },
+  "sourceCitationQuoteCorner": {
+    "message": "「直角引號」"
+  },
+  "sourceCitationQuoteNone": {
+    "message": "純檔案名 (無引號)"
+  },
   "btnAddSource": {
     "message": "新增至來源"
   },
@@ -1012,12 +1093,65 @@
     "message": "禁用"
   },
   "promptVaultTooltip": {
-    "message": "快捷提示詞庫（可在輸入框內輸入 # 快捷喚起並模糊匹配）"
+    "message": "快捷提示詞（可在輸入框內輸入 # 快捷喚起並模糊匹配）"
   },
   "promptVaultEmpty": {
     "message": "未匹配到提示詞"
   },
   "promptVaultAutocompleteFooter": {
     "message": "按 ↑↓ 切換，Enter/Tab 確認，Esc 取消"
+  },
+  "sidebarBtnTag": {
+    "message": "標籤"
+  },
+  "sidebarBtnTagTitle": {
+    "message": "為當前勾選且可見的來源打標籤或批量重命名"
+  },
+  "tagFilterAll": {
+    "message": "全部"
+  },
+  "tagFilterUntagged": {
+    "message": "未打標"
+  },
+  "tagQuickModalTitle": {
+    "message": "來源打標籤與重命名"
+  },
+  "tabQuickTag": {
+    "message": "🏷️ 快速打標籤"
+  },
+  "tabBatchRename": {
+    "message": "✏️ 批量重命名"
+  },
+  "tagInputLabel": {
+    "message": "標籤名稱"
+  },
+  "tagInputPlaceholder": {
+    "message": "輸入標籤（例如：論文、會議、香腸工藝）"
+  },
+  "tagActionAppend": {
+    "message": "追加標籤 (保留已有標籤)"
+  },
+  "tagActionReplace": {
+    "message": "替換為唯一標籤"
+  },
+  "tagActionRemoveSpecific": {
+    "message": "移除指定標籤"
+  },
+  "tagActionRemoveAll": {
+    "message": "清空全部標籤"
+  },
+  "tagPreviewLabel": {
+    "message": "重命名預覽效果"
+  },
+  "tagApplyBtn": {
+    "message": "開始應用"
+  },
+  "tagSuccessToast": {
+    "message": "✓ 成功更新了 $COUNT$ 個來源的標籤",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
   }
 }

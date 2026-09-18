@@ -20,6 +20,21 @@
   "featureQuoteReplyDesc": {
     "message": "选中文本后弹出引用按钮"
   },
+  "quoteReplyFormat": {
+    "message": "引用格式"
+  },
+  "quoteFormatCodeBlock": {
+    "message": "代码块 (```) [默认推荐]"
+  },
+  "quoteFormatMarkdown": {
+    "message": "Markdown引用 (>)"
+  },
+  "quoteFormatCorner": {
+    "message": "直角引号 (「」)"
+  },
+  "quoteFormatQuotes": {
+    "message": "双引号 (“”)"
+  },
   "featureFormulaCopy": {
     "message": "公式点击复制"
   },
@@ -165,10 +180,10 @@
     "message": "全量导出"
   },
   "promptVaultTitle": {
-    "message": "提示词库"
+    "message": "提示词"
   },
   "promptVaultPanelTitle": {
-    "message": "⚡ 提示词库"
+    "message": "⚡ 提示词"
   },
   "btnAddPrompt": {
     "message": "添加自定义提示词"
@@ -184,6 +199,15 @@
   },
   "dialogAddPromptTitle": {
     "message": "添加自定义提示词"
+  },
+  "dialogTitlePlaceholder": {
+    "message": "标题（如：📌 代码审查）"
+  },
+  "dialogTagsPlaceholder": {
+    "message": "标签（用逗号分隔，如：代码, 评审）"
+  },
+  "dialogTextPlaceholder": {
+    "message": "提示词内容..."
   },
   "dialogPromptTitlePlaceholder": {
     "message": "标题（如：📌 代码审查）"
@@ -258,19 +282,28 @@
     "message": "暂存对话区块，合并导出"
   },
   "stashTooltip": {
-    "message": "暂存以合并导出"
+    "message": "标记为有用回答，支持集中导出"
   },
   "stashBtnLabel": {
-    "message": "暂存"
+    "message": "标记为有用"
   },
   "stashBtnStashed": {
-    "message": "已暂存"
+    "message": "已标记为有用"
   },
   "toastStashed": {
-    "message": "✓ 已暂存"
+    "message": "✓ 已标记为有用"
   },
   "toastUnstashed": {
-    "message": "✓ 已移出购物车"
+    "message": "✓ 已取消标记"
+  },
+  "healthCapsuleTooltip": {
+    "message": "对话健康度与负荷指示条（点击展开设置）"
+  },
+  "archiveClearBtnLabel": {
+    "message": "存入来源并清空"
+  },
+  "archiveClearTooltip": {
+    "message": "直接将当前全部对话以Markdown存入左侧来源面板，并清空当前对话开启新会话"
   },
   "cartPanelTitle": {
     "message": "📦 知识购物车"
@@ -504,22 +537,34 @@
     }
   },
   "updateFeature1": {
-    "message": "对话区右侧超紧凑快捷导航栏"
+    "message": "对话健康度监控与用量指示条"
   },
   "updateFeature1Desc": {
-    "message": "在聊天流右边缘紧贴新增三合一导航条：【到顶加载】支持一键连续回溯拉取全部历史对话；【搜索对话】全文检索提问与回答并一键跳转高亮；【到底】平滑直达最新消息。"
+    "message": "输入框底部对称布局健康度与用量监控，支持智能多级防挤压折叠；一键回溯全量加载并存入来源，支持安全本地备份。"
   },
   "updateFeature2": {
-    "message": "全量加载导出与智能秒开机制"
+    "message": "长回答提问吸顶与平滑定位"
   },
   "updateFeature2Desc": {
-    "message": "新增【全量加载导出】与【当前加载导出】双按钮，并打通会话级全量状态机：只要加载过一次，后续导出与搜索直接秒开；导出支持（GNB对话）置顶前缀与标题直接点击修改。"
+    "message": "长篇深度回答向上滚动时，提问内容自动吸顶悬浮在视窗正顶部；点击即可平滑飞跃回溯该轮问答卡片。"
   },
   "updateFeature3": {
-    "message": "提示词库先导符号（#）模糊联想与界面重塑"
+    "message": "Mermaid 预览交互与原位编辑重磅优化"
   },
   "updateFeature3Desc": {
-    "message": "支持在提问框输入 #（可配置为 /、$、!）即时模糊匹配提示词并一键填入；提示词库界面全面美化，消除重复方块，卡片紧凑度提升 50%。"
+    "message": "支持专利级 SVG 纯白黑线与 Visio 风格渲染、双击图上文字即可原地直接编辑（无需手写代码）、像素级自动边缘裁剪与 2x/4x 高清导出。"
+  },
+  "updateFeature4": {
+    "message": "来源重命名、多标签与去重清理"
+  },
+  "updateFeature4Desc": {
+    "message": "支持多重彩色标签并存与列表纯名还原；提供前后缀/替换/序号命名模式与相似度深度扫描，一键告别重复知识来源。"
+  },
+  "updateFeature5": {
+    "message": "输入草稿保护与快捷键自定义"
+  },
+  "updateFeature5Desc": {
+    "message": "输入框内容自动定时暂存、刷新后自动恢复；支持 Ctrl+Enter 发送（Enter 换行）与 AI 生成中上滚防强制拉底。"
   },
   "updateBtn": {
     "message": "好的"
@@ -631,11 +676,26 @@
   "footerText": {
     "message": "为 NotebookLM 精心打造 ❤️"
   },
+  "btnMermaidPreview": {
+    "message": "📊 预览图表"
+  },
   "btnMermaidDiagram": {
     "message": "查看图表"
   },
   "btnMermaidCode": {
     "message": "查看源码"
+  },
+  "btnMermaidModal": {
+    "message": "🔍 弹窗放大"
+  },
+  "btnMermaidFit": {
+    "message": "🎯 适合窗口"
+  },
+  "btnMermaidCopyImg": {
+    "message": "📷 复制图片"
+  },
+  "btnMermaidCopyCode": {
+    "message": "📋 复制代码"
   },
   "featureBatchDelete": {
     "message": "来源管理"
@@ -988,6 +1048,27 @@
   "sourceCitationTriggerNone": {
     "message": "禁用"
   },
+  "sourceCitationQuoteFormat": {
+    "message": "包裹格式"
+  },
+  "sourceCitationQuoteLabel": {
+    "message": "格式:"
+  },
+  "sourceCitationQuoteBook": {
+    "message": "《书名号》 [推荐]"
+  },
+  "sourceCitationQuoteDouble": {
+    "message": "\"英文双引号\""
+  },
+  "sourceCitationQuoteCnDouble": {
+    "message": "“中文双引号”"
+  },
+  "sourceCitationQuoteCorner": {
+    "message": "「直角引号」"
+  },
+  "sourceCitationQuoteNone": {
+    "message": "纯文件名 (无引号)"
+  },
   "btnAddSource": {
     "message": "添加到来源"
   },
@@ -1108,12 +1189,65 @@
     "message": "禁用"
   },
   "promptVaultTooltip": {
-    "message": "快捷提示词库（可在输入框内输入 # 快捷唤起并模糊匹配）"
+    "message": "快捷提示词（可在输入框内输入 # 快捷唤起并模糊匹配）"
   },
   "promptVaultEmpty": {
     "message": "未匹配到提示词"
   },
   "promptVaultAutocompleteFooter": {
     "message": "按 ↑↓ 切换，Enter/Tab 确认，Esc 取消"
+  },
+  "sidebarBtnTag": {
+    "message": "标签"
+  },
+  "sidebarBtnTagTitle": {
+    "message": "为当前勾选且可见的来源打标签或批量重命名"
+  },
+  "tagFilterAll": {
+    "message": "全部"
+  },
+  "tagFilterUntagged": {
+    "message": "未打标"
+  },
+  "tagQuickModalTitle": {
+    "message": "来源打标签与重命名"
+  },
+  "tabQuickTag": {
+    "message": "🏷️ 快速打标签"
+  },
+  "tabBatchRename": {
+    "message": "✏️ 批量重命名"
+  },
+  "tagInputLabel": {
+    "message": "标签名称"
+  },
+  "tagInputPlaceholder": {
+    "message": "输入标签（例如：论文、会议、香肠工艺）"
+  },
+  "tagActionAppend": {
+    "message": "追加标签 (保留已有标签)"
+  },
+  "tagActionReplace": {
+    "message": "替换为唯一标签"
+  },
+  "tagActionRemoveSpecific": {
+    "message": "移除指定标签"
+  },
+  "tagActionRemoveAll": {
+    "message": "清空全部标签"
+  },
+  "tagPreviewLabel": {
+    "message": "重命名预览效果"
+  },
+  "tagApplyBtn": {
+    "message": "开始应用"
+  },
+  "tagSuccessToast": {
+    "message": "✓ 成功更新了 $COUNT$ 个来源的标签",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
   }
 }

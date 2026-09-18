@@ -136,26 +136,41 @@
 .nlm-timeline-tooltip {
   position: fixed;
   z-index: 99995;
-  background: rgba(30, 30, 30, 0.95);
+  background: rgba(30, 30, 30, 0.92);
   color: #fff;
-  padding: 8px 12px;
+  padding: 8px 14px;
   border-radius: 8px;
   font-size: 12px;
-  max-width: 240px;
+  max-width: 260px;
   line-height: 1.5;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
   pointer-events: none;
-  transition: opacity 0.2s, transform 0.2s;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   white-space: normal;
   display: -webkit-box;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  text-align: left;
 }
 
-/* 浜壊妯″紡閫傞厤 */
+/* 向右指向圆点的小三角箭头 */
+.nlm-timeline-tooltip::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-width: 6px 0 6px 6px;
+  border-style: solid;
+  border-color: transparent transparent transparent rgba(30, 30, 30, 0.92);
+}
+
+/* 亮色模式适配 */
 @media (prefers-color-scheme: light) {
   .nlm-timeline-bar::before {
     background: rgba(0, 0, 0, 0.08);
@@ -168,10 +183,13 @@
     box-shadow: 0 0 8px rgba(26, 115, 232, 0.3);
   }
   .nlm-timeline-tooltip {
-    background: #fff;
+    background: rgba(255, 255, 255, 0.95);
     color: #1f1f1f;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.14);
+  }
+  .nlm-timeline-tooltip::after {
+    border-color: transparent transparent transparent rgba(255, 255, 255, 0.95);
   }
 }
 
@@ -229,28 +247,6 @@
   background: rgba(255, 255, 255, 0.2);
 }
 
-.nlm-timeline-tooltip {
-  position: fixed;
-  z-index: 99991;
-  max-width: 240px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: rgba(30, 30, 30, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: #e8eaed;
-  font-size: 12px;
-  font-family: 'Google Sans', sans-serif;
-  line-height: 1.4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transform: translateY(-50%);
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-
 @media (prefers-color-scheme: light) {
   .nlm-timeline-bar {
     background: rgba(255, 255, 255, 0.7);
@@ -283,52 +279,7 @@
 }
 
 
-/* === 瀵煎嚭鎸夐挳 === */
-.nlm-export-btn {
-  position: fixed;
-  z-index: 99990;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 12px;
-  border: none;
-  border-radius: 8px 8px 0 0; /* 浠呴《閮ㄥ渾瑙掞紝濡傛灉搴曡竟绱ц创杈撳叆妗?*/
-  /* 鎴栬€呬娇鐢ㄥ叏鍦嗚锛屾牴鎹編瑙傚害鍐冲畾銆傜敤鎴疯甯﹀渾寮ф牱寮忋€?*/
-  border-radius: 6px;
-  cursor: pointer;
-  font-family: 'Google Sans', sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  transition: all 0.2s ease;
 
-  background: rgba(26, 115, 232, 0.9);
-  color: #fff;
-  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.1);
-}
-
-.nlm-export-btn:hover {
-  background: rgba(26, 115, 232, 1);
-  transform: translateY(-1px);
-}
-
-.nlm-export-btn svg {
-  width: 16px;
-  height: 16px;
-}
-
-@media (prefers-color-scheme: light) {
-  .nlm-export-btn {
-    background: rgba(255, 255, 255, 0.85);
-    color: #1f1f1f;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  }
-  .nlm-export-btn:hover {
-    background: rgba(245, 245, 245, 0.95);
-  }
-}
 
 
 /* === 提示词库 (v1.3.0.3 增强版) === */
@@ -340,19 +291,22 @@
   justify-content: center;
   height: 28px;
   padding: 0 10px;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 6px;
   cursor: pointer;
   font-size: 14px;
   transition: all 0.2s ease;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: rgba(102, 126, 234, 0.72);
   color: #fff;
-  box-shadow: 0 -2px 6px rgba(102, 126, 234, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 1px 4px rgba(102, 126, 234, 0.2);
 }
 
 .nlm-prompt-trigger:hover {
+  background: rgba(102, 126, 234, 0.88);
   transform: translateY(-1px);
-  filter: brightness(1.1);
+  box-shadow: 0 3px 8px rgba(102, 126, 234, 0.35);
 }
 
 .nlm-prompt-trigger .nlm-trigger-label {
@@ -360,6 +314,374 @@
   font-size: 12px;
   font-weight: 500;
   margin-left: 4px;
+}
+
+/* 窄屏/分屏自适应紧凑模式：隐藏长文字标签，仅保留图标，杜绝重叠 */
+body.nlm-toolbar-compact .nlm-prompt-trigger .nlm-trigger-label,
+body.nlm-toolbar-compact .nlm-history-trigger .nlm-trigger-label,
+body.nlm-toolbar-compact .nlm-source-cite-trigger .nlm-trigger-label,
+body.nlm-toolbar-compact .nlm-mermaid-trigger .nlm-trigger-label,
+body.nlm-toolbar-compact .nlm-export-sub-btn span {
+  display: none !important;
+}
+
+body.nlm-toolbar-compact .nlm-prompt-trigger,
+body.nlm-toolbar-compact .nlm-history-trigger,
+body.nlm-toolbar-compact .nlm-source-cite-trigger,
+body.nlm-toolbar-compact .nlm-mermaid-trigger,
+body.nlm-toolbar-compact .nlm-export-sub-btn {
+  padding: 0 8px !important;
+  min-width: 28px !important;
+}
+
+/* === 对话健康度与负荷指示条 (吸附在输入框正下方右侧，与左侧 AI 用量条对称) === */
+.nlm-health-bar-container {
+  position: fixed;
+  z-index: 99980;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: auto;
+  opacity: 0.75;
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s ease;
+  max-width: 49%;
+}
+
+.nlm-health-bar-container:hover,
+body.nlm-toolbar-awake .nlm-health-bar-container {
+  opacity: 1 !important;
+}
+
+body.nlm-studio-expanded .nlm-health-bar-container {
+  display: none !important;
+}
+
+.nlm-context-health-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 0 0 8px 8px;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-top: none;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Google Sans', 'Segoe UI', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: #4b5563;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.nlm-context-health-capsule:hover {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(0, 0, 0, 0.15);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+  color: #1f2937;
+}
+
+.nlm-context-health-capsule:active {
+  transform: translateY(0);
+}
+
+.nlm-health-pill-icon {
+  font-size: 11px;
+  line-height: 1;
+}
+
+.nlm-health-label,
+.nlm-health-char-label {
+  color: #6b7280;
+  font-weight: 500;
+  font-size: 11px;
+}
+
+.nlm-health-value,
+.nlm-health-char-value {
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 11px;
+}
+
+.nlm-health-mini-track {
+  width: 38px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  position: relative;
+}
+
+.nlm-health-mini-indicator {
+  height: 100%;
+  border-radius: 2px;
+  background: #10b981;
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+}
+
+.nlm-health-status-text {
+  font-size: 10px;
+  font-weight: 500;
+  color: #10b981;
+}
+
+.nlm-health-divider {
+  color: #d1d5db;
+  font-weight: 400;
+  margin: 0 1px;
+}
+
+.nlm-health-arrow {
+  font-size: 12px;
+  line-height: 1;
+  color: #9ca3af;
+  margin-left: -1px;
+  transition: transform 0.15s ease;
+}
+
+.nlm-context-health-capsule:hover .nlm-health-arrow {
+  transform: translateX(2px);
+  color: #0071e3;
+}
+
+/* 红色满载预警动画 */
+.nlm-context-health-capsule.nlm-pulse-danger {
+  border-color: rgba(239, 68, 68, 0.6) !important;
+  animation: nlm-health-pulse-danger 2s infinite ease-in-out;
+}
+
+@keyframes nlm-health-pulse-danger {
+  0%, 100% { box-shadow: 0 0 3px rgba(239, 68, 68, 0.2); }
+  50% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.55); border-color: #ef4444 !important; }
+}
+
+/* 紧凑响应式模式适配 (< 700px) */
+body.nlm-toolbar-compact .nlm-health-char-label,
+body.nlm-toolbar-compact .nlm-health-char-value,
+body.nlm-toolbar-compact .nlm-health-divider {
+  display: none !important;
+}
+
+/* 极简微型响应式模式适配 (< 450px 极窄视窗/分屏) */
+body.nlm-toolbar-mini .nlm-health-label,
+body.nlm-toolbar-mini .nlm-health-mini-track,
+body.nlm-toolbar-mini .nlm-health-status-text,
+body.nlm-toolbar-mini .nlm-health-arrow {
+  display: none !important;
+}
+
+body.nlm-toolbar-mini .nlm-context-health-capsule,
+body.nlm-toolbar-mini .nlm-usage-capsule {
+  padding: 0 6px !important;
+  gap: 3px !important;
+}
+
+/* 暗色模式适配 */
+@media (prefers-color-scheme: dark) {
+  .nlm-context-health-capsule {
+    background: rgba(32, 33, 36, 0.75);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #9aa0a6;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+  }
+  .nlm-context-health-capsule:hover {
+    background: rgba(45, 47, 51, 0.9);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #f3f4f6;
+  }
+  .nlm-health-label,
+  .nlm-health-char-label {
+    color: #9aa0a6;
+  }
+  .nlm-health-value,
+  .nlm-health-char-value {
+    color: #f3f4f6;
+  }
+  .nlm-health-mini-track {
+    background: rgba(255, 255, 255, 0.15);
+  }
+  .nlm-health-divider {
+    color: #4b5563;
+  }
+  .nlm-health-arrow {
+    color: #6b7280;
+  }
+  .nlm-context-health-capsule:hover .nlm-health-arrow {
+    color: #3b82f6;
+  }
+}
+
+/* === 二级健康度管理与存入来源面板 === */
+.nlm-health-config-panel {
+  padding: 16px !important;
+  border-radius: 14px !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35) !important;
+}
+
+.nlm-health-config-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 8px;
+}
+
+.nlm-health-config-header h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nlm-config-close-btn {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  opacity: 0.6;
+}
+.nlm-config-close-btn:hover { opacity: 1; }
+
+.nlm-health-config-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 12px;
+}
+
+/* 核心操作大卡片 */
+.nlm-health-action-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nlm-panel-stats-summary {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #9ca3af;
+  text-align: center;
+}
+
+.nlm-btn-archive-hero {
+  width: 100%;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nlm-btn-archive-hero:hover {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+}
+
+.nlm-action-tip {
+  font-size: 10px;
+  color: #6b7280;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.nlm-config-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 2px 0;
+}
+
+.nlm-config-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nlm-config-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: inherit;
+}
+
+.nlm-slider-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+}
+
+.nlm-val-badge {
+  font-weight: 600;
+  color: #3b82f6;
+  background: rgba(59, 130, 246, 0.1);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.nlm-config-item input[type="range"] {
+  width: 100%;
+  accent-color: #1a73e8;
+  cursor: pointer;
+}
+
+.nlm-radio-group {
+  display: flex;
+  gap: 14px;
+}
+
+.nlm-radio-group label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-size: 11.5px;
+}
+
+@media (prefers-color-scheme: light) {
+  .nlm-health-config-panel {
+    background: #ffffff !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+    color: #1f2937 !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+  }
+  .nlm-health-config-header {
+    border-bottom-color: rgba(0, 0, 0, 0.06);
+  }
+  .nlm-health-action-card {
+    background: rgba(0, 0, 0, 0.03);
+    border-color: rgba(0, 0, 0, 0.06);
+  }
+  .nlm-config-divider {
+    background: rgba(0, 0, 0, 0.06);
+  }
+  .nlm-panel-stats-summary {
+    color: #4b5563;
+  }
+  .nlm-action-tip {
+    color: #9ca3af;
+  }
 }
 
 .nlm-prompt-panel {
@@ -707,16 +1029,18 @@
 }
 
 
-/* === 鎻愮ず璇嶆坊鍔犲璇濇 === */
+/* === 提示词添加对话框 === */
+.nlm-prompt-dialog-overlay,
 .nlm-prompt-dialog {
-  position: fixed;
-  inset: 0;
-  z-index: 999999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 999999 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
   animation: nlm-fade-in 0.2s ease;
 }
 
@@ -1129,51 +1453,126 @@ body.nlm-studio-expanded .nlm-chat-nav-toolbar {
 }
 
 
-/* === 鐭ヨ瘑璐墿杞?- 鑽父鏆傚瓨鎸夐挳 === */
-.nlm-stash-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.5);
-  cursor: pointer;
-  font-family: 'Google Sans', sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  opacity: 1;
-  transition: transform 0.2s ease, color 0.2s ease, background 0.2s ease;
-  position: relative;
-  z-index: 5;
-  white-space: nowrap;
+/* === 有用回答智能右侧粘性浮动容器（悬挂于正文右侧留白区域，绝不遮挡文字） === */
+.nlm-useful-float-wrapper {
+  position: absolute !important;
+  top: 10px !important;
+  bottom: 20px !important;
+  right: 0 !important;
+  transform: translateX(calc(100% + 14px)) !important;
+  pointer-events: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  z-index: 25 !important;
 }
-.nlm-stash-btn svg { flex-shrink: 0; }
-.nlm-stash-label { line-height: 1; }
+
+/* 屏幕较窄时的自适应保护 */
+@media (max-width: 1280px) {
+  .nlm-useful-float-wrapper {
+    transform: translateX(calc(100% + 6px)) !important;
+  }
+}
+
+/* === 有用回答悬浮药丸按钮 === */
+.nlm-stash-btn {
+  position: sticky !important;
+  top: 45vh !important;
+  pointer-events: auto !important;
+  align-self: flex-start !important;
+  margin-bottom: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 30px !important;
+  padding: 0 12px !important;
+  border: 1.5px solid #1a73e8 !important;
+  border-radius: 15px !important;
+  background: #ffffff !important;
+  color: #1a73e8 !important;
+  cursor: pointer !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-shadow: 0 4px 14px rgba(26, 115, 232, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+  white-space: nowrap !important;
+  user-select: none !important;
+}
+
+.nlm-stash-btn svg {
+  flex-shrink: 0 !important;
+  width: 15px !important;
+  height: 15px !important;
+}
+
+.nlm-stash-label {
+  line-height: 1 !important;
+}
 
 .nlm-stash-btn:hover {
   opacity: 1 !important;
-  color: #8ab4f8;
-  background: rgba(138, 180, 248, 0.1);
-  border-color: rgba(138, 180, 248, 0.3);
-  transform: translateY(-1px);
+  color: #ffffff !important;
+  background: #1a73e8 !important;
+  border-color: #1a73e8 !important;
+  transform: translateY(-2px) scale(1.05) !important;
+  box-shadow: 0 6px 18px rgba(26, 115, 232, 0.35) !important;
 }
-.nlm-stash-btn:active { transform: scale(0.97); }
 
+.nlm-stash-btn:active {
+  transform: scale(0.96) !important;
+}
+
+/* 已标记为有用回答的高亮激活态 */
 .nlm-stash-btn.nlm-stashed {
   opacity: 1 !important;
-  color: #34a853;
-  background: rgba(52, 168, 83, 0.1);
-  border-color: rgba(52, 168, 83, 0.3);
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  border: 1.5px solid #d97706 !important;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4) !important;
 }
+
 .nlm-stash-btn.nlm-stashed:hover {
-  color: #ea4335;
-  background: rgba(234, 67, 53, 0.08);
-  border-color: rgba(234, 67, 53, 0.3);
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+  border-color: #dc2626 !important;
+  box-shadow: 0 4px 18px rgba(239, 68, 68, 0.45) !important;
 }
-.nlm-stash-btn-absolute { position: absolute; top: 8px; right: 42px; }
+
+/* === 标记为有用回答时，整个回答区域的高亮遮罩与精致标记 === */
+.chat-message-pair.nlm-useful-recorded,
+.to-user-message-card-content.nlm-useful-recorded,
+.individual-message.nlm-useful-recorded {
+  position: relative !important;
+  background-color: rgba(245, 158, 11, 0.05) !important;
+  border-left: 4px solid #f59e0b !important;
+  border-radius: 8px !important;
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.15), 0 2px 12px rgba(245, 158, 11, 0.08) !important;
+  transition: all 0.25s ease !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-stash-btn {
+    background: #282a2d !important;
+    border-color: #8ab4f8 !important;
+    color: #8ab4f8 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), 0 0 8px rgba(138, 180, 248, 0.2) !important;
+  }
+  .nlm-stash-btn:hover {
+    color: #202124 !important;
+    background: #8ab4f8 !important;
+    border-color: #8ab4f8 !important;
+    box-shadow: 0 6px 20px rgba(138, 180, 248, 0.45) !important;
+  }
+  .chat-message-pair.nlm-useful-recorded,
+  .to-user-message-card-content.nlm-useful-recorded,
+  .individual-message.nlm-useful-recorded {
+    background-color: rgba(245, 158, 11, 0.09) !important;
+    border-left: 4px solid #fbbf24 !important;
+    box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.25), 0 2px 14px rgba(245, 158, 11, 0.15) !important;
+  }
+}
 
 /* === 消息全量复制按钮 === */
 .nlm-copy-msg-btn {
@@ -1218,7 +1617,7 @@ body.nlm-studio-expanded .nlm-chat-nav-toolbar {
   .nlm-stash-btn.nlm-stashed:hover { color: #c5221f; background: rgba(197,34,31,0.06); border-color: rgba(197,34,31,0.2); }
 }
 
-/* === 鐭ヨ瘑璐墿杞?- 鍏ㄥ眬鎮诞寰芥爣锛堥敋瀹氫富瀵硅瘽鏍忥級 === */
+/* === 知识购物车 - 全局悬浮徽标（锚定主对话栏） === */
 .nlm-cart-badge {
   position: fixed;
   z-index: 99990;
@@ -1235,11 +1634,54 @@ body.nlm-studio-expanded .nlm-chat-nav-toolbar {
   -webkit-backdrop-filter: blur(16px);
   color: #e8eaed;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 4px 16px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.05) inset;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
 }
-.nlm-cart-badge:hover { background: rgba(55,55,55,0.95); transform: scale(1.08); box-shadow: 0 6px 24px rgba(0,0,0,0.4); }
-.nlm-cart-badge:active { transform: scale(0.95); }
+
+.nlm-cart-badge:hover {
+  background: rgba(55, 55, 55, 0.95);
+  transform: scale(1.08);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+
+.nlm-cart-badge:active {
+  transform: scale(0.95);
+}
+
+/* === 飞入购物车抛物线流光动效 === */
+.nlm-fly-ball {
+  position: fixed;
+  z-index: 999999;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.9), 0 0 28px rgba(245, 158, 11, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  pointer-events: none;
+  transition: transform 0.62s cubic-bezier(0.18, 0.89, 0.32, 1.15), opacity 0.62s ease;
+}
+
+.nlm-fly-ball svg {
+  width: 14px;
+  height: 14px;
+  fill: #ffffff;
+}
+
+/* === 购物车受击吸收震颤与光波扩散动画 === */
+@keyframes nlm-cart-impact {
+  0% { transform: scale(1); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); }
+  35% { transform: scale(1.35); box-shadow: 0 0 24px rgba(245, 158, 11, 0.85), 0 0 0 8px rgba(245, 158, 11, 0.25); }
+  70% { transform: scale(0.92); }
+  100% { transform: scale(1); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); }
+}
+
+.nlm-cart-badge.nlm-cart-impact {
+  animation: nlm-cart-impact 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
 
 .nlm-cart-count {
   position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px;
@@ -1338,19 +1780,22 @@ body.nlm-studio-expanded .nlm-chat-nav-toolbar {
   justify-content: center;
   height: 28px;
   padding: 0 10px;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 6px;
   cursor: pointer;
   font-size: 14px;
   transition: all 0.2s ease;
-  background: linear-gradient(135deg, #434343 0%, #000000 100%);
+  background: rgba(45, 45, 50, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   color: #fff;
-  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
 
 .nlm-history-trigger:hover {
+  background: rgba(60, 60, 68, 0.88);
   transform: translateY(-1px);
-  filter: brightness(1.1);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
 }
 
 .nlm-history-trigger .nlm-trigger-label {
@@ -4252,21 +4697,24 @@ body.nlm-bulk-deleting-in-progress .cdk-overlay-pane {
   height: 28px;
   padding: 0 10px;
   border-radius: 6px;
-  border: none;
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(16, 185, 129, 0.72);
   color: #fff;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+  box-shadow: 0 1px 4px rgba(16, 185, 129, 0.2);
   transition: all 0.2s ease;
   white-space: nowrap;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   font-family: 'Google Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
 .nlm-source-cite-trigger:hover {
+  background: rgba(16, 185, 129, 0.88);
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35);
 }
 
 .nlm-source-cite-trigger:active {
@@ -4281,6 +4729,54 @@ body.nlm-bulk-deleting-in-progress .cdk-overlay-pane {
 
 /* Studio 展开时隐藏 */
 body.nlm-studio-expanded .nlm-source-cite-trigger {
+  display: none !important;
+}
+
+/* ============================
+ * Mermaid 独立绘图触发按钮
+ * ============================ */
+
+.nlm-mermaid-trigger {
+  position: fixed;
+  z-index: 99990;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(99, 102, 241, 0.75);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(99, 102, 241, 0.2);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: 'Google Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.nlm-mermaid-trigger:hover {
+  background: rgba(99, 102, 241, 0.9);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(99, 102, 241, 0.35);
+}
+
+.nlm-mermaid-trigger:active {
+  transform: translateY(0);
+}
+
+.nlm-mermaid-trigger .nlm-trigger-label {
+  font-size: 12px;
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+/* Studio 展开时隐藏 */
+body.nlm-studio-expanded .nlm-mermaid-trigger {
   display: none !important;
 }
 
@@ -4315,6 +4811,42 @@ body.nlm-studio-expanded .nlm-source-cite-trigger {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
+  color: #e8eaed;
+}
+
+.nlm-cite-config-select-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nlm-cite-config-label {
+  font-size: 11px;
+  color: #9aa0a6;
+}
+
+.nlm-cite-config-select,
+.nlm-cite-quote-select {
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e8eaed;
+  font-size: 11px;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nlm-cite-config-select:hover,
+.nlm-cite-quote-select:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.nlm-cite-config-select option,
+.nlm-cite-quote-select option {
+  background: #1e1e20;
   color: #e8eaed;
 }
 
@@ -4485,6 +5017,78 @@ body.nlm-studio-expanded .nlm-source-cite-trigger {
   justify-content: center;
   align-items: center;
   min-height: 100px;
+  overflow-x: auto;
+}
+
+.nlm-mermaid-diagram svg {
+  max-width: 100%;
+  height: auto;
+  overflow: visible !important;
+}
+
+/* 强制去除所有 Mermaid 节点及子图的紫色/淡彩底色，变为纯白底黑边框 */
+.nlm-mermaid-diagram svg .node rect,
+.nlm-mermaid-diagram svg .node polygon,
+.nlm-mermaid-diagram svg .node circle,
+.nlm-mermaid-diagram svg .node path,
+.nlm-mermaid-diagram svg .cluster rect,
+.nlm-mermaid-diagram svg .cluster polygon,
+.nlm-mermaid-modal-content svg .node rect,
+.nlm-mermaid-modal-content svg .node polygon,
+.nlm-mermaid-modal-content svg .node circle,
+.nlm-mermaid-modal-content svg .node path,
+.nlm-mermaid-modal-content svg .cluster rect,
+.nlm-mermaid-modal-content svg .cluster polygon {
+  fill: #ffffff !important;
+  stroke: #000000 !important;
+  stroke-width: 1.5px !important;
+}
+
+.nlm-mermaid-diagram svg .edgePaths path,
+.nlm-mermaid-modal-content svg .edgePaths path {
+  stroke: #000000 !important;
+  stroke-width: 1.5px !important;
+}
+
+.nlm-mermaid-diagram svg .edgeLabels rect,
+.nlm-mermaid-diagram svg .edgeLabel rect,
+.nlm-mermaid-diagram svg .labelBkg,
+.nlm-mermaid-modal-content svg .edgeLabels rect,
+.nlm-mermaid-modal-content svg .edgeLabel rect,
+.nlm-mermaid-modal-content svg .labelBkg {
+  fill: #ffffff !important;
+  stroke: none !important;
+  opacity: 1 !important;
+}
+
+.nlm-mermaid-diagram svg text,
+.nlm-mermaid-diagram svg .nodeLabel,
+.nlm-mermaid-diagram svg .label,
+.nlm-mermaid-modal-content svg text,
+.nlm-mermaid-modal-content svg .nodeLabel,
+.nlm-mermaid-modal-content svg .label {
+  fill: #000000 !important;
+  color: #000000 !important;
+  font-family: var(--nlm-mermaid-font, 'SimSun', 'Songti SC', serif) !important;
+  line-height: 1.3 !important;
+  overflow: visible !important;
+}
+
+/* 解决多行中文在 Mermaid SVG 节点框中被下半截截断的问题 */
+.nlm-mermaid-diagram svg foreignObject,
+.nlm-mermaid-modal-content svg foreignObject {
+  overflow: visible !important;
+}
+
+.nlm-mermaid-diagram svg foreignObject div,
+.nlm-mermaid-modal-content svg foreignObject div {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1.3 !important;
+  padding: 2px 4px !important;
+  box-sizing: border-box !important;
+  word-break: break-word !important;
 }
 
 .nlm-mermaid-diagram img {
@@ -4618,6 +5222,792 @@ body.nlm-studio-expanded .nlm-source-cite-trigger {
   box-sizing: border-box;
 }
 
+/* ============================
+ * Mermaid 全屏弹窗与大图查看器
+ * ============================ */
+.nlm-mermaid-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: rgba(15, 15, 20, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  animation: nlm-panel-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nlm-mermaid-modal-container {
+  width: 96vw;
+  height: 92vh;
+  max-width: 1700px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.nlm-mermaid-modal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.nlm-mermaid-modal-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nlm-mermaid-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nlm-mermaid-modal-actions button {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nlm-mermaid-modal-actions button:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.nlm-mermaid-modal-actions button.nlm-mermaid-editor-toggle-btn.active {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #0369a1;
+  font-weight: 600;
+}
+
+.nlm-mermaid-modal-actions button.nlm-mermaid-modal-close {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #dc2626;
+}
+
+.nlm-mermaid-modal-actions button.nlm-mermaid-modal-close:hover {
+  background: #fecaca;
+  color: #b91c1c;
+}
+
+.nlm-mermaid-modal-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+  background: #f8fafc;
+}
+
+/* 左侧源码微调编辑器面板 */
+.nlm-mermaid-modal-editor-panel {
+  width: 420px;
+  flex: 0 0 420px;
+  min-width: 220px;
+  max-width: 80vw;
+  background: #ffffff;
+  border-right: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.03);
+}
+
+.nlm-mermaid-modal-editor-panel.hidden {
+  display: none;
+}
+
+/* 可拖拽分栏手柄 */
+.nlm-mermaid-resizer {
+  width: 6px;
+  flex: 0 0 6px;
+  background: #e2e8f0;
+  cursor: col-resize;
+  position: relative;
+  z-index: 15;
+  transition: background 0.15s ease;
+  user-select: none;
+}
+
+.nlm-mermaid-resizer:hover,
+.nlm-mermaid-resizer.active,
+.nlm-mermaid-modal-container.is-resizing .nlm-mermaid-resizer {
+  background: #3b82f6;
+}
+
+.nlm-mermaid-resizer::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2px;
+  height: 24px;
+  border-radius: 1px;
+  background: #94a3b8;
+  transition: background 0.15s ease;
+}
+
+.nlm-mermaid-resizer:hover::after,
+.nlm-mermaid-resizer.active::after,
+.nlm-mermaid-modal-container.is-resizing .nlm-mermaid-resizer::after {
+  background: #ffffff;
+}
+
+.nlm-mermaid-modal-editor-panel.hidden + .nlm-mermaid-resizer {
+  display: none !important;
+}
+
+.nlm-mermaid-modal-container.is-resizing {
+  user-select: none !important;
+  cursor: col-resize !important;
+}
+
+.nlm-mermaid-modal-container.is-resizing iframe,
+.nlm-mermaid-modal-container.is-resizing textarea {
+  pointer-events: none !important;
+}
+
+.nlm-mermaid-editor-header {
+  padding: 10px 14px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nlm-mermaid-editor-tip {
+  font-size: 11px;
+  font-weight: normal;
+  color: #64748b;
+}
+
+.nlm-mermaid-template-select {
+  padding: 4px 8px;
+  font-size: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #334155;
+  outline: none;
+  cursor: pointer;
+  max-width: 190px;
+}
+
+.nlm-mermaid-template-select:hover {
+  border-color: #94a3b8;
+}
+
+/* 顶部样式与排版快捷微调栏 */
+.nlm-mermaid-style-tuner {
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nlm-mermaid-style-tuner-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nlm-mermaid-style-tuner-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nlm-mermaid-style-tuner-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nlm-mermaid-style-tuner-tag {
+  font-size: 11px;
+  color: #059669;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.nlm-mermaid-formula-guide-btn {
+  font-size: 11px;
+  color: #2563eb;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 2px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.nlm-mermaid-formula-guide-btn:hover {
+  background: #dbeafe;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.nlm-mermaid-formula-guide-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+/* 公式编写指南面板 */
+.nlm-mermaid-formula-guide-panel {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  animation: nlmFadeIn 0.15s ease;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.nlm-mermaid-guide-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 8px;
+}
+
+.nlm-mermaid-guide-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nlm-mermaid-guide-close {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 2px 4px;
+  line-height: 1;
+  border-radius: 4px;
+}
+
+.nlm-mermaid-guide-close:hover {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+.nlm-mermaid-guide-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nlm-mermaid-guide-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nlm-mermaid-guide-sec-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.nlm-mermaid-guide-desc {
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.nlm-mermaid-guide-code-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  padding: 4px 8px;
+  gap: 8px;
+}
+
+.nlm-mermaid-guide-code-box code {
+  font-family: 'Fira Code', Consolas, monospace;
+  font-size: 11px;
+  color: #0369a1;
+  word-break: break-all;
+}
+
+.nlm-mermaid-copy-chip-btn {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 10.5px;
+  color: #475569;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.nlm-mermaid-copy-chip-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.nlm-mermaid-symbol-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.nlm-symbol-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 12px;
+  font-family: 'Times New Roman', SimSun, serif;
+  color: #1e293b;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.12s ease;
+}
+
+.nlm-symbol-chip:hover {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  color: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.nlm-mermaid-guide-action-bar {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed #e2e8f0;
+}
+
+.nlm-mermaid-insert-formula-sample-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  border: 1px solid #86efac;
+  color: #166534;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.nlm-mermaid-insert-formula-sample-btn:hover {
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+  border-color: #4ade80;
+}
+
+.nlm-mermaid-style-tuner-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 10px;
+}
+
+.nlm-mermaid-style-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nlm-mermaid-style-field label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nlm-mermaid-style-field select {
+  padding: 4px 6px;
+  font-size: 11.5px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1e293b;
+  outline: none;
+  cursor: pointer;
+  width: 100%;
+  box-sizing: border-box;
+  transition: all 0.15s ease;
+}
+
+.nlm-mermaid-style-field select:hover {
+  border-color: #3b82f6;
+}
+
+.nlm-mermaid-style-field select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+.nlm-mermaid-modal-textarea {
+  flex: 1;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  outline: none;
+  resize: none;
+  font-family: 'Fira Code', Consolas, 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1e293b;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.nlm-mermaid-editor-footer {
+  padding: 8px 12px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nlm-mermaid-editor-footer button {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.nlm-mermaid-editor-footer button:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.nlm-mermaid-editor-refresh-btn {
+  background: #10b981 !important;
+  border-color: #059669 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+.nlm-mermaid-editor-refresh-btn:hover {
+  background: #059669 !important;
+}
+
+.nlm-mermaid-editor-error {
+  padding: 8px 12px;
+  background: #fee2e2;
+  border-top: 1px solid #fca5a5;
+  color: #b91c1c;
+  font-size: 12px;
+}
+
+.nlm-mermaid-modal-viewport {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #f8fafc;
+  cursor: grab;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.nlm-mermaid-modal-viewport:active {
+  cursor: grabbing;
+}
+
+.nlm-mermaid-modal-content {
+  transform-origin: center center;
+  transition: transform 0.05s ease-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.nlm-mermaid-modal-content svg {
+  background: #ffffff;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+/* 文字直接原位编辑与交互悬停效果 */
+.nlm-mermaid-modal-content svg text,
+.nlm-mermaid-modal-content svg .nodeLabel,
+.nlm-mermaid-modal-content svg .edgeLabel,
+.nlm-mermaid-modal-content svg .cluster > text {
+  cursor: text !important;
+  user-select: none;
+  transition: outline 0.15s ease;
+}
+
+.nlm-mermaid-modal-content svg text:hover,
+.nlm-mermaid-modal-content svg g.node:hover > text,
+.nlm-mermaid-modal-content svg g.node:hover > .label text,
+.nlm-mermaid-modal-content svg g.edgeLabel:hover text {
+  outline: 1.5px dashed #3b82f6 !important;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* 原位浮动编辑器卡片与高对比度操作提示 */
+.nlm-mermaid-inplace-overlay {
+  position: absolute;
+  z-index: 9999;
+  pointer-events: auto;
+  animation: nlmFadeIn 0.15s ease-out;
+}
+
+.nlm-mermaid-inplace-card {
+  background: #ffffff !important;
+  border: 1px solid #94a3b8 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.25), 0 4px 12px rgba(15, 23, 42, 0.1) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+.nlm-mermaid-inplace-card-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 6px 12px !important;
+  background: #f1f5f9 !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+}
+
+.nlm-mermaid-inplace-card-title {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  color: #1e293b !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+.nlm-mermaid-inplace-card-close {
+  background: transparent !important;
+  border: none !important;
+  color: #64748b !important;
+  font-size: 13px !important;
+  cursor: pointer !important;
+  padding: 2px 5px !important;
+  line-height: 1 !important;
+  border-radius: 4px !important;
+  transition: all 0.15s ease !important;
+}
+
+.nlm-mermaid-inplace-card-close:hover {
+  color: #0f172a !important;
+  background: #e2e8f0 !important;
+}
+
+.nlm-mermaid-inplace-textarea {
+  width: 100% !important;
+  border: none !important;
+  outline: none !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  font-family: 'SimSun', 'Songti SC', serif !important;
+  font-size: 13.5px !important;
+  padding: 10px 14px !important;
+  resize: none !important;
+  box-sizing: border-box !important;
+  line-height: 1.5 !important;
+  text-align: left !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  min-height: 52px !important;
+  max-height: 180px !important;
+  overflow-y: auto !important;
+}
+
+.nlm-mermaid-inplace-textarea:focus {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+.nlm-mermaid-inplace-card-footer {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 6px 12px !important;
+  background: #f8fafc !important;
+  border-top: 1px solid #e2e8f0 !important;
+  font-size: 11px !important;
+  color: #475569 !important;
+  user-select: none !important;
+}
+
+.nlm-inplace-hint-item {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+.nlm-inplace-hint-item kbd {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 3px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+  font-family: inherit !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  color: #1e293b !important;
+  padding: 1px 5px !important;
+  line-height: 1.2 !important;
+}
+
+.nlm-mermaid-modal-tip {
+  font-size: 12px;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 12px;
+  padding: 3px 10px;
+  background: #e2e8f0;
+  border-radius: 20px;
+  border: 1px solid #cbd5e1;
+  font-weight: 500;
+}
+
+.nlm-mermaid-toast {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  z-index: 10000;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: nlm-toast-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+@keyframes nlm-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nlm-mermaid-toggle button.nlm-mermaid-preview-btn {
+  color: #60a5fa;
+  background: rgba(96, 165, 250, 0.12);
+  font-weight: 600;
+}
+
+.nlm-mermaid-toggle button.nlm-mermaid-preview-btn:hover {
+  color: #93c5fd;
+  background: rgba(96, 165, 250, 0.22);
+}
+
+.nlm-mermaid-toggle button.nlm-mermaid-code-btn {
+  color: #a78bfa;
+}
+
+.nlm-mermaid-toggle button.nlm-mermaid-code-btn:hover {
+  color: #c4b5fd;
+  background: rgba(167, 139, 250, 0.15);
+}
+
+.nlm-mermaid-toggle button.nlm-mermaid-modal-btn,
+.nlm-mermaid-toggle button.nlm-mermaid-copy-img-btn {
+  color: #9aa0a6;
+}
+
+.nlm-mermaid-toggle button.nlm-mermaid-modal-btn:hover,
+.nlm-mermaid-toggle button.nlm-mermaid-copy-img-btn:hover {
+  color: #60a5fa;
+  background: rgba(96, 165, 250, 0.15);
+}
+
 .nlm-mermaid-toggle button.nlm-mermaid-copy-btn {
   margin-left: auto;
   opacity: 0.8;
@@ -4681,6 +6071,48 @@ body.nlm-studio-expanded .nlm-source-cite-trigger {
   border: none !important;
 }
 
+/* ==========================================================================
+   来源列表多行标题自适应高度与卡片防重叠修复
+   ========================================================================== */
+single-source-container,
+.single-source-container,
+mat-list-item.single-source,
+.mat-mdc-list-item.single-source-container,
+.source-list-item,
+.source-card {
+  height: auto !important;
+  min-height: 48px !important;
+  max-height: none !important;
+  overflow: visible !important;
+  margin-bottom: 4px !important;
+}
+
+single-source-container .mat-mdc-list-item-line,
+.single-source-container .mat-mdc-list-item-line,
+.single-source-container .source-title,
+.single-source-container .source-card-content,
+.single-source-container .source-item-info,
+.single-source-container .nlm-card-clean-title,
+.single-source-container .gemini-chat-group-title {
+  height: auto !important;
+  max-height: none !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow: visible !important;
+  line-height: 1.4 !important;
+  display: inline-block !important;
+}
+
+single-source-container > div,
+.single-source-container > div,
+single-source-container .source-card,
+.single-source-container .source-card {
+  height: auto !important;
+  min-height: 44px !important;
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
+
 /* 侧边栏搜索框容器 */
 .nlm-sidebar-search-container {
   display: flex;
@@ -4694,28 +6126,35 @@ body.nlm-studio-expanded .nlm-source-cite-trigger {
 /* 搜索框输入域 */
 .nlm-sidebar-search-input {
   width: 100%;
-  height: 34px;
+  height: 36px;
   padding: 0 32px 0 12px;
   font-size: 13px;
-  color: #3c4043;
-  background-color: #f1f3f4;
-  border: 1px solid transparent;
+  color: #202124;
+  background-color: #f8fafd !important;
+  border: 1.5px solid #d0d7de !important;
   border-radius: 8px;
   outline: none;
   box-sizing: border-box;
-  transition: all 0.2s ease;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   font-family: inherit;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.nlm-sidebar-search-input:hover {
+  background-color: #ffffff !important;
+  border-color: #0969da !important;
+  box-shadow: 0 2px 6px rgba(9, 105, 218, 0.12) !important;
 }
 
 .nlm-sidebar-search-input:focus {
-  background-color: #ffffff;
-  border-color: #1a73e8;
-  box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+  background-color: #ffffff !important;
+  border-color: #1a73e8 !important;
+  box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2) !important;
 }
 
 .nlm-sidebar-search-input::placeholder {
-  color: #5f6368;
-  opacity: 0.8;
+  color: #6e7781;
+  opacity: 0.9;
 }
 
 /* 搜索框清除按钮 */
@@ -4754,75 +6193,339 @@ body.nlm-studio-expanded .nlm-source-cite-trigger {
   box-sizing: border-box;
 }
 
-/* 侧边栏平铺动作按钮 */
+/* 侧边栏平铺动作按钮 (Apple macOS 拟态胶囊风格) */
 .nlm-sidebar-action-btn {
   flex: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  height: 30px;
+  height: 28px;
   padding: 0 6px;
   font-size: 11px;
   font-weight: 500;
-  border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
-  color: #ffffff;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
-  font-family: inherit;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Google Sans', system-ui, sans-serif;
   white-space: nowrap;
+  user-select: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
-/* 批量删除按钮配色 */
+/* 批量删除按钮 (Apple 浅红磨砂质感) */
 .nlm-sidebar-btn-delete {
-  background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
-  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.2);
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  box-shadow: 0 1px 3px rgba(239, 68, 68, 0.1);
 }
 
 .nlm-sidebar-btn-delete:hover {
-  background: linear-gradient(135deg, #fca5a5 0%, #f87171 100%);
-  box-shadow: 0 4px 10px rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(239, 68, 68, 0.4);
+  box-shadow: 0 3px 8px rgba(239, 68, 68, 0.2);
   transform: translateY(-1px);
 }
 
-/* 导出清单按钮配色 */
+/* 导出清单按钮 (Apple 浅绿磨砂质感) */
 .nlm-sidebar-btn-export {
-  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
-  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.2);
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  box-shadow: 0 1px 3px rgba(16, 185, 129, 0.1);
 }
 
 .nlm-sidebar-btn-export:hover {
-  background: linear-gradient(135deg, #6ee7b7 0%, #34d399 100%);
-  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(16, 185, 129, 0.4);
+  box-shadow: 0 3px 8px rgba(16, 185, 129, 0.2);
   transform: translateY(-1px);
 }
 
-/* 合并来源按钮配色 */
+/* 合并来源按钮 (Apple 浅紫磨砂质感) */
 .nlm-sidebar-btn-merge {
-  background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
-  box-shadow: 0 2px 6px rgba(139, 92, 246, 0.2);
+  background: rgba(139, 92, 246, 0.12);
+  color: #8b5cf6;
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  box-shadow: 0 1px 3px rgba(139, 92, 246, 0.1);
 }
 
 .nlm-sidebar-btn-merge:hover {
-  background: linear-gradient(135deg, #c084fc 0%, #a78bfa 100%);
-  box-shadow: 0 4px 10px rgba(139, 92, 246, 0.35);
+  background: rgba(139, 92, 246, 0.22);
+  border-color: rgba(139, 92, 246, 0.4);
+  box-shadow: 0 3px 8px rgba(139, 92, 246, 0.2);
   transform: translateY(-1px);
 }
 
-.nlm-sidebar-action-btn:active {
-  transform: translateY(0);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+/* 打标签/重命名按钮 (Apple 浅蓝磨砂质感) */
+.nlm-sidebar-btn-tag {
+  background: rgba(59, 130, 246, 0.12);
+  color: #3b82f6;
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  box-shadow: 0 1px 3px rgba(59, 130, 246, 0.1);
 }
 
-.nlm-sidebar-action-btn svg {
-  width: 13px;
-  height: 13px;
+.nlm-sidebar-btn-tag:hover {
+  background: rgba(59, 130, 246, 0.22);
+  border-color: rgba(59, 130, 246, 0.4);
+  box-shadow: 0 3px 8px rgba(59, 130, 246, 0.2);
+  transform: translateY(-1px);
+}
+
+/* 侧边栏标签胶囊栏容器 */
+.nlm-sidebar-tag-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 6px 2px;
+  margin-top: -4px;
+  margin-bottom: 8px;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+}
+
+.nlm-sidebar-tag-bar::-webkit-scrollbar {
+  height: 3px;
+}
+
+.nlm-sidebar-tag-bar::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 3px;
+}
+
+/* 单个标签胶囊 */
+.nlm-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.05);
+  color: #5f6368;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.nlm-tag-pill:hover {
+  background: rgba(0, 0, 0, 0.08);
+  color: #202124;
+  border-color: rgba(0, 0, 0, 0.15);
+}
+
+.nlm-tag-pill.active {
+  background: #1a73e8;
+  color: #ffffff;
+  border-color: #1a73e8;
+  box-shadow: 0 1px 4px rgba(26, 115, 232, 0.3);
+}
+
+.nlm-tag-pill-count {
+  font-size: 10px;
+  opacity: 0.8;
+  padding-left: 1px;
+}
+
+.nlm-tag-pill.active .nlm-tag-pill-count {
+  color: #ffffff;
+  opacity: 0.9;
+}
+
+/* 标签弹窗内的已有标签快捷芯片 */
+.nlm-tag-chip-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  max-height: 80px;
+  overflow-y: auto;
+}
+
+.nlm-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  font-size: 11px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #9aa0a6;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.nlm-tag-chip:hover {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+/* 重命名/打标实时效果对比框 */
+.nlm-tag-preview-list {
+  max-height: 140px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.nlm-tag-preview-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+}
+
+.nlm-tag-preview-item:last-child {
+  border-bottom: none;
+}
+
+.nlm-tag-preview-old {
+  color: #9aa0a6;
+  text-decoration: line-through;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nlm-tag-preview-arrow {
+  color: #60a5fa;
+  flex-shrink: 0;
+}
+
+.nlm-tag-preview-new {
+  color: #4ade80;
+  font-weight: 500;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 顶部标签胶囊色彩圆点 */
+.nlm-tag-pill-dot {
+  width: 7px;
+  height: 7px;
+  min-width: 7px;
+  min-height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+/* 来源卡片内部的标签色彩圆点容器 (与标题严格并排在一行最前) */
+.nlm-card-tag-dots-container {
+  display: inline-flex !important;
+  align-items: center !important;
+  vertical-align: middle !important;
+  gap: 4.5px !important;
+  margin-right: 6px !important;
+  margin-bottom: 1px !important;
+  flex-shrink: 0 !important;
+  line-height: 1 !important;
+}
+
+.nlm-card-tag-dot {
+  width: 8px !important;
+  height: 8px !important;
+  min-width: 8px !important;
+  min-height: 8px !important;
+  border-radius: 50% !important;
+  display: inline-block !important;
+  flex-shrink: 0 !important;
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s ease !important;
+  cursor: pointer !important;
+}
+
+.nlm-card-tag-dot:hover {
+  transform: scale(1.4) !important;
+}
+
+/* 全局浮动气泡（挂载在 body 下，100% 杜绝父级 overflow 裁切，且颜色与指示灯完全一致） */
+.nlm-global-tag-bubble {
+  position: fixed;
+  z-index: 1000000;
+  pointer-events: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 7px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  line-height: 1.2;
+}
+
+.nlm-global-tag-bubble.nlm-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.nlm-global-tag-bubble-arrow {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid transparent;
 }
 
 /* 暗黑模式自适应适配 */
 @media (prefers-color-scheme: dark) {
+  .nlm-tag-pill {
+    background: rgba(255, 255, 255, 0.07);
+    color: #9aa0a6;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .nlm-tag-pill:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #e8eaed;
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .nlm-tag-pill.active {
+    background: #8ab4f8;
+    color: #202124;
+    border-color: #8ab4f8;
+    box-shadow: 0 1px 6px rgba(138, 180, 248, 0.4);
+  }
+
+  .nlm-tag-pill.active .nlm-tag-pill-count {
+    color: #202124;
+  }
+
+  .nlm-sidebar-tag-bar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}
   .nlm-sidebar-search-input {
     color: #e8eaed;
     background-color: rgba(255, 255, 255, 0.06);
@@ -5000,18 +6703,20 @@ body.nlm-studio-expanded .nlm-export-btn-group {
   flex-shrink: 0;
 }
 
-/* 全量加载导出按钮 (主色调强化) */
+/* 全量加载导出按钮 (主色调强化半透明) */
 .nlm-btn-export-full {
-  background: linear-gradient(135deg, #1a73e8 0%, #1557b0 100%);
+  background: rgba(26, 115, 232, 0.75);
   color: #ffffff;
-  border: none;
-  box-shadow: 0 2px 8px rgba(26, 115, 232, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 1px 4px rgba(26, 115, 232, 0.25);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .nlm-btn-export-full:hover {
-  background: linear-gradient(135deg, #1d7af2 0%, #1760c4 100%);
+  background: rgba(26, 115, 232, 0.9);
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(26, 115, 232, 0.45);
+  box-shadow: 0 3px 10px rgba(26, 115, 232, 0.4);
 }
 
 .nlm-btn-export-full:active {
@@ -5020,17 +6725,19 @@ body.nlm-studio-expanded .nlm-export-btn-group {
 
 /* 当前加载导出按钮 (浅色透明/描边优雅质感) */
 .nlm-btn-export-current {
-  background: rgba(26, 115, 232, 0.08);
+  background: rgba(255, 255, 255, 0.6);
   color: #1a73e8;
   border: 1px solid rgba(26, 115, 232, 0.35);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .nlm-btn-export-current:hover {
-  background: rgba(26, 115, 232, 0.16);
+  background: rgba(255, 255, 255, 0.85);
   border-color: rgba(26, 115, 232, 0.55);
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(26, 115, 232, 0.15);
+  box-shadow: 0 3px 8px rgba(26, 115, 232, 0.2);
 }
 
 .nlm-btn-export-current:active {
@@ -5040,13 +6747,13 @@ body.nlm-studio-expanded .nlm-export-btn-group {
 /* 深色模式适配 */
 @media (prefers-color-scheme: dark) {
   .nlm-btn-export-current {
-    background: rgba(138, 180, 248, 0.12);
+    background: rgba(35, 40, 50, 0.65);
     color: #8ab4f8;
-    border-color: rgba(138, 180, 248, 0.35);
+    border: 1px solid rgba(138, 180, 248, 0.35);
   }
   .nlm-btn-export-current:hover {
-    background: rgba(138, 180, 248, 0.22);
-    border-color: rgba(138, 180, 248, 0.6);
+    background: rgba(45, 52, 65, 0.85);
+    border-color: rgba(138, 180, 248, 0.55);
   }
 }
 
@@ -5160,4 +6867,388 @@ body.nlm-studio-expanded .nlm-export-btn-group {
   color: #e8eaed;
 }
 
+/* ==========================================================================
+   官方 AI 用量监控进度条 (置于输入框正下方，Apple 晶莹胶囊风格)
+   ========================================================================== */
 
+.nlm-usage-bar-container {
+  position: fixed;
+  z-index: 99980;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  pointer-events: auto;
+  opacity: 0.72;
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s ease;
+  max-width: 49%;
+}
+
+.nlm-usage-bar-container:hover,
+body.nlm-toolbar-awake .nlm-usage-bar-container {
+  opacity: 1 !important;
+}
+
+body.nlm-studio-expanded .nlm-usage-bar-container {
+  display: none !important;
+}
+
+body.nlm-toolbar-compact .nlm-usage-reset-text,
+body.nlm-toolbar-compact .nlm-usage-weekly-reset-text {
+  display: none !important;
+}
+
+body.nlm-toolbar-mini .nlm-usage-label,
+body.nlm-toolbar-mini .nlm-usage-weekly-label,
+body.nlm-toolbar-mini .nlm-usage-mini-track,
+body.nlm-toolbar-mini .nlm-usage-arrow {
+  display: none !important;
+}
+
+.nlm-usage-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 0 0 8px 8px;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-top: none;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Google Sans', 'Segoe UI', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: #4b5563;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nlm-usage-capsule:hover {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(0, 0, 0, 0.15);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+  color: #1f2937;
+}
+
+.nlm-usage-capsule:active {
+  transform: translateY(0);
+}
+
+.nlm-usage-pill-icon {
+  font-size: 11px;
+  color: #f59e0b;
+  line-height: 1;
+}
+
+.nlm-usage-label,
+.nlm-usage-weekly-label {
+  color: #6b7280;
+  font-weight: 500;
+  font-size: 11px;
+}
+
+.nlm-usage-value,
+.nlm-usage-weekly-value {
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 11px;
+}
+
+.nlm-usage-mini-track {
+  width: 38px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  position: relative;
+}
+
+.nlm-usage-mini-indicator,
+.nlm-usage-weekly-indicator {
+  height: 100%;
+  border-radius: 2px;
+  background: #0071e3;
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+}
+
+.nlm-usage-reset-text,
+.nlm-usage-weekly-reset-text {
+  color: #9ca3af;
+  font-size: 10px;
+}
+
+.nlm-usage-divider {
+  color: #d1d5db;
+  font-weight: 400;
+  margin: 0 1px;
+}
+
+.nlm-usage-arrow {
+  font-size: 12px;
+  line-height: 1;
+  color: #9ca3af;
+  margin-left: -1px;
+  transition: transform 0.15s ease;
+}
+
+.nlm-usage-capsule:hover .nlm-usage-arrow {
+  transform: translateX(2px);
+  color: #0071e3;
+}
+
+/* 暗色模式适配 */
+@media (prefers-color-scheme: dark) {
+  .nlm-usage-capsule {
+    background: rgba(32, 33, 36, 0.75);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #9aa0a6;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+  }
+  .nlm-usage-capsule:hover {
+    background: rgba(45, 47, 51, 0.9);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #f3f4f6;
+  }
+  .nlm-usage-label,
+  .nlm-usage-weekly-label {
+    color: #9aa0a6;
+  }
+  .nlm-usage-value,
+  .nlm-usage-weekly-value {
+    color: #f3f4f6;
+  }
+  .nlm-usage-mini-track {
+    background: rgba(255, 255, 255, 0.15);
+  }
+  .nlm-usage-reset-text,
+  .nlm-usage-weekly-reset-text {
+    color: #6b7280;
+  }
+  .nlm-usage-divider {
+    color: #4b5563;
+  }
+  .nlm-usage-arrow {
+    color: #6b7280;
+  }
+  .nlm-usage-capsule:hover .nlm-usage-arrow {
+    color: #3b82f6;
+  }
+}
+
+/* ==========================================================================
+   长回答提问吸顶预览条 (Pinned Question Preview)
+   在阅读长回答向上滚动时吸附在视窗正顶部，保留提问开头2~3行，点击平滑回顶
+   ========================================================================== */
+
+.nlm-pinned-question-bar {
+  position: fixed;
+  z-index: 99970;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  box-sizing: border-box;
+  border-radius: 0 0 12px 12px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-top: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  user-select: none;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease, box-shadow 0.2s ease;
+  pointer-events: auto;
+}
+
+.nlm-pinned-question-bar.nlm-pinned-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.nlm-pinned-question-bar:hover {
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  border-color: rgba(0, 0, 0, 0.14);
+}
+
+.nlm-pinned-question-bar:active {
+  transform: translateY(1px);
+}
+
+.nlm-pinned-question-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(102, 126, 234, 0.12);
+  color: #4f46e5;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nlm-pinned-icon {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.nlm-pinned-question-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.nlm-pinned-question-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Google Sans', 'Segoe UI', system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #374151;
+  word-break: break-word;
+}
+
+.nlm-pinned-question-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.04);
+  color: #6b7280;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.nlm-pinned-question-bar:hover .nlm-pinned-question-action {
+  background: rgba(79, 70, 229, 0.1);
+  color: #4f46e5;
+}
+
+.nlm-pinned-arrow-icon {
+  transition: transform 0.2s ease;
+}
+
+.nlm-pinned-question-bar:hover .nlm-pinned-arrow-icon {
+  transform: translateY(-2px);
+}
+
+/* 暗色模式适配 */
+@media (prefers-color-scheme: dark) {
+  .nlm-pinned-question-bar {
+    background: rgba(30, 31, 35, 0.92);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  }
+  .nlm-pinned-question-bar:hover {
+    background: rgba(40, 42, 48, 0.98);
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+  }
+  .nlm-pinned-question-badge {
+    background: rgba(129, 140, 248, 0.18);
+    color: #a5b4fc;
+  }
+  .nlm-pinned-question-text {
+    color: #e5e7eb;
+  }
+  .nlm-pinned-question-action {
+    background: rgba(255, 255, 255, 0.06);
+    color: #9ca3af;
+  }
+  .nlm-pinned-question-bar:hover .nlm-pinned-question-action {
+    background: rgba(129, 140, 248, 0.2);
+    color: #c7d2fe;
+  }
+}
+
+/* ==========================================================================
+   版本更新公告弹窗样式 (v1.8.9 升级提示)
+   ========================================================================== */
+
+.nlm-update-notice-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1000000 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(0, 0, 0, 0.4) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  animation: nlmFadeIn 0.2s ease-out;
+}
+
+.nlm-update-modal {
+  width: 500px !important;
+  max-width: 92vw !important;
+  max-height: 85vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35) !important;
+}
+
+.nlm-update-modal .nlm-modal-header {
+  padding: 18px 24px 14px !important;
+  flex-shrink: 0 !important;
+}
+
+.nlm-update-modal .nlm-modal-body {
+  padding: 8px 24px 24px !important;
+  overflow-y: auto !important;
+  flex: 1 !important;
+}
+
+.nlm-update-modal .nlm-feature-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.02);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  transition: background 0.15s ease;
+}
+
+.nlm-update-modal .nlm-feature-item:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.nlm-update-modal .nlm-update-feature-title {
+  color: #1f2937;
+  font-weight: 600;
+}
+
+.nlm-update-modal .nlm-update-feature-desc {
+  color: #6b7280;
+  margin: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-update-modal .nlm-feature-item {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+  .nlm-update-modal .nlm-feature-item:hover {
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .nlm-update-modal .nlm-update-feature-title {
+    color: #f3f4f6;
+  }
+  .nlm-update-modal .nlm-update-feature-desc {
+    color: #9ca3af;
+  }
+}

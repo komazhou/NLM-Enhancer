@@ -20,6 +20,21 @@
   "featureQuoteReplyDesc": {
     "message": "Mostrar un botón de cita cuando se selecciona texto"
   },
+  "quoteReplyFormat": {
+    "message": "Formato de cita"
+  },
+  "quoteFormatCodeBlock": {
+    "message": "Bloque de código (```) [Por defecto]"
+  },
+  "quoteFormatMarkdown": {
+    "message": "Cita Markdown (>)"
+  },
+  "quoteFormatCorner": {
+    "message": "Corchetes angulares (「」)"
+  },
+  "quoteFormatQuotes": {
+    "message": "Comillas dobles (“”)"
+  },
   "featureFormulaCopy": {
     "message": "Copiar fórmula al hacer clic"
   },
@@ -501,22 +516,34 @@
     }
   },
   "updateFeature1": {
-    "message": "Barra de Navegación Compacta en el Chat"
+    "message": "Salud de Conversación y Barra de Uso AI"
   },
   "updateFeature1Desc": {
-    "message": "Añadida barra 3 en 1 en el borde derecho: [Inicio y Carga] precarga todo el historial; [Buscar Conversación] búsqueda completa de preguntas y respuestas; [Final] desplazamiento suave a lo último."
+    "message": "Diseño simétrico debajo del campo de entrada con reducción anticolisión adaptable; carga completa del historial, guardado en fuentes y copia de seguridad local segura."
   },
   "updateFeature2": {
-    "message": "Exportación Completa y Apertura Instantánea"
+    "message": "Fijación de Pregunta y Salto Suave"
   },
   "updateFeature2Desc": {
-    "message": "Nuevos botones duales de exportación con máquina de estado inteligente: una vez cargado, la exportación y búsqueda se abren al instante. Título con prefijo (GNB Chat)."
+    "message": "Al desplazarse por respuestas largas, las preguntas se fijan automáticamente en la parte superior de la vista. Haz clic para regresar suavemente a la tarjeta de preguntas y respuestas."
   },
   "updateFeature3": {
-    "message": "Disparador # en Bóveda de Prompts y UI Compacta"
+    "message": "Vista Previa de Mermaid y Edición en el Lugar"
   },
   "updateFeature3Desc": {
-    "message": "Escribe # (o /, $, !) en el chat para autocompletar e insertar prompts; diseño de la bóveda de prompts optimizado, limpio y 50% más compacto."
+    "message": "Líneas en blanco y negro estándar de patentes y renderizado estilo Visio, doble clic en el texto para editar directamente (sin código), recorte automático y exportación HD."
+  },
+  "updateFeature4": {
+    "message": "Renombrado de Fuentes, Multietiquetas y Limpieza de Duplicados"
+  },
+  "updateFeature4Desc": {
+    "message": "Gestión multietiqueta con nombres limpios; modos de prefijo/sufijo/reemplazo/numeración y escaneo profundo de similitud para eliminar fuentes duplicadas."
+  },
+  "updateFeature5": {
+    "message": "Protección de Borradores y Atajos Personalizados"
+  },
+  "updateFeature5Desc": {
+    "message": "Guardado automático de borradores de entrada y restauración al recargar; soporte para Ctrl+Enter para enviar y prevención de desplazamiento forzado durante la generación de AI."
   },
   "updateBtn": {
     "message": "Entendido"
@@ -631,11 +658,26 @@
   "footerText": {
     "message": "Hecho con ❤️ para NotebookLM"
   },
+  "btnMermaidPreview": {
+    "message": "📊 Previsualizar diagrama"
+  },
   "btnMermaidDiagram": {
     "message": "Ver diagrama"
   },
   "btnMermaidCode": {
     "message": "Ver código"
+  },
+  "btnMermaidModal": {
+    "message": "🔍 Zoom en ventana"
+  },
+  "btnMermaidFit": {
+    "message": "🎯 Ajustar a la ventana"
+  },
+  "btnMermaidCopyImg": {
+    "message": "📷 Copiar imagen"
+  },
+  "btnMermaidCopyCode": {
+    "message": "📋 Copiar código"
   },
   "featureBatchDelete": {
     "message": "Gestor de Fuentes"
@@ -897,6 +939,27 @@
   },
   "sourceCitationTriggerNone": {
     "message": "Desactivar"
+  },
+  "sourceCitationQuoteFormat": {
+    "message": "Formato de comillas"
+  },
+  "sourceCitationQuoteLabel": {
+    "message": "Formato:"
+  },
+  "sourceCitationQuoteBook": {
+    "message": "《Comillas de libro》 [Por defecto]"
+  },
+  "sourceCitationQuoteDouble": {
+    "message": "\"Comillas inglesas\""
+  },
+  "sourceCitationQuoteCnDouble": {
+    "message": "“Comillas dobles”"
+  },
+  "sourceCitationQuoteCorner": {
+    "message": "「Corchetes angulares」"
+  },
+  "sourceCitationQuoteNone": {
+    "message": "Ninguno (sin comillas)"
   },
   "btnAddSource": {
     "message": "Añadir a fuentes"

@@ -9,6 +9,11 @@ window.NLM = NLM;
 NLM.QuoteReply = (() => {
   const LOG = '[NLM Enhancer QuoteReply]';
 
+  // Iframe 安全门
+  if (window.self !== window.top) {
+    return { init() {}, destroy() {} };
+  }
+
   // 引用图标 SVG
   const QUOTE_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"></path><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"></path></svg>`;
   // 收藏图标 SVG
@@ -22,6 +27,26 @@ NLM.QuoteReply = (() => {
   let scrollRafId = null;
   let debounceTimer = null;
   let lastMousePos = null;
+  let quoteFormatConfig = 'codeblock'; // 'codeblock' | 'markdown' | 'corner' | 'quotes'
+  let storageListener = null;
+
+  /**
+   * 根据配置的引用格式将文本转换为对应格式
+   */
+  function formatQuoteText(text) {
+    if (!text) return '';
+    switch (quoteFormatConfig) {
+      case 'markdown':
+        return text.split('\n').map(line => `> ${line}`).join('\n');
+      case 'corner':
+        return `「${text}」`;
+      case 'quotes':
+        return `“${text}”`;
+      case 'codeblock':
+      default:
+        return `\`\`\`\n${text}\n\`\`\``;
+    }
+  }
 
   function createButton() {
     if (quoteBtn) return;
@@ -243,15 +268,12 @@ NLM.QuoteReply = (() => {
       return;
     }
 
-    // 使用明确的中文引用标识和直角引号，避免 > 被编辑器吞噬
-    const quoteBody = NLM.i18n.get('quotePrefix') + selectedText
-      .split('\n')
-      .map((line) => `${NLM.i18n.get('quoteLineWrapOpen')}${line}${NLM.i18n.get('quoteLineWrapClose')}`)
-      .join('\n');
+    // 根据用户配置生成纯净引用内容（默认代码块，不添加任何“【引用内容】”等多余文字注释）
+    const quoteBody = formatQuoteText(selectedText);
 
-    // 插入引用到输入框
+    // 插入引用到输入框，严格控制单换行（末尾只追加单个换行符，且输入框内已有内容时仅单个换行衔接，杜绝双换行）
     setTimeout(() => {
-      NLM.DOM.appendToInput(input, quoteBody + '\n\n');
+      NLM.DOM.appendToInput(input, quoteBody + '\n', '\n');
       input.focus();
     }, 150);
 
@@ -361,8 +383,20 @@ NLM.QuoteReply = (() => {
   }
 
   // === 公开 API ===
-  function init() {
+  async function init() {
     createButton();
+    try {
+      const savedFormat = await NLM.Storage.get('quoteReplyFormat');
+      if (savedFormat) quoteFormatConfig = savedFormat;
+    } catch {}
+
+    storageListener = (changes, area) => {
+      if (changes.quoteReplyFormat) {
+        quoteFormatConfig = changes.quoteReplyFormat.newValue || 'codeblock';
+      }
+    };
+    NLM.Storage.onChange(storageListener);
+
     document.addEventListener('mouseup', onMouseUp);
     document.addEventListener('keyup', onKeyUp);
     console.log(LOG, '已启动');
@@ -371,6 +405,10 @@ NLM.QuoteReply = (() => {
   function destroy() {
     hideButton();
     if (debounceTimer) clearTimeout(debounceTimer);
+    if (storageListener) {
+      NLM.Storage.offChange(storageListener);
+      storageListener = null;
+    }
     document.removeEventListener('mouseup', onMouseUp);
     document.removeEventListener('keyup', onKeyUp);
     if (quoteBtn) quoteBtn.remove();

@@ -9,6 +9,20 @@ window.NLM = NLM;
 
 NLM.FormulaCopy = (() => {
   const LOG = '[NLM Enhancer FormulaCopy]';
+
+  // Iframe 安全门
+  if (window.self !== window.top) {
+    return { 
+      init() {}, 
+      destroy() {}, 
+      handleCopyFromElement() {}, 
+      extractLatex() { return ''; }, 
+      replaceFormulasWithLatex() {}, 
+      convertMathmlToLatex() { return ''; }, 
+      extractVisibleMathText() { return ''; } 
+    };
+  }
+
   let currentFormat = 'latex';
   let isInitialized = false;
 
@@ -585,6 +599,15 @@ NLM.FormulaCopy = (() => {
     // 满足用户偏好：使用 \varepsilon 代替 \epsilon
     raw = raw.replace(/\\epsilon\b/g, '\\varepsilon ');
 
+    // MathType 兼容增强：将 \boldsymbol 转换为 \mathbf
+    raw = raw.replace(/\\boldsymbol\{([^}]+)\}/g, '\\mathbf{$1}');
+    raw = raw.replace(/\\boldsymbol\s*([a-zA-Z0-9\\]+)/g, '\\mathbf{$1}');
+
+    // 规范化求和/乘积/极限的上下标：添加 \limits
+    raw = raw.replace(/\\sum(?!\s*\\limits)(_\S+|\^|\s*_)/g, '\\sum\\limits$1');
+    raw = raw.replace(/\\prod(?!\s*\\limits)(_\S+|\^|\s*_)/g, '\\prod\\limits$1');
+    raw = raw.replace(/\\lim(?!\s*\\limits)(_\S+|\^|\s*_)/g, '\\lim\\limits$1');
+
     if (!raw) return { text: '', html: '' };
 
     const result = { text: '', html: '' };
@@ -762,10 +785,6 @@ NLM.FormulaCopy = (() => {
       .replace(/[ \t]+\n/g, '\n')
       .replace(/\n[ \t]+/g, '\n')
       .replace(/\n{3,}/g, '\n\n')
-      .replace(/\s*\$\s*/g, ' $')
-      .replace(/\$\s+/g, '$')
-      .replace(/\s+\$/g, '$')
-      .replace(/\$ \$/g, '$$')
       .trim();
   }
 
@@ -1110,6 +1129,15 @@ NLM.FormulaV2 = (() => {
       // 满足用户偏好：使用 \varepsilon 代替 \epsilon
       clean = clean.replace(/\\epsilon\b/g, '\\varepsilon ');
 
+      // MathType 兼容增强：将 \boldsymbol 转换为 MathType 完美识别的 \mathbf
+      clean = clean.replace(/\\boldsymbol\{([^}]+)\}/g, '\\mathbf{$1}');
+      clean = clean.replace(/\\boldsymbol\s*([a-zA-Z0-9\\]+)/g, '\\mathbf{$1}');
+
+      // 规范化求和/乘积/极限的上下标：添加 \limits 确保在 Word 和 MathType 中正确上下堆叠
+      clean = clean.replace(/\\sum(?!\s*\\limits)(_\S+|\^|\s*_)/g, '\\sum\\limits$1');
+      clean = clean.replace(/\\prod(?!\s*\\limits)(_\S+|\^|\s*_)/g, '\\prod\\limits$1');
+      clean = clean.replace(/\\lim(?!\s*\\limits)(_\S+|\^|\s*_)/g, '\\lim\\limits$1');
+
       // 修复 Unicode 撇号等常见语法错误
       clean = clean.replace(/[′’]/g, "'").replace(/\^{'}/g, "'");
 
@@ -1117,9 +1145,15 @@ NLM.FormulaV2 = (() => {
       clean = clean.replace(/\^\{\^\{(['′]+)\}\}/g, "$1").replace(/\^\{(['′]+)\}/g, "$1");
       clean = clean.replace(/([a-zA-Z])\^\{?(['′]+)\}?/g, "$1$2"); 
       
-      // 修复全角/Unicode绝对值符号，并尝试将其标准化为 \left| \right| 以获得更好的 MathML 渲染
-      clean = clean.replace(/[∣|｜｜]([^∣|｜｜\n]+)[∣|｜｜]/g, "\\left| $1 \\right|");
-      clean = clean.replace(/∣/g, '|').replace(/\u2223/g, '|').replace(/‖/g, '\\|');
+      // 保护与标准化范数双竖线（Unicode ‖ 转 \|）
+      clean = clean.replace(/‖/g, '\\|');
+      clean = clean.replace(/\\\|([^\|\n]+)\\\|_\{([^}]+)\}\^\{([^}]+)\}/g, "{\\left\\\\| $1 \\right\\\\|}_{$2}^{$3}");
+      clean = clean.replace(/\\\|([^\|\n]+)\\\|_\{([^}]+)\}/g, "{\\left\\\\| $1 \\right\\\\|}_{$2}");
+      clean = clean.replace(/\\\|([^\|\n]+)\\\|\^\{([^}]+)\}/g, "{\\left\\\\| $1 \\right\\\\|}^{$2}");
+      
+      // 仅对单绝对值符号进行标准化（避免误触双竖线）
+      clean = clean.replace(/(?<!\\)\|([^\|\n]+)(?<!\\)\|/g, "\\left| $1 \\right|");
+      clean = clean.replace(/[∣｜]([^∣｜\n]+)[∣｜]/g, "\\left| $1 \\right|");
       return clean || null;
     }
   };

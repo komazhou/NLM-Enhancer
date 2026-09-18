@@ -8,6 +8,12 @@ window.NLM = NLM;
 
 NLM.PreventScroll = (() => {
   const LOG = '[NLM Enhancer PreventScroll]';
+
+  // Iframe 安全门
+  if (window.self !== window.top) {
+    return { init() {}, destroy() {} };
+  }
+
   let isEnabled = false;
   let userHasScrolledUp = false;
   let isAIGenerating = false;

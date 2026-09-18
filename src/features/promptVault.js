@@ -9,6 +9,11 @@ window.NLM = NLM;
 NLM.PromptVault = (() => {
   const LOG = '[NLM Enhancer PromptVault]';
 
+  // Iframe 安全门
+  if (window.self !== window.top) {
+    return { init() {}, destroy() {}, closePanel() {}, closeAutocompleteDropdown() {} };
+  }
+
   function getBuiltinPrompts() {
     return [
       { id: 'b1', title: NLM.i18n.get('builtinPrompt1Title'), text: NLM.i18n.get('builtinPrompt1Text'), tags: ['📊'], isBuiltin: true },
@@ -30,11 +35,8 @@ NLM.PromptVault = (() => {
   let panelSize = { width: 380, height: 500 };
   let triggerCharConfig = 'hash'; // 'hash' | 'slash' | 'dollar' | 'exclam' | 'none'
 
-  // === 提示词快捷先导联想下拉相关私有变量 ===
-  let autocompleteDropdown = null;
-  let activeAutocompleteIndex = 0;
-  let filteredAutocompletePrompts = [];
-  let currentTriggerInfo = null;
+  // === 提示词快捷先导联想下拉通用实例 ===
+  let autocompleteInstance = null;
 
   async function loadData() {
     try {
@@ -85,10 +87,14 @@ NLM.PromptVault = (() => {
     triggerBtn = document.createElement('button');
     triggerBtn.className = 'nlm-prompt-trigger';
     triggerBtn.innerHTML = `⚡<span class="nlm-trigger-label">${NLM.i18n.get('promptVaultTitle')}</span>`;
-    triggerBtn.title = NLM.i18n.get('promptVaultTooltip') || '快捷提示词库（可在输入框内输入 # 快捷唤起并模糊匹配）';
+    triggerBtn.title = NLM.i18n.get('promptVaultTooltip') || '快捷提示词（可在输入框内输入 # 快捷唤起并模糊匹配）';
     triggerBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePanel(); });
     document.body.appendChild(triggerBtn);
   }
+
+  let lastLeft = -1;
+  let lastTop = -1;
+  let lastDisplay = '';
 
   function updateBtnPosition() {
     if (triggerBtn) {
@@ -96,14 +102,18 @@ NLM.PromptVault = (() => {
       if (container) {
         const rect = container.getBoundingClientRect();
         if (rect.width > 0 && rect.top > 0) {
-          triggerBtn.style.display = '';
-          triggerBtn.style.left = `${rect.left}px`;
-          triggerBtn.style.top = `${rect.top - triggerBtn.offsetHeight}px`;
-        } else {
+          const left = Math.round(rect.left);
+          const top = Math.round(rect.top - triggerBtn.offsetHeight);
+          if (lastDisplay !== '') { triggerBtn.style.display = ''; lastDisplay = ''; }
+          if (lastLeft !== left) { triggerBtn.style.left = `${left}px`; lastLeft = left; }
+          if (lastTop !== top) { triggerBtn.style.top = `${top}px`; lastTop = top; }
+        } else if (lastDisplay !== 'none') {
           triggerBtn.style.display = 'none';
+          lastDisplay = 'none';
         }
-      } else {
+      } else if (lastDisplay !== 'none') {
         triggerBtn.style.display = 'none';
+        lastDisplay = 'none';
       }
     }
     posTimer = requestAnimationFrame(updateBtnPosition);
@@ -113,9 +123,7 @@ NLM.PromptVault = (() => {
 
   function openPanel() {
     if (panel) return;
-    if (NLM.QuestionHistory && NLM.QuestionHistory.closePanel) NLM.QuestionHistory.closePanel();
-    if (NLM.SourceCitation && NLM.SourceCitation.closePanel) NLM.SourceCitation.closePanel();
-    if (NLM.StashCart && NLM.StashCart.closeCartPanel) NLM.StashCart.closeCartPanel();
+    NLM.PanelManager?.activate('promptVault');
 
     panel = document.createElement('div');
     panel.className = `nlm-prompt-panel nlm-view-${viewMode}`;
@@ -210,43 +218,22 @@ NLM.PromptVault = (() => {
   }
 
   function setupResizeHandler() {
-    const handle = panel.querySelector('.nlm-resize-handle-tr');
-    let isResizing = false;
-    let startX, startY, startWidth, startHeight;
-
-    handle.addEventListener('mousedown', (e) => {
-      isResizing = true;
-      startX = e.clientX; startY = e.clientY;
-      startWidth = panel.offsetWidth; startHeight = panel.offsetHeight;
-      document.addEventListener('mousemove', handleMouseMove);
-      document.addEventListener('mouseup', handleMouseUp);
-      e.preventDefault();
-    });
-
-    function handleMouseMove(e) {
-      if (!isResizing) return;
-      const dx = e.clientX - startX;
-      const dy = startY - e.clientY;
-      const newWidth = Math.max(300, startWidth + dx);
-      const newHeight = Math.max(360, startHeight + dy);
-      panel.style.width = `${newWidth}px`;
-      panel.style.height = `${newHeight}px`;
-      panelSize = { width: newWidth, height: newHeight };
-    }
-
-    function handleMouseUp() {
-      if (isResizing) {
-        isResizing = false; saveData();
-        document.removeEventListener('mousemove', handleMouseMove);
-        document.removeEventListener('mouseup', handleMouseUp);
+    NLM.DOM.makeResizable(panel, {
+      handleSelector: '.nlm-resize-handle-tr',
+      minWidth: 300,
+      minHeight: 360,
+      onResizeEnd: ({ width, height }) => {
+        panelSize = { width, height };
+        saveData();
       }
-    }
+    });
   }
 
   function closePanel() {
     if (panel) panel.remove();
     panel = null;
     document.removeEventListener('click', handleOutsideClick);
+    NLM.PanelManager?.deactivate('promptVault');
   }
 
   function handleOutsideClick(e) {
@@ -442,6 +429,10 @@ NLM.PromptVault = (() => {
   // # / $ ! 提示词快速先导联想输入模块
   // ==========================================
 
+  // ==========================================
+  // # / $ ! 提示词快速先导联想输入模块 (复用 NLM.ChatAutocomplete)
+  // ==========================================
+
   function getExpectedTriggerChar() {
     const map = {
       hash: '#',
@@ -452,227 +443,68 @@ NLM.PromptVault = (() => {
     return map[triggerCharConfig] || null;
   }
 
-  function getTriggerInfo(input) {
-    if (triggerCharConfig === 'none') return null;
-    const targetChar = getExpectedTriggerChar();
-    if (!targetChar) return null;
-
-    let text = '';
-    let cursor = 0;
-
-    if (input instanceof HTMLTextAreaElement || input instanceof HTMLInputElement) {
-      cursor = input.selectionStart || 0;
-      text = input.value.substring(0, cursor);
-    } else {
-      // contenteditable
-      const sel = window.getSelection();
-      if (!sel.rangeCount) return null;
-      const range = sel.getRangeAt(0);
-      const textNode = range.startContainer;
-      
-      if (input.contains(textNode) && textNode.nodeType === Node.TEXT_NODE) {
-        text = textNode.textContent.substring(0, range.startOffset);
-        cursor = range.startOffset;
-      } else {
-        return null;
-      }
-    }
-
-    const index = text.lastIndexOf(targetChar);
-    if (index === -1) return null;
-
-    // 前置字符判定：如果斜杠前面是字母/数字则避开误触
-    if (index > 0 && targetChar === '/') {
-      const prevChar = text.charAt(index - 1);
-      if (/[a-zA-Z0-9]/.test(prevChar)) return null;
-    }
-
-    const query = text.substring(index + 1);
-    // 如果查询词中有空格或换行，视为退出
-    if (/[\s\n]/.test(query)) return null;
-
-    return { trigger: targetChar, query, index };
-  }
-
-  function isChatInput(el) {
-    if (!el) return false;
-    const input = NLM.DOM.findChatInput();
-    return el === input || (input && input.contains(el));
-  }
-
-  function handleInput(e) {
-    const input = e.target;
-    if (!isChatInput(input)) {
-      closeAutocompleteDropdown();
-      return;
-    }
-
-    if (triggerCharConfig === 'none') {
-      closeAutocompleteDropdown();
-      return;
-    }
-
-    const triggerInfo = getTriggerInfo(input);
-    if (!triggerInfo) {
-      closeAutocompleteDropdown();
-      return;
-    }
-
-    // 互斥：关闭来源引用的联想菜单
-    if (NLM.SourceCitation && typeof NLM.SourceCitation.closeAutocompleteDropdown === 'function') {
-      NLM.SourceCitation.closeAutocompleteDropdown();
-    }
-
-    currentTriggerInfo = triggerInfo;
-    triggerAutocomplete(input, triggerInfo);
-  }
-
-  function triggerAutocomplete(input, triggerInfo) {
-    const q = triggerInfo.query.toLowerCase();
-    const builtinPrompts = getBuiltinPrompts();
-    const allPrompts = [...builtinPrompts, ...userPrompts].map(p => ({ ...p, isPinned: pinnedIds.includes(p.id) }));
-
-    filteredAutocompletePrompts = allPrompts.filter(p => 
-      p.title.toLowerCase().includes(q) || 
-      p.text.toLowerCase().includes(q) || 
-      (p.tags && p.tags.some(t => t.toLowerCase().includes(q)))
-    );
-
-    filteredAutocompletePrompts.sort((a, b) => {
-      if (a.isPinned !== b.isPinned) return b.isPinned ? 1 : -1;
-      return (b.updatedAt || 0) - (a.updatedAt || 0);
-    });
-
-    if (filteredAutocompletePrompts.length === 0) {
-      renderAutocompleteDropdown(input, `<div class="nlm-autocomplete-empty">${NLM.i18n.get('promptVaultEmpty') || '未匹配到提示词'}</div>`);
-      return;
-    }
-
-    activeAutocompleteIndex = 0;
-    const listHtml = filteredAutocompletePrompts.map((p, index) => {
-      const activeClass = index === 0 ? 'active' : '';
-      const previewText = p.text.substring(0, 50) + (p.text.length > 50 ? '...' : '');
-
-      return `
-        <div class="nlm-autocomplete-item ${activeClass}" data-index="${index}">
-          <span class="autocomplete-icon">⚡</span>
-          <div class="autocomplete-item-content">
-            <div class="autocomplete-title">${escapeHtml(p.title)}</div>
-            <div class="autocomplete-preview">${escapeHtml(previewText)}</div>
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    const footerHtml = `
-      <div class="nlm-autocomplete-footer">
-        ${NLM.i18n.get('promptVaultAutocompleteFooter') || '按 ↑↓ 切换，Enter/Tab 确认，Esc 取消'}
-      </div>
-    `;
-
-    renderAutocompleteDropdown(input, listHtml + footerHtml);
-  }
-
-  function escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = str || '';
-    return div.innerHTML;
-  }
-
-  function renderAutocompleteDropdown(input, htmlContent) {
-    if (!autocompleteDropdown) {
-      autocompleteDropdown = document.createElement('div');
-      autocompleteDropdown.className = 'nlm-autocomplete-dropdown nlm-prompt-autocomplete-dropdown';
-      document.body.appendChild(autocompleteDropdown);
-
-      setTimeout(() => {
-        document.addEventListener('click', handleOutsideAutocompleteClick);
-      }, 50);
-    }
-
-    autocompleteDropdown.innerHTML = htmlContent;
-
-    const container = NLM.DOM.findChatInputContainer();
-    if (container) {
-      const rect = container.getBoundingClientRect();
-      autocompleteDropdown.style.left = `${rect.left}px`;
-      autocompleteDropdown.style.bottom = `${window.innerHeight - rect.top + 8}px`;
-      autocompleteDropdown.style.width = `${Math.min(380, rect.width)}px`;
-    }
-
-    autocompleteDropdown.querySelectorAll('.nlm-autocomplete-item').forEach(item => {
-      item.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const index = parseInt(item.dataset.index);
-        const selected = filteredAutocompletePrompts[index];
-        if (selected && currentTriggerInfo) {
-          applySelection(input, selected.text, currentTriggerInfo);
+  function initAutocomplete() {
+    autocompleteInstance = NLM.ChatAutocomplete.createInstance({
+      id: 'promptVault',
+      getTriggers: () => {
+        if (triggerCharConfig === 'none') return [];
+        const ch = getExpectedTriggerChar();
+        return ch ? [ch] : [];
+      },
+      validatePrecedingChar: (prevChar, trigger) => {
+        if (trigger === '/') {
+          return !/[a-zA-Z0-9]/.test(prevChar);
         }
-      });
-      item.addEventListener('mouseenter', () => {
-        const index = parseInt(item.dataset.index);
-        activeAutocompleteIndex = index;
-        updateActiveAutocompleteItem();
-      });
-    });
-  }
+        return true;
+      },
+      fetchItems: async (trigger, query) => {
+        const q = (query || '').toLowerCase();
+        const builtinPrompts = getBuiltinPrompts();
+        const allPrompts = [...builtinPrompts, ...userPrompts].map(p => ({ ...p, isPinned: pinnedIds.includes(p.id) }));
 
-  function updateActiveAutocompleteItem() {
-    if (!autocompleteDropdown) return;
-    autocompleteDropdown.querySelectorAll('.nlm-autocomplete-item').forEach((item, index) => {
-      if (index === activeAutocompleteIndex) {
-        item.classList.add('active');
-        item.scrollIntoView({ block: 'nearest' });
-      } else {
-        item.classList.remove('active');
+        const filtered = allPrompts.filter(p => 
+          p.title.toLowerCase().includes(q) || 
+          p.text.toLowerCase().includes(q) || 
+          (p.tags && p.tags.some(t => t.toLowerCase().includes(q)))
+        );
+
+        filtered.sort((a, b) => {
+          if (a.isPinned !== b.isPinned) return b.isPinned ? 1 : -1;
+          return (b.updatedAt || 0) - (a.updatedAt || 0);
+        });
+        return filtered;
+      },
+      renderItem: (p, index, isActive) => {
+        const activeClass = isActive ? 'active' : '';
+        const previewText = p.text.substring(0, 50) + (p.text.length > 50 ? '...' : '');
+
+        return `
+          <div class="nlm-autocomplete-item ${activeClass}" data-index="${index}">
+            <span class="autocomplete-icon">⚡</span>
+            <div class="autocomplete-item-content">
+              <div class="autocomplete-title">${NLM.DOM.escapeHtml(p.title)}</div>
+              <div class="autocomplete-preview">${NLM.DOM.escapeHtml(previewText)}</div>
+            </div>
+          </div>
+        `;
+      },
+      emptyHtml: `<div class="nlm-autocomplete-empty">${NLM.i18n.get('promptVaultEmpty') || '未匹配到提示词'}</div>`,
+      footerHtml: `
+        <div class="nlm-autocomplete-footer">
+          ${NLM.i18n.get('promptVaultAutocompleteFooter') || '按 ↑↓ 切换，Enter/Tab 确认，Esc 取消'}
+        </div>
+      `,
+      onSelect: (input, selected, triggerInfo) => {
+        applySelection(input, selected.text, triggerInfo);
       }
     });
+
+    autocompleteInstance.attach();
   }
 
   function closeAutocompleteDropdown() {
-    if (autocompleteDropdown) {
-      autocompleteDropdown.remove();
-      autocompleteDropdown = null;
-    }
-    document.removeEventListener('click', handleOutsideAutocompleteClick);
-    currentTriggerInfo = null;
-    filteredAutocompletePrompts = [];
-  }
-
-  function handleOutsideAutocompleteClick(e) {
-    if (autocompleteDropdown && !autocompleteDropdown.contains(e.target)) {
-      closeAutocompleteDropdown();
-    }
-  }
-
-  function handleKeydown(e) {
-    const input = e.target;
-    if (!isChatInput(input) || !autocompleteDropdown) return;
-
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      if (filteredAutocompletePrompts.length > 0) {
-        activeAutocompleteIndex = (activeAutocompleteIndex + 1) % filteredAutocompletePrompts.length;
-        updateActiveAutocompleteItem();
-      }
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (filteredAutocompletePrompts.length > 0) {
-        activeAutocompleteIndex = (activeAutocompleteIndex - 1 + filteredAutocompletePrompts.length) % filteredAutocompletePrompts.length;
-        updateActiveAutocompleteItem();
-      }
-    } else if (e.key === 'Enter' || e.key === 'Tab') {
-      if (filteredAutocompletePrompts.length > 0) {
-        e.preventDefault();
-        e.stopPropagation();
-        const selected = filteredAutocompletePrompts[activeAutocompleteIndex];
-        if (selected && currentTriggerInfo) {
-          applySelection(input, selected.text, currentTriggerInfo);
-        }
-      }
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      closeAutocompleteDropdown();
+    if (autocompleteInstance) {
+      autocompleteInstance.close();
     }
   }
 
@@ -692,6 +524,7 @@ NLM.PromptVault = (() => {
       input.dispatchEvent(new Event('change', { bubbles: true }));
     } else {
       // contenteditable
+      input.focus();
       const sel = window.getSelection();
       if (sel.rangeCount) {
         const range = sel.getRangeAt(0);
@@ -710,10 +543,10 @@ NLM.PromptVault = (() => {
           sel.removeAllRanges();
           sel.addRange(newRange);
         } else {
-          NLM.DOM.insertTextToInput(input, promptText);
+          NLM.DOM.appendToInput(input, promptText);
         }
       } else {
-        NLM.DOM.insertTextToInput(input, promptText);
+        NLM.DOM.appendToInput(input, promptText);
       }
       input.focus();
       input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -722,16 +555,12 @@ NLM.PromptVault = (() => {
     closeAutocompleteDropdown();
   }
 
-  function setupInputAutocompleteListener() {
-    document.addEventListener('input', handleInput, true);
-    document.addEventListener('keydown', handleKeydown, true);
-  }
-
   async function init() {
     await loadData();
     createTriggerButton();
-    setupInputAutocompleteListener();
+    initAutocomplete();
     posTimer = requestAnimationFrame(updateBtnPosition);
+    NLM.PanelManager?.register('promptVault', { close: closePanel });
     NLM.Storage.onChange(async (changes, area) => {
       if (area === 'sync' && (changes.promptVaultData || changes.promptVaultPinnedIds || changes.promptVaultViewMode || changes.promptVaultPanelSize || changes.promptVaultTriggerChar)) {
         await loadData(); if (panel) refreshList();
@@ -741,14 +570,18 @@ NLM.PromptVault = (() => {
   }
 
   function destroy() {
+    closePanel();
+    NLM.PanelManager?.unregister('promptVault');
     if (triggerBtn) triggerBtn.remove();
     if (panel) panel.remove();
-    closeAutocompleteDropdown();
+    if (autocompleteInstance) {
+      autocompleteInstance.detach();
+      autocompleteInstance = null;
+    }
     if (posTimer) cancelAnimationFrame(posTimer);
-    document.removeEventListener('input', handleInput, true);
-    document.removeEventListener('keydown', handleKeydown, true);
     triggerBtn = null;
     panel = null;
+    isInitialized = false;
   }
 
   return { init, destroy, closePanel, closeAutocompleteDropdown };

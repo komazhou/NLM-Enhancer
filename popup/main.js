@@ -4,34 +4,9 @@
  */
 
 document.addEventListener('DOMContentLoaded', async () => {
-  // === i18n 本地化系统 ===
-  const fetchJson = (lang) => fetch(chrome.runtime.getURL(`_locales/${lang}/messages.json`)).then(r => r.json());
-  
-  const [enMsg, zhMsg, twMsg, jaMsg, esMsg, koMsg] = await Promise.all([
-    fetchJson('en'), fetchJson('zh_CN'), fetchJson('zh_TW'), fetchJson('ja'), fetchJson('es'), fetchJson('ko')
-  ]);
-
-  const LANG_PACKS = { 
-    en: enMsg, zh_CN: zhMsg, zh_TW: twMsg, ja: jaMsg, es: esMsg, ko: koMsg 
-  };
-
-  // 获取用户保存的语言偏好
-  const stored = await new Promise(r => chrome.storage.sync.get({ uiLanguage: 'auto' }, r));
-  let currentLang = stored.uiLanguage;
-
-  // 平台检测 (用于 Ctrl/Cmd 文本替换)
+  // === i18n 本地化系统（复用 NLM.i18n） ===
+  await NLM.i18n.init();
   const isMac = /Mac|iPhone|iPod|iPad/.test(navigator.platform);
-
-  function resolveLocale(lang) {
-    if (lang !== 'auto') return lang;
-    const browserLang = chrome.i18n.getUILanguage();
-    if (browserLang.includes('TW') || browserLang.includes('HK')) return 'zh_TW';
-    if (browserLang.startsWith('zh')) return 'zh_CN';
-    if (browserLang.startsWith('ja')) return 'ja';
-    if (browserLang.startsWith('es')) return 'es';
-    if (browserLang.startsWith('ko')) return 'ko';
-    return 'en';
-  }
 
   // === 版本号自动注入 ===
   const currentVersion = chrome.runtime.getManifest().version;
@@ -41,24 +16,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function getMsg(key, substitutions) {
-    const locale = resolveLocale(currentLang);
-    const pack = LANG_PACKS[locale] || LANG_PACKS.en;
-    const entry = pack[key] || LANG_PACKS.en[key];
-    if (!entry) return key;
-    let msg = entry.message;
-
-    // 平台适配：如果是 Mac，将 Ctrl 替换为 Cmd
-    if (isMac && msg.includes('Ctrl')) {
+    let msg = NLM.i18n.get(key, substitutions);
+    if (isMac && msg && msg.includes('Ctrl')) {
       msg = msg.replace(/Ctrl/g, 'Cmd');
-    }
-
-    if (substitutions && entry.placeholders) {
-      Object.entries(entry.placeholders).forEach(([name, ph]) => {
-        const idx = parseInt(ph.content.replace('$', '')) - 1;
-        if (substitutions[idx] !== undefined) {
-          msg = msg.replace(`$${name.toUpperCase()}$`, substitutions[idx]);
-        }
-      });
     }
     return msg;
   }
@@ -73,7 +33,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // 同步下拉框状态
     const select = document.getElementById('langSelect');
-    if (select) select.value = currentLang;
+    if (select) {
+      chrome.storage.sync.get({ uiLanguage: 'auto' }, (stored) => {
+        select.value = stored.uiLanguage || 'auto';
+      });
+    }
   }
 
   applyI18n();
@@ -81,42 +45,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   // === 语言切换下拉框 ===
   const langSelect = document.getElementById('langSelect');
   if (langSelect) {
-    langSelect.value = currentLang;
-    langSelect.addEventListener('change', () => {
-      currentLang = langSelect.value;
-      chrome.storage.sync.set({ uiLanguage: currentLang });
+    langSelect.addEventListener('change', async () => {
+      await NLM.Storage.set('uiLanguage', langSelect.value);
       applyI18n();
     });
   }
 
-
-  // 默认设置
-  const DEFAULTS = {
-    quoteReplyEnabled: true,
-    formulaCopyEnabled: true,
-    timelineEnabled: true,
-    exportEnabled: true,
-    promptVaultEnabled: true,
-    draftSaveEnabled: true,
-    ctrlEnterSend: false,
-    uiTweaksEnabled: false,
-    preventScrollEnabled: false,
-    stashCartEnabled: true,
-    questionHistoryEnabled: true,
-    videoWatermarkEnabled: true,
-    batchDeleteEnabled: true,
-    sourceCitationEnabled: true,
-    mermaidEnabled: true,
-    mermaidPrefix: '',
-    formulaCopyFormat: 'latex',
-    chatWidthPercent: 70,
-    fontSizePercent: 100,
-  };
-
-  // 加载当前设置
-  const settings = await new Promise((resolve) => {
-    chrome.storage.sync.get(DEFAULTS, resolve);
-  });
+  // 加载当前设置（统一下沉至 NLM.Storage.getAll，杜绝 DEFAULTS 维护脱节）
+  const settings = await NLM.Storage.getAll();
 
   // === 初始化 Toggle 开关 ===
   const toggles = document.querySelectorAll('.toggle input[data-key]');
@@ -126,6 +62,28 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     input.addEventListener('change', () => {
       chrome.storage.sync.set({ [key]: input.checked });
+    });
+  });
+
+  // === 初始化引用回复格式单选 ===
+  const quoteRadios = document.querySelectorAll('input[name="quoteReplyFormat"]');
+  quoteRadios.forEach((radio) => {
+    radio.checked = radio.value === (settings.quoteReplyFormat || 'codeblock');
+    radio.addEventListener('change', () => {
+      if (radio.checked) {
+        chrome.storage.sync.set({ quoteReplyFormat: radio.value });
+      }
+    });
+  });
+
+  // === 初始化来源引用格式单选 ===
+  const citationRadios = document.querySelectorAll('input[name="sourceCitationQuoteFormat"]');
+  citationRadios.forEach((radio) => {
+    radio.checked = radio.value === (settings.sourceCitationQuoteFormat || 'book');
+    radio.addEventListener('change', () => {
+      if (radio.checked) {
+        chrome.storage.sync.set({ sourceCitationQuoteFormat: radio.value });
+      }
     });
   });
 
@@ -180,11 +138,25 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // === 子设置组的联动显示/隐藏 ===
   function updateSubSettingVisibility() {
+    // 引用格式组
+    const quoteGroup = document.getElementById('quote-reply-format-group');
+    const quoteToggle = document.querySelector('[data-key="quoteReplyEnabled"]');
+    if (quoteGroup && quoteToggle) {
+      quoteGroup.style.display = quoteToggle.checked ? '' : 'none';
+    }
+
     // 公式格式组
     const formulaGroup = document.getElementById('formula-format-group');
     const formulaToggle = document.querySelector('[data-key="formulaCopyEnabled"]');
     if (formulaGroup && formulaToggle) {
       formulaGroup.style.display = formulaToggle.checked ? '' : 'none';
+    }
+
+    // 来源引用格式组
+    const citationGroup = document.getElementById('source-citation-format-group');
+    const citationToggle = document.querySelector('[data-key="sourceCitationEnabled"]');
+    if (citationGroup && citationToggle) {
+      citationGroup.style.display = citationToggle.checked ? '' : 'none';
     }
 
     // UI 自定义组

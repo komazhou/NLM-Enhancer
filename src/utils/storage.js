@@ -21,11 +21,13 @@ NLM.Storage = (() => {
     preventScrollEnabled: false,
     stashCartEnabled: true,
     questionHistoryEnabled: true,
-    videoWatermarkEnabled: true,
+    videoWatermarkEnabled: false,
     batchDeleteEnabled: true,
     sourceCitationEnabled: true,
     mermaidEnabled: true,
     sourceCitationTriggerChar: 'both',
+    sourceCitationQuoteFormat: 'book', // 'book' | 'double' | 'cn_double' | 'corner' | 'none'
+    quoteReplyFormat: 'codeblock', // 'codeblock' | 'markdown' | 'corner' | 'quotes'
 
     // 公式复制格式: 'latex' | 'mathml' | 'no-dollar' | 'notion' | 'word-hybrid'
     formulaCopyFormat: 'latex',
@@ -36,6 +38,14 @@ NLM.Storage = (() => {
 
     // 提示词库数据（JSON 字符串数组）
     promptVaultData: '[]',
+
+    // 官方用量进度条与对话健康度全局配置
+    usageBarEnabled: true,
+    contextHealthConfig: {
+      colorBase: 'turns',
+      maxTurns: 20,
+      maxChars: 30000
+    }
   };
 
   /**
@@ -139,5 +149,15 @@ NLM.Storage = (() => {
     });
   }
 
-  return { DEFAULTS, getAll, get, set, onChange, getLocal, setLocal, removeLocal };
+  /**
+   * 移除设置变化监听
+   * @param {Function} callback
+   */
+  function offChange(callback) {
+    try {
+      chrome.storage.onChanged.removeListener(callback);
+    } catch {}
+  }
+
+  return { DEFAULTS, getAll, get, set, onChange, offChange, getLocal, setLocal, removeLocal };
 })();

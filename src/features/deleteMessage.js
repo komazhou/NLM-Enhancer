@@ -1,4 +1,4 @@
-﻿/**
+/**
  * NLM Enhancer 删除/隐藏特定对话轮次模块
  * 允许用户点击垃圾桶图标将某些不要的对话从本地页面隐藏
  */
@@ -8,6 +8,12 @@ window.NLM = NLM;
 
 NLM.DeleteMessage = (() => {
   const LOG = '[NLM Enhancer DeleteMessage]';
+
+  // Iframe 安全门
+  if (window.self !== window.top) {
+    return { init() {}, destroy() {} };
+  }
+
   let observer = null;
   let isInitialized = false;
 

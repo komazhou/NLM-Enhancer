@@ -15,10 +15,9 @@ NLM.DOM = (() => {
     const dialogSelectors = [
       'mat-dialog-container',
       '.mat-mdc-dialog-container',
-      '[role="dialog"]',
-      '.cdk-overlay-pane',
       '.nlm-delete-sources-modal-overlay',
-      '.nlm-merge-wizard-overlay'
+      '.nlm-merge-wizard-overlay',
+      'div.dialog-container[role="dialog"]'
     ];
     for (const sel of dialogSelectors) {
       const els = document.querySelectorAll(sel);
@@ -32,21 +31,29 @@ NLM.DOM = (() => {
   }
 
   /**
-   * 查找 NotebookLM 的聊天输入框
-   * 适配多种可能的 DOM 结构
+   * 查找 NotebookLM 的聊天输入框 (适配多种可能的 DOM 结构与更新版本)
    * @returns {HTMLElement|null}
    */
   function findChatInput() {
-    // 限制：必须在具体笔记本详情页面内
     if (!window.location.pathname.includes('/notebook/')) {
       return null;
     }
-    // 限制：如果当前有模态弹窗遮罩，隐藏输入框辅助按钮
     if (isDialogOrModalVisible()) {
       return null;
     }
+
+    // 优先匹配：对话面板或 omnibar 内的 textarea
+    const chatPanel = document.querySelector('section.chat-panel, chat-panel, .chat-panel, omnibar, .omnibar-container');
+    if (chatPanel) {
+      const input = chatPanel.querySelector(
+        'omnibar textarea.query-box-input, omnibar textarea, .omnibar-container textarea, textarea.query-box-input, textarea[placeholder*="开始输入"], textarea[placeholder*="Start typing"], textarea[placeholder*="输入"], textarea[placeholder*="type"], textarea[placeholder*="Ask"], textarea[placeholder*="ask"], textarea[placeholder*="提问"], textarea[placeholder*="创作"]'
+      );
+      if (input && typeof input.getBoundingClientRect === 'function' && input.getBoundingClientRect().height > 0 && input.offsetParent !== null) {
+        return input;
+      }
+    }
+
     // === 策略1：通过 placeholder 精确匹配聊天输入框 ===
-    // NotebookLM 的聊天输入框含 "开始输入" 或 "Start typing" 等占位符
     const placeholderSelectors = [
       'textarea[placeholder*="开始输入"]',
       'textarea[placeholder*="Start typing"]',
@@ -54,6 +61,8 @@ NLM.DOM = (() => {
       'textarea[placeholder*="type"]',
       'textarea[placeholder*="Ask"]',
       'textarea[placeholder*="ask"]',
+      'textarea[placeholder*="提问"]',
+      'textarea[placeholder*="创作"]',
       'div[contenteditable="true"][data-placeholder*="输入"]',
       'div[contenteditable="true"][data-placeholder*="type"]',
       'div[contenteditable="true"][aria-placeholder*="输入"]',
@@ -76,13 +85,11 @@ NLM.DOM = (() => {
     );
 
     for (const el of allInputs) {
-      // 排除左侧面板（来源搜索框等）
       if (el.closest('aside') || el.closest('[role="complementary"]') ||
           el.closest('nav') || el.closest('[role="navigation"]')) {
         continue;
       }
 
-      // 排除搜索类输入框（含"搜索"、"search"、"source"关键词）
       const placeholder = (el.getAttribute('placeholder') || el.getAttribute('aria-label') || '').toLowerCase();
       if (placeholder.includes('搜索') || placeholder.includes('search') ||
           placeholder.includes('source') || placeholder.includes('来源') ||
@@ -90,7 +97,6 @@ NLM.DOM = (() => {
         continue;
       }
 
-      // 确保可见
       if (typeof el.getBoundingClientRect === 'function' && el.getBoundingClientRect().height > 0 && el.offsetParent !== null) {
         return el;
       }
@@ -115,16 +121,30 @@ NLM.DOM = (() => {
    * @returns {HTMLElement|null}
    */
   function findChatInputContainer() {
+    if (!window.location.pathname.includes('/notebook/')) {
+      return null;
+    }
+    if (isDialogOrModalVisible()) {
+      return null;
+    }
+
+    // 优先取对话面板内 omnibar 的 query-box 视觉外框
+    const chatPanel = document.querySelector('section.chat-panel, chat-panel, .chat-panel, omnibar, .omnibar-container');
+    if (chatPanel) {
+      const queryBox = chatPanel.querySelector('omnibar .query-box, omnibar .query-box-container, omnibar .input-group, omnibar .bottom-container, .query-box, .query-box-container');
+      if (queryBox && queryBox.offsetWidth > 0 && queryBox.offsetHeight > 0) {
+        return queryBox;
+      }
+    }
+
     const input = findChatInput();
     if (!input) return null;
 
-    // 向上寻找包含类名 query-box 的容器
-    const container = input.closest('.query-box') || 
-                      input.closest('.query-box-container') ||
-                      input.closest('.input-group') ||
-                      input.parentElement;
-    
-    return container;
+    return input.closest('.query-box') || 
+           input.closest('.query-box-container') ||
+           input.closest('.input-group') ||
+           input.closest('omnibar') ||
+           input.parentElement;
   }
 
   /**
@@ -165,14 +185,22 @@ NLM.DOM = (() => {
    * 在输入框末尾追加文本
    * @param {HTMLElement} input
    * @param {string} text
+   * @param {string} [separator] 可选分隔符，默认 '\n\n'
    */
-  function appendToInput(input, text) {
+  function appendToInput(input, text, separator = '\n\n') {
     if (input instanceof HTMLTextAreaElement) {
       const nativeInputValueSetter = Object.getOwnPropertyDescriptor(
         window.HTMLTextAreaElement.prototype, 'value'
       ).set;
       const current = input.value;
-      const prefix = current.trim().length > 0 ? '\n\n' : '';
+      let prefix = '';
+      if (current.trim().length > 0) {
+        if (separator === '\n') {
+          prefix = current.endsWith('\n') ? '' : '\n';
+        } else {
+          prefix = separator;
+        }
+      }
       nativeInputValueSetter.call(input, current + prefix + text);
       input.selectionStart = input.selectionEnd = input.value.length;
       input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -187,7 +215,14 @@ NLM.DOM = (() => {
       sel.addRange(range);
 
       const current = (input.innerText ?? '').trim();
-      const prefix = current.length > 0 ? '\n\n' : '';
+      let prefix = '';
+      if (current.length > 0) {
+        if (separator === '\n') {
+          prefix = current.endsWith('\n') ? '' : '\n';
+        } else {
+          prefix = separator;
+        }
+      }
       try {
         document.execCommand('insertText', false, prefix + text);
       } catch {
@@ -203,6 +238,10 @@ NLM.DOM = (() => {
    */
   function findSendButton() {
     const selectors = [
+      'omnibar button[aria-label*="Send"]',
+      'omnibar button[aria-label*="send"]',
+      'omnibar button[aria-label*="发送"]',
+      'omnibar .send-button',
       'button[aria-label*="Send"]',
       'button[aria-label*="send"]',
       'button[aria-label*="发送"]',
@@ -220,12 +259,15 @@ NLM.DOM = (() => {
       } catch { /* 选择器无效时跳过 */ }
     }
 
-    // 兜底：查找含 send 图标的按钮
-    const buttons = document.querySelectorAll('button');
-    for (const btn of buttons) {
-      const icon = btn.querySelector('mat-icon, .material-icons, .material-symbols-outlined');
-      if (icon && icon.textContent?.trim().toLowerCase() === 'send' && btn.offsetParent !== null) {
-        return btn;
+    // 兜底：仅在对话面板或 omnibar 内部查找含 send 图标的按钮
+    const chatContainer = document.querySelector('section.chat-panel, chat-panel, omnibar, .chat-panel');
+    if (chatContainer) {
+      const buttons = chatContainer.querySelectorAll('button');
+      for (const btn of buttons) {
+        const icon = btn.querySelector('mat-icon, .material-icons, .material-symbols-outlined');
+        if (icon && icon.textContent?.trim().toLowerCase() === 'send' && btn.offsetParent !== null) {
+          return btn;
+        }
       }
     }
     return null;
@@ -386,6 +428,130 @@ NLM.DOM = (() => {
     }, duration);
   }
 
+  /**
+   * 递归定位当前聊天对话的滚动容器
+   * @returns {HTMLElement}
+   */
+  function findChatScrollContainer() {
+    const msg = document.querySelector('.individual-message, .chat-message-pair, mat-mdc-card.from-user-message-card-content, mat-mdc-card.to-user-message-card-content');
+    if (msg) {
+      let parent = msg.parentElement;
+      while (parent && parent !== document.body) {
+        const style = window.getComputedStyle(parent);
+        const overflowY = style.overflowY;
+        if ((overflowY === 'auto' || overflowY === 'scroll') && parent.scrollHeight > parent.clientHeight) {
+          return parent;
+        }
+        parent = parent.parentElement;
+      }
+    }
+    return document.querySelector('.chat-panel-content, .scroll-area-desktop, .scroll-container, cdk-virtual-scroll-viewport, .chat-viewport, .chat-panel') || document.documentElement;
+  }
+
+  /**
+   * 安全转义 HTML 特殊字符，防 XSS
+   * @param {string} str
+   * @returns {string}
+   */
+  function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  /**
+   * 为面板绑定右上角鼠标拖拽调整尺寸交互
+   * @param {HTMLElement} panel - 目标面板元素
+   * @param {Object} options - 配置项 { handleSelector, minWidth, minHeight, onResizeEnd }
+   */
+  function makeResizable(panel, options = {}) {
+    const {
+      handleSelector = '.nlm-resize-handle-tr',
+      minWidth = 300,
+      minHeight = 300,
+      onResizeEnd = null
+    } = options;
+
+    const handle = panel.querySelector(handleSelector);
+    if (!handle) return;
+
+    let isResizing = false;
+    let startX, startY, startWidth, startHeight;
+    let finalWidth = 0, finalHeight = 0;
+
+    const onMouseMove = (e) => {
+      if (!isResizing) return;
+      const dx = e.clientX - startX;
+      const dy = startY - e.clientY; // 底部固定向上拉伸
+      finalWidth = Math.max(minWidth, startWidth + dx);
+      finalHeight = Math.max(minHeight, startHeight + dy);
+      panel.style.width = `${finalWidth}px`;
+      panel.style.height = `${finalHeight}px`;
+    };
+
+    const onMouseUp = () => {
+      if (isResizing) {
+        isResizing = false;
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+        if (typeof onResizeEnd === 'function') {
+          onResizeEnd({ width: finalWidth, height: finalHeight });
+        }
+      }
+    };
+
+    handle.addEventListener('mousedown', (e) => {
+      isResizing = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      startWidth = panel.offsetWidth;
+      startHeight = panel.offsetHeight;
+      finalWidth = startWidth;
+      finalHeight = startHeight;
+      document.addEventListener('mousemove', onMouseMove);
+      document.addEventListener('mouseup', onMouseUp);
+      e.preventDefault();
+    });
+  }
+
+  /**
+   * 统一剪贴板复制工具，带 execCommand 兜底
+   * @param {string} text - 要复制的文本
+   * @param {string} [successMsg] - 复制成功时提示的 Toast 消息 (可选)
+   * @returns {Promise<boolean>}
+   */
+  async function copyToClipboard(text, successMsg = null) {
+    if (!text) return false;
+    let success = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      success = true;
+    } catch (e) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        textarea.style.pointerEvents = 'none';
+        document.body.appendChild(textarea);
+        textarea.select();
+        success = document.execCommand('copy');
+        textarea.remove();
+      } catch (fallbackErr) {
+        console.warn('[NLM DOM] 复制到剪贴板失败:', fallbackErr);
+        success = false;
+      }
+    }
+    if (success && successMsg) {
+      showToast(successMsg, window.innerWidth / 2, window.innerHeight - 80, true);
+    }
+    return success;
+  }
+
   return {
     findChatInput,
     getInputText,
@@ -398,5 +564,59 @@ NLM.DOM = (() => {
     showToast,
     findChatInputContainer,
     isDialogOrModalVisible,
+    findChatScrollContainer,
+    escapeHtml,
+    makeResizable,
+    copyToClipboard,
   };
+})();
+
+/**
+ * NLM Enhancer 统一面板互斥管理器 (PanelManager)
+ * 实现跨模块互斥面板解耦管理，杜绝各功能模块直接硬编码互相调用的紧耦合
+ */
+NLM.PanelManager = (() => {
+  const panels = new Map(); // id -> { close: Function }
+  let activeId = null;
+
+  function register(id, handlers) {
+    panels.set(id, handlers);
+  }
+
+  function unregister(id) {
+    panels.delete(id);
+    if (activeId === id) activeId = null;
+  }
+
+  function activate(id) {
+    if (activeId && activeId !== id) {
+      const prev = panels.get(activeId);
+      if (prev && typeof prev.close === 'function') {
+        try { prev.close(); } catch (e) { console.warn('[NLM PanelManager] 关闭面板异常:', e); }
+      }
+    }
+    activeId = id;
+  }
+
+  function deactivate(id) {
+    if (activeId === id) {
+      activeId = null;
+    }
+  }
+
+  function closeAll() {
+    if (activeId) {
+      const prev = panels.get(activeId);
+      if (prev && typeof prev.close === 'function') {
+        try { prev.close(); } catch (e) {}
+      }
+      activeId = null;
+    }
+  }
+
+  function getActive() {
+    return activeId;
+  }
+
+  return { register, unregister, activate, deactivate, closeAll, getActive };
 })();

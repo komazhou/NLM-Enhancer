@@ -36,6 +36,16 @@
       }
     };
 
+    // === 顶层窗口守卫 (Top Frame Guard) ===
+    // 阻止非主页面的 iframe (如音视频播放器、Google 内部嵌套 frame) 盲目执行全套扩展交互与观察器
+    if (window.self !== window.top) {
+      // 仅保留 Export 模块用于中继 iframe 内部的抽认卡/测验数据 (data-app-data)
+      if (settings.exportEnabled && NLM.Export) {
+        await safeInit('Export', () => NLM.Export.init());
+      }
+      return;
+    }
+
     // 安全沙箱变更助手
     const safeChange = (name, action) => {
       try {
@@ -93,11 +103,35 @@
       await safeInit('MermaidRender', () => NLM.MermaidRender.init());
     }
 
-    // 以下模块自行管理 enabled 状态
-    await safeInit('DraftSave', () => NLM.DraftSave.init());
-    await safeInit('SendBehavior', () => NLM.SendBehavior.init());
-    if (NLM.UiTweaks) await safeInit('UiTweaks', () => NLM.UiTweaks.init());
-    if (NLM.PreventScroll) await safeInit('PreventScroll', () => NLM.PreventScroll.init());
+    // 输入草稿自动保存
+    if (settings.draftSaveEnabled !== false) {
+      await safeInit('DraftSave', () => NLM.DraftSave.init());
+    }
+
+    // 发送行为自定义 (Ctrl+Enter 发送)
+    if (settings.ctrlEnterSend) {
+      await safeInit('SendBehavior', () => NLM.SendBehavior.init());
+    }
+
+    // 防止 AI 生成时强制自动滚动
+    if (settings.preventScrollEnabled) {
+      await safeInit('PreventScroll', () => NLM.PreventScroll.init());
+    }
+
+    // 对话健康度指示条与存入来源并清空模块
+    if (NLM.ContextHealth) {
+      await safeInit('ContextHealth', () => NLM.ContextHealth.init());
+    }
+
+    // 官方 AI 用量监控进度条
+    if (NLM.UsageTracker && settings.usageBarEnabled !== false) {
+      await safeInit('UsageTracker', () => NLM.UsageTracker.init());
+    }
+
+    // 提问吸顶预览条 (长回答向上滚动时吸附在视窗正顶部)
+    if (NLM.PinnedQuestion) {
+      await safeInit('PinnedQuestion', () => NLM.PinnedQuestion.init());
+    }
 
     // 监听设置变更以动态启用/禁用模块
     NLM.Storage.onChange((changes, area) => {
@@ -165,6 +199,22 @@
       if (changes.mermaidEnabled) {
         if (changes.mermaidEnabled.newValue !== false) safeChange('MermaidRender', () => NLM.MermaidRender.init());
         else safeChange('MermaidRender', () => NLM.MermaidRender.destroy());
+      }
+      if (changes.draftSaveEnabled && NLM.DraftSave) {
+        if (changes.draftSaveEnabled.newValue !== false) safeChange('DraftSave', () => NLM.DraftSave.init());
+        else safeChange('DraftSave', () => NLM.DraftSave.destroy());
+      }
+      if (changes.ctrlEnterSend && NLM.SendBehavior) {
+        if (changes.ctrlEnterSend.newValue) safeChange('SendBehavior', () => NLM.SendBehavior.init());
+        else safeChange('SendBehavior', () => NLM.SendBehavior.destroy());
+      }
+      if (changes.preventScrollEnabled && NLM.PreventScroll) {
+        if (changes.preventScrollEnabled.newValue) safeChange('PreventScroll', () => NLM.PreventScroll.init());
+        else safeChange('PreventScroll', () => NLM.PreventScroll.destroy());
+      }
+      if (changes.usageBarEnabled && NLM.UsageTracker) {
+        if (changes.usageBarEnabled.newValue !== false) safeChange('UsageTracker', () => NLM.UsageTracker.init());
+        else safeChange('UsageTracker', () => NLM.UsageTracker.destroy());
       }
     });
 

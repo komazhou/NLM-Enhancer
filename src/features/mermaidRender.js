@@ -1,7 +1,8 @@
 /**
- * NLM Enhancer Mermaid 图表渲染模块
- * 拦截 Mermaid 代码块并渲染为可视化 SVG 图表
- * Mermaid 库按需动态加载以减小初始包体积
+ * NLM Enhancer - Mermaid 图表渲染核心引擎 (Coordinator)
+ * 拦截聊天区 Markdown 中的 Mermaid 代码块并进行按需内联实时渲染。
+ * 复杂的图表工作台与原位编辑委派给 mermaidEditorModal.js，
+ * 矢量清洗与 PNG 导出委派给 svgExport.js。
  */
 
 var NLM = window.NLM || {};
@@ -9,12 +10,14 @@ window.NLM = NLM;
 
 NLM.MermaidRender = (() => {
   const LOG = '[NLM Enhancer Mermaid]';
+
+  if (window.self !== window.top) {
+    return { init() {}, destroy() {}, openStudio() {} };
+  }
+
   let mermaidInstance = null;
-  let mermaidLoadFailed = false;
   let observer = null;
   let isInitialized = false;
-
-  // 缓存的用户预定义前缀
   let userMermaidPrefix = '';
 
   function handleStorageChange(changes, area) {
@@ -23,7 +26,50 @@ NLM.MermaidRender = (() => {
     }
   }
 
-  // Mermaid 图表类型关键字
+  const DEFAULT_CONFIG_HEADER = `%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontFamily': 'SimSun, "Songti SC", system-ui, -apple-system, sans-serif',
+    'fontSize': '14px',
+    'primaryColor': '#ffffff',
+    'primaryBorderColor': '#000000',
+    'primaryTextColor': '#000000',
+    'secondaryColor': '#ffffff',
+    'secondaryBorderColor': '#000000',
+    'secondaryTextColor': '#000000',
+    'tertiaryColor': '#ffffff',
+    'tertiaryBorderColor': '#000000',
+    'tertiaryTextColor': '#000000',
+    'lineColor': '#000000',
+    'edgeLabelBackground': '#ffffff',
+    'clusterBkg': '#ffffff',
+    'clusterBorder': '#000000',
+    'mainBkg': '#ffffff',
+    'nodeBorder': '#000000',
+    'actorBorder': '#000000',
+    'actorBkg': '#ffffff',
+    'actorTextColor': '#000000',
+    'actorLineColor': '#000000',
+    'signalColor': '#000000',
+    'signalTextColor': '#000000',
+    'labelBoxBkgColor': '#ffffff',
+    'labelBoxBorderColor': '#000000',
+    'labelTextColor': '#000000',
+    'noteBorderColor': '#000000',
+    'noteBkgColor': '#ffffff',
+    'noteTextColor': '#000000',
+    'dropShadow': 'none'
+  },
+  'flowchart': {
+    'curve': 'stepBefore',
+    'htmlLabels': true,
+    'diagramPadding': 12,
+    'nodeSpacing': 45,
+    'rankSpacing': 45
+  }
+}}%%
+`;
+
   const MERMAID_KEYWORDS = [
     'graph', 'flowchart', 'sequenceDiagram', 'classDiagram',
     'stateDiagram', 'erDiagram', 'gantt', 'pie', 'gitGraph',
@@ -32,9 +78,6 @@ NLM.MermaidRender = (() => {
     'C4Container', 'C4Component', 'requirementDiagram',
   ];
 
-  /**
-   * 将字符串转换为 Base64Url 编码
-   */
   function toBase64Url(str) {
     const utf8Bytes = new TextEncoder().encode(str);
     let binaryString = '';
@@ -44,9 +87,6 @@ NLM.MermaidRender = (() => {
     return btoa(binaryString).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
 
-  /**
-   * 判断代码是否为 Mermaid 语法
-   */
   function isMermaidCode(code) {
     const trimmed = code.trim();
     if (trimmed.length < 10) return false;
@@ -57,7 +97,6 @@ NLM.MermaidRender = (() => {
                (lower.length === kw.length || /[\s\r\n\t\[\(\{]/.test(lower.charAt(kw.length)));
       });
 
-    // 如果不符合上述，但在前缀配置中以 --- 开头
     if (!startsWithKeyword && trimmed.startsWith('---')) {
       const lines = trimmed.split('\n');
       for (const line of lines) {
@@ -81,9 +120,6 @@ NLM.MermaidRender = (() => {
     return true;
   }
 
-  /**
-   * 判断代码中是否已包含 Mermaid 配置前缀（如 %%{init: ... }%% 或者是 --- 头部）
-   */
   function hasMermaidConfigPrefix(code) {
     const trimmed = code.trim();
     if (trimmed.toLowerCase().includes('%%{init:') || trimmed.toLowerCase().includes('%%{')) {
@@ -95,17 +131,36 @@ NLM.MermaidRender = (() => {
     return false;
   }
 
+  function sanitizeMermaidCode(rawCode) {
+    if (!rawCode) return '';
+    let code = rawCode.trim();
+
+    code = code.replace(/^```(?:mermaid)?\s*[\r\n]+/i, '')
+               .replace(/[\r\n]+```\s*$/i, '')
+               .trim();
+
+    code = code.replace(/[\u00A0\u2002\u2003\u2009\u3000]/g, ' ')
+               .replace(/[\u200B\u200C\u200D\uFEFF]/g, '');
+
+    code = code.replace(/(\b[a-zA-Z0-9_\-]+)\[([^"\]\r\n]*[\(\)（）\/\\+&:\?？<>=*•·λΔε][^"\]\r\n]*)\]/g, (match, id, text) => {
+      return `${id}["${text.trim()}"]`;
+    });
+
+    code = code.replace(/(\b[a-zA-Z0-9_\-]+)\{([^"\}\r\n]*[\(\)（）\/\\+&:\?？<>=*•·λΔε][^"\}\r\n]*)\}/g, (match, id, text) => {
+      return `${id}{"${text.trim()}"}`;
+    });
+
+    return code;
+  }
+
   const debounceTimers = new Map();
 
   function renderBlock(codeEl, code) {
-    const normalizedCode = code.replace(/[\u00A0\u2002\u2003\u2009\u3000]/g, ' ')
-                                .replace(/[\u200B\u200C\u200D\uFEFF]/g, '');
+    const normalizedCode = sanitizeMermaidCode(code);
 
-    // 将防抖和校验的 dataset 移到 code-block-element-view 最外层容器上，防止破坏 Angular 组件子树
     const preEl = codeEl.closest('pre');
     const container = preEl ? (preEl.closest('code-block-element-view') || preEl) : (codeEl.closest('code-block-element-view') || codeEl.parentElement);
 
-    // 检查兄弟节点是否还在。如果不在，即便代码未变也允许重新渲染以重新生成控制按钮
     const siblingContainer = container.previousElementSibling;
     const hasSibling = siblingContainer && siblingContainer.classList.contains('nlm-mermaid-sibling-container');
 
@@ -118,14 +173,11 @@ NLM.MermaidRender = (() => {
     const timerId = setTimeout(() => {
       debounceTimers.delete(container);
       executeRender(container, codeEl, normalizedCode, code);
-    }, 500); // 防抖时间缩短到 500ms，加速响应
+    }, 500);
 
     debounceTimers.set(container, timerId);
   }
 
-  /**
-   * 真正执行渲染的内部函数
-   */
   function executeRender(container, codeEl, normalizedCode, originalCode) {
     if (container.dataset.mermaidProcessing === 'true') return;
     container.dataset.mermaidProcessing = 'true';
@@ -134,129 +186,148 @@ NLM.MermaidRender = (() => {
       const parent = container;
       if (!parent) { container.dataset.mermaidProcessing = 'false'; return; }
 
-      // 创建稳定兄弟容器贴在 parent (外层自定义节点) 上方，不破坏组件内部 DOM 树
-      let siblingContainer = parent.previousElementSibling;
-      if (!siblingContainer || !siblingContainer.classList.contains('nlm-mermaid-sibling-container')) {
-        siblingContainer = document.createElement('div');
-        siblingContainer.className = 'nlm-mermaid-sibling-container';
-        parent.parentElement?.insertBefore(siblingContainer, parent);
-
-        // 切换按钮
-        const toggle = document.createElement('div');
-        toggle.className = 'nlm-mermaid-toggle';
-
-        const diagramBtn = document.createElement('button');
-        diagramBtn.textContent = NLM.i18n.get('btnMermaidDiagram');
-        diagramBtn.className = 'active'; // 默认激活图表显示
-
-        const codeBtn = document.createElement('button');
-        codeBtn.textContent = NLM.i18n.get('btnMermaidCode');
-
-        const copyBtn = document.createElement('button');
-        copyBtn.textContent = '📋 ' + (NLM.i18n.get('copyMsgLabel') || '复制');
-        copyBtn.className = 'nlm-mermaid-copy-btn';
-
-        toggle.appendChild(diagramBtn);
-        toggle.appendChild(codeBtn);
-        toggle.appendChild(copyBtn);
-        siblingContainer.appendChild(toggle);
-
-        // 图表容器
-        const diagramContainer = document.createElement('div');
-        diagramContainer.className = 'nlm-mermaid-diagram';
-        // 默认显示图表，隐藏代码
-        diagramContainer.style.setProperty('display', 'block', 'important');
-        parent.style.setProperty('display', 'none', 'important');
-        siblingContainer.appendChild(diagramContainer);
-
-        diagramBtn.addEventListener('click', () => {
-          triggerMermaidRender();
-        });
-
-        codeBtn.addEventListener('click', () => {
-          parent.style.removeProperty('display');
-          diagramContainer.style.setProperty('display', 'none', 'important');
-          codeBtn.classList.add('active');
-          diagramBtn.classList.remove('active');
-        });
-      } else {
-        // 如果已存在且代码发生更新，重置状态为“图表状态”并清空已渲染标记
-        if (container.dataset.mermaidCode !== normalizedCode) {
-          delete siblingContainer.dataset.rendered;
-          const dBtn = siblingContainer.querySelector('.nlm-mermaid-toggle button:first-child');
-          const cBtn = siblingContainer.querySelector('.nlm-mermaid-toggle button:nth-child(2)');
-          const dContainer = siblingContainer.querySelector('.nlm-mermaid-diagram');
-          if (dBtn && cBtn && dContainer) {
-            dBtn.classList.add('active');
-            cBtn.classList.remove('active');
-            parent.style.setProperty('display', 'none', 'important');
-            dContainer.style.setProperty('display', 'block', 'important');
-          }
-        }
-      }
-
-      const diagram = siblingContainer.querySelector('.nlm-mermaid-diagram');
-      const diagramBtn = siblingContainer.querySelector('.nlm-mermaid-toggle button:first-child');
-      const codeBtn = siblingContainer.querySelector('.nlm-mermaid-toggle button:nth-child(2)');
-
-      const DEFAULT_CONFIG_HEADER = `%%{init: {
-  'theme': 'base',
-  'themeVariables': {
-    'fontFamily': 'system-ui, -apple-system, \\"Segoe UI\\", Roboto, Helvetica, Arial, sans-serif',
-    'fontSize': '14px',
-    'nodeBorder': '#000',
-    'lineColor': '#000'
-  },
-  'flowchart': {
-    'curve': 'linear',
-    'diagramPadding': 20,
-    'nodeSpacing': 50,
-    'rankSpacing': 50
-  }
-}}%%\n`;
-
-      // 如果用户配置了预定义前缀，则使用用户的；否则使用系统默认配置前缀
       const configHeader = userMermaidPrefix ? userMermaidPrefix + '\n' : DEFAULT_CONFIG_HEADER;
-
       let processedCode = normalizedCode;
       if (!hasMermaidConfigPrefix(processedCode)) {
         processedCode = configHeader + processedCode;
       }
 
-      // 绑定复制按钮事件，使用闭包复制包含字体及直角配置头的 processedCode
-      const copyBtn = siblingContainer.querySelector('.nlm-mermaid-copy-btn');
+      let siblingContainer = parent.previousElementSibling;
+      let toggle, previewBtn, codeBtn, copyImgBtn, modalBtn, copyBtn, diagram;
+
+      if (!siblingContainer || !siblingContainer.classList.contains('nlm-mermaid-sibling-container')) {
+        siblingContainer = document.createElement('div');
+        siblingContainer.className = 'nlm-mermaid-sibling-container';
+        parent.parentElement?.insertBefore(siblingContainer, parent);
+
+        toggle = document.createElement('div');
+        toggle.className = 'nlm-mermaid-toggle';
+
+        previewBtn = document.createElement('button');
+        previewBtn.textContent = NLM.i18n.get('btnMermaidPreview') || '📊 预览图表';
+        previewBtn.className = 'nlm-mermaid-preview-btn';
+        previewBtn.title = '将 Mermaid 代码渲染为图表';
+
+        codeBtn = document.createElement('button');
+        codeBtn.textContent = NLM.i18n.get('btnMermaidCode') ? ('💻 ' + NLM.i18n.get('btnMermaidCode')) : '💻 查看源码';
+        codeBtn.className = 'nlm-mermaid-code-btn';
+        codeBtn.title = '返回查看 Mermaid 源码';
+
+        copyImgBtn = document.createElement('button');
+        copyImgBtn.textContent = NLM.i18n.get('btnMermaidCopyImg') || '📷 复制图片';
+        copyImgBtn.className = 'nlm-mermaid-copy-img-btn';
+        copyImgBtn.title = '复制高清 PNG 图片';
+
+        modalBtn = document.createElement('button');
+        modalBtn.textContent = NLM.i18n.get('btnMermaidModal') || '🔍 弹窗放大';
+        modalBtn.className = 'nlm-mermaid-modal-btn';
+        modalBtn.title = '全屏弹窗预览与缩放微调';
+
+        copyBtn = document.createElement('button');
+        copyBtn.textContent = NLM.i18n.get('btnMermaidCopyCode') || '📋 复制代码';
+        copyBtn.className = 'nlm-mermaid-copy-btn';
+        copyBtn.title = '复制 Mermaid 源代码';
+
+        toggle.appendChild(previewBtn);
+        toggle.appendChild(codeBtn);
+        toggle.appendChild(copyImgBtn);
+        toggle.appendChild(modalBtn);
+        toggle.appendChild(copyBtn);
+        siblingContainer.appendChild(toggle);
+
+        diagram = document.createElement('div');
+        diagram.className = 'nlm-mermaid-diagram';
+        siblingContainer.appendChild(diagram);
+
+        updateViewMode('code');
+      } else {
+        toggle = siblingContainer.querySelector('.nlm-mermaid-toggle');
+        previewBtn = siblingContainer.querySelector('.nlm-mermaid-preview-btn');
+        codeBtn = siblingContainer.querySelector('.nlm-mermaid-code-btn');
+        copyImgBtn = siblingContainer.querySelector('.nlm-mermaid-copy-img-btn');
+        modalBtn = siblingContainer.querySelector('.nlm-mermaid-modal-btn');
+        copyBtn = siblingContainer.querySelector('.nlm-mermaid-copy-btn');
+        diagram = siblingContainer.querySelector('.nlm-mermaid-diagram');
+
+        if (container.dataset.mermaidCode !== normalizedCode) {
+          delete siblingContainer.dataset.rendered;
+          updateViewMode('code');
+        }
+      }
+
+      function updateViewMode(mode) {
+        if (mode === 'diagram') {
+          parent.style.setProperty('display', 'none', 'important');
+          if (diagram) diagram.style.setProperty('display', 'block', 'important');
+          if (previewBtn) previewBtn.style.setProperty('display', 'none', 'important');
+          if (codeBtn) codeBtn.style.removeProperty('display');
+          if (copyImgBtn) copyImgBtn.style.removeProperty('display');
+          if (modalBtn) modalBtn.style.removeProperty('display');
+          if (copyBtn) copyBtn.style.removeProperty('display');
+          siblingContainer.dataset.view = 'diagram';
+        } else {
+          parent.style.removeProperty('display');
+          if (diagram) diagram.style.setProperty('display', 'none', 'important');
+          if (previewBtn) previewBtn.style.removeProperty('display');
+          if (codeBtn) codeBtn.style.setProperty('display', 'none', 'important');
+          if (copyImgBtn) copyImgBtn.style.setProperty('display', 'none', 'important');
+          if (modalBtn) modalBtn.style.setProperty('display', 'none', 'important');
+          if (copyBtn) copyBtn.style.removeProperty('display');
+          siblingContainer.dataset.view = 'code';
+        }
+      }
+
+      if (previewBtn) {
+        previewBtn.onclick = (e) => {
+          e.stopPropagation();
+          updateViewMode('diagram');
+          triggerMermaidRender();
+        };
+      }
+
+      if (codeBtn) {
+        codeBtn.onclick = (e) => {
+          e.stopPropagation();
+          updateViewMode('code');
+        };
+      }
+
+      if (modalBtn) {
+        modalBtn.onclick = (e) => {
+          e.stopPropagation();
+          const svg = diagram ? diagram.querySelector('svg') : null;
+          NLM.MermaidEditorModal.open(normalizedCode, svg);
+        };
+      }
+
+      if (copyImgBtn) {
+        copyImgBtn.onclick = (e) => {
+          e.stopPropagation();
+          const svg = diagram ? diagram.querySelector('svg') : null;
+          if (svg) {
+            NLM.SvgExport.copySvgAsPng(svg, copyImgBtn);
+          }
+        };
+      }
+
       if (copyBtn) {
-        // 替换掉原有的 click 监听，使用 cloneNode 快速清除旧事件
-        const newCopyBtn = copyBtn.cloneNode(true);
-        copyBtn.replaceWith(newCopyBtn);
-        newCopyBtn.addEventListener('click', (e) => {
+        copyBtn.onclick = (e) => {
           e.stopPropagation();
           navigator.clipboard.writeText(processedCode).then(() => {
-            newCopyBtn.textContent = '✓ ' + (NLM.i18n.get('copiedLabel') || '已复制');
+            copyBtn.textContent = '✓ ' + (NLM.i18n.get('copiedLabel') || '已复制');
             setTimeout(() => {
-              newCopyBtn.textContent = '📋 ' + (NLM.i18n.get('copyMsgLabel') || '复制');
+              copyBtn.textContent = NLM.i18n.get('btnMermaidCopyCode') || '📋 复制代码';
             }, 1500);
           }).catch(err => {
             console.error('Clipboard copy failed:', err);
           });
-        });
+        };
       }
 
-      // 延迟与按需渲染流程
       function triggerMermaidRender() {
         if (siblingContainer.dataset.rendered === 'true') {
-          parent.style.setProperty('display', 'none', 'important');
-          diagram.style.setProperty('display', 'block', 'important');
-          diagramBtn.classList.add('active');
-          codeBtn.classList.remove('active');
           return;
         }
-
-        // 显示加载状态，并标记正进行渲染
-        parent.style.setProperty('display', 'none', 'important');
-        diagram.style.setProperty('display', 'block', 'important');
-        diagramBtn.classList.add('active');
-        codeBtn.classList.remove('active');
 
         diagram.innerHTML = `
           <div class="nlm-mermaid-loading">
@@ -268,12 +339,56 @@ NLM.MermaidRender = (() => {
         setTimeout(() => {
           try {
             if (!mermaidInstance && window.mermaid) {
-              const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches || document.documentElement.classList.contains('dark');
               window.mermaid.initialize({
                 startOnLoad: false,
-                theme: isDark ? 'dark' : 'default',
-                securityLevel: 'loose',
-                fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
+                theme: 'base',
+                themeVariables: {
+                  darkMode: false,
+                  background: '#ffffff',
+                  mainBkg: '#ffffff',
+                  primaryColor: '#ffffff',
+                  primaryBorderColor: '#000000',
+                  primaryTextColor: '#000000',
+                  secondaryColor: '#ffffff',
+                  secondaryBorderColor: '#000000',
+                  secondaryTextColor: '#000000',
+                  tertiaryColor: '#ffffff',
+                  tertiaryBorderColor: '#000000',
+                  tertiaryTextColor: '#000000',
+                  nodeBorder: '#000000',
+                  nodeTextColor: '#000000',
+                  clusterBkg: '#ffffff',
+                  clusterBorder: '#000000',
+                  defaultLinkColor: '#000000',
+                  lineColor: '#000000',
+                  edgeLabelBackground: '#ffffff',
+                  actorBorder: '#000000',
+                  actorBkg: '#ffffff',
+                  actorTextColor: '#000000',
+                  actorLineColor: '#000000',
+                  signalColor: '#000000',
+                  signalTextColor: '#000000',
+                  labelBoxBkgColor: '#ffffff',
+                  labelBoxBorderColor: '#000000',
+                  labelTextColor: '#000000',
+                  noteBorderColor: '#000000',
+                  noteBkgColor: '#ffffff',
+                  noteTextColor: '#000000',
+                  activationBorderColor: '#000000',
+                  activationBkgColor: '#ffffff',
+                  sequenceNumberColor: '#000000',
+                  fontFamily: 'SimSun, "Songti SC", serif',
+                  fontSize: '14px'
+                },
+                flowchart: {
+                  curve: 'stepBefore',
+                  htmlLabels: true,
+                  diagramPadding: 12,
+                  nodeSpacing: 45,
+                  rankSpacing: 45,
+                  useMaxWidth: false
+                },
+                securityLevel: 'loose'
               });
               mermaidInstance = window.mermaid;
             }
@@ -282,6 +397,13 @@ NLM.MermaidRender = (() => {
               const renderId = 'nlm-mermaid-' + Math.random().toString(36).substring(2, 11);
               mermaidInstance.render(renderId, processedCode).then(({ svg }) => {
                 diagram.innerHTML = svg;
+                
+                const svgElement = diagram.querySelector('svg');
+                if (svgElement) {
+                  NLM.SvgExport.cleanPatentSvg(svgElement);
+                  NLM.SvgExport.calibrateSvgViewBox(svgElement, 6);
+                }
+
                 container.dataset.mermaidCode = normalizedCode;
                 siblingContainer.dataset.rendered = 'true';
                 container.dataset.mermaidProcessing = 'false';
@@ -317,10 +439,6 @@ NLM.MermaidRender = (() => {
         container.dataset.mermaidProcessing = 'false';
       }
 
-      // 自动触发渲染流程
-      triggerMermaidRender();
-
-      // 同步属性以防止 processCodeBlocks 重复触发 executeRender
       container.dataset.mermaidCode = normalizedCode;
       container.dataset.mermaidProcessing = 'false';
 
@@ -330,35 +448,92 @@ NLM.MermaidRender = (() => {
     }
   }
 
+  // === 独立悬浮触发按钮 ===
+  let studioTriggerBtn = null;
+  let posTimer = null;
+
+  function createStudioTriggerButton() {
+    if (studioTriggerBtn) return;
+    studioTriggerBtn = document.createElement('button');
+    studioTriggerBtn.className = 'nlm-prompt-trigger nlm-mermaid-trigger';
+    studioTriggerBtn.innerHTML = `📊<span class="nlm-trigger-label">Mermaid</span>`;
+    studioTriggerBtn.title = '打开独立 Mermaid 流程图工作台（支持模板预设、实时编辑微调与 2x 高清导出）';
+    studioTriggerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      NLM.MermaidEditorModal.open();
+    });
+    document.body.appendChild(studioTriggerBtn);
+  }
+
+  let lastStudioLeft = -1;
+  let lastStudioTop = -1;
+  let lastStudioDisplay = '';
+
+  function updateStudioBtnPosition() {
+    if (studioTriggerBtn) {
+      const container = NLM.DOM.findChatInputContainer();
+      if (container) {
+        const rect = container.getBoundingClientRect();
+        if (rect.width > 0 && rect.top > 0) {
+          let offset = 0;
+          const promptBtn = document.querySelector('.nlm-prompt-trigger:not(.nlm-mermaid-trigger)');
+          const historyBtn = document.querySelector('.nlm-history-trigger');
+          const citationBtn = document.querySelector('.nlm-source-cite-trigger, .nlm-source-citation-trigger');
+          if (promptBtn && promptBtn.offsetWidth > 0) offset += promptBtn.offsetWidth + 6;
+          if (historyBtn && historyBtn.offsetWidth > 0) offset += historyBtn.offsetWidth + 6;
+          if (citationBtn && citationBtn.offsetWidth > 0) offset += citationBtn.offsetWidth + 6;
+
+          const exportGroup = document.querySelector('.nlm-export-btn-group');
+          let maxAllowedLeft = rect.right - studioTriggerBtn.offsetWidth;
+          if (exportGroup && exportGroup.offsetWidth > 0 && exportGroup.getBoundingClientRect().left > rect.left + 100) {
+            maxAllowedLeft = exportGroup.getBoundingClientRect().left - studioTriggerBtn.offsetWidth - 6;
+          }
+
+          const calculatedLeft = Math.round(rect.left + offset);
+          if (calculatedLeft <= maxAllowedLeft + 10) {
+            const top = Math.round(rect.top - studioTriggerBtn.offsetHeight);
+            if (lastStudioDisplay !== '') { studioTriggerBtn.style.display = ''; lastStudioDisplay = ''; }
+            if (lastStudioLeft !== calculatedLeft) { studioTriggerBtn.style.left = `${calculatedLeft}px`; lastStudioLeft = calculatedLeft; }
+            if (lastStudioTop !== top) { studioTriggerBtn.style.top = `${top}px`; lastStudioTop = top; }
+          } else if (lastStudioDisplay !== 'none') {
+            studioTriggerBtn.style.display = 'none';
+            lastStudioDisplay = 'none';
+          }
+        } else if (lastStudioDisplay !== 'none') {
+          studioTriggerBtn.style.display = 'none';
+          lastStudioDisplay = 'none';
+        }
+      } else if (lastStudioDisplay !== 'none') {
+        studioTriggerBtn.style.display = 'none';
+        lastStudioDisplay = 'none';
+      }
+    }
+    posTimer = requestAnimationFrame(updateStudioBtnPosition);
+  }
+
   function processCodeBlocks() {
-    // 查找代码块 (支持 pre, code, 以及特定 data-test-id 属性)
     const codeEls = document.querySelectorAll('pre, code, [data-test-id="code-content"]');
     codeEls.forEach((codeEl) => {
-      // 排除用户发送的消息：若处于用户消息容器内，则跳过不渲染
       if (codeEl.closest('.from-user-message-card-content, .from-user-container')) {
         return;
       }
 
-      // 避免重复处理：如果 el 是 pre，且它包含 code 子元素，则忽略 pre 并仅处理 code 子元素
       if (codeEl.tagName.toLowerCase() === 'pre' && codeEl.querySelector('code')) {
         return;
       }
 
       const text = codeEl.textContent || '';
-      // 检查语言标记
       const langClass = Array.from(codeEl.classList).find((c) => c.startsWith('language-'));
       if (langClass === 'language-mermaid') {
         renderBlock(codeEl, text);
         return;
       }
-      // 内容检测
       if (isMermaidCode(text)) {
         renderBlock(codeEl, text);
       }
     });
   }
 
-  // === 公开 API ===
   function init() {
     if (isInitialized) return;
 
@@ -368,36 +543,44 @@ NLM.MermaidRender = (() => {
     chrome.storage.onChanged.addListener(handleStorageChange);
 
     processCodeBlocks();
+    createStudioTriggerButton();
+    updateStudioBtnPosition();
 
-    // 1. 每 2 秒进行一次轻量级的轮询处理，解决路由切换与流式打字结束后可能发生的事件丢失
-    const pollTimer = setInterval(processCodeBlocks, 2000);
-
-    // 2. 使用 MutationObserver 实时监听快速变动
-    let debounceTimer;
     observer = new MutationObserver(() => {
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(processCodeBlocks, 800);
+      clearTimeout(observer._debounceTimer);
+      observer._debounceTimer = setTimeout(processCodeBlocks, 800);
     });
 
     observer.observe(document.body, {
       childList: true,
       subtree: true,
-      characterData: true,
     });
 
-    isInitialized = { pollTimer };
+    isInitialized = true;
     console.log(LOG, '已启动');
   }
 
   function destroy() {
-    if (observer) observer.disconnect();
-    if (isInitialized && isInitialized.pollTimer) {
-      clearInterval(isInitialized.pollTimer);
+    if (observer) {
+      clearTimeout(observer._debounceTimer);
+      observer.disconnect();
+      observer = null;
     }
+    NLM.PanelManager?.unregister('mermaidModal');
+    if (studioTriggerBtn) {
+      studioTriggerBtn.remove();
+      studioTriggerBtn = null;
+    }
+    if (posTimer) cancelAnimationFrame(posTimer);
     chrome.storage.onChanged.removeListener(handleStorageChange);
-    observer = null;
     isInitialized = false;
   }
 
-  return { init, destroy };
+  return {
+    init,
+    destroy,
+    openStudio: (code) => NLM.MermaidEditorModal.open(code),
+    sanitizeMermaidCode,
+    DEFAULT_CONFIG_HEADER
+  };
 })();

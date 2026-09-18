@@ -64,6 +64,29 @@
         </label>
       </div>
 
+      <!-- 选中文本引用格式选择 -->
+      <div class="sub-setting" id="quote-reply-format-group">
+        <div class="setting-name-small" data-i18n="quoteReplyFormat"></div>
+        <div class="radio-group" id="quoteReplyFormatGroup">
+          <label class="radio-option">
+            <input type="radio" name="quoteReplyFormat" value="codeblock">
+            <span data-i18n="quoteFormatCodeBlock"></span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="quoteReplyFormat" value="markdown">
+            <span data-i18n="quoteFormatMarkdown"></span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="quoteReplyFormat" value="corner">
+            <span data-i18n="quoteFormatCorner"></span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="quoteReplyFormat" value="quotes">
+            <span data-i18n="quoteFormatQuotes"></span>
+          </label>
+        </div>
+      </div>
+
       <div class="setting-item" id="setting-formulaCopy">
         <div class="setting-info">
           <span class="setting-icon">📐</span>
@@ -189,6 +212,33 @@
         </label>
       </div>
 
+      <!-- 来源引用格式选择 -->
+      <div class="sub-setting" id="source-citation-format-group">
+        <div class="setting-name-small" data-i18n="sourceCitationQuoteFormat"></div>
+        <div class="radio-group" id="sourceCitationQuoteFormatGroup">
+          <label class="radio-option">
+            <input type="radio" name="sourceCitationQuoteFormat" value="book">
+            <span data-i18n="sourceCitationQuoteBook"></span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="sourceCitationQuoteFormat" value="double">
+            <span data-i18n="sourceCitationQuoteDouble"></span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="sourceCitationQuoteFormat" value="cn_double">
+            <span data-i18n="sourceCitationQuoteCnDouble"></span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="sourceCitationQuoteFormat" value="corner">
+            <span data-i18n="sourceCitationQuoteCorner"></span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="sourceCitationQuoteFormat" value="none">
+            <span data-i18n="sourceCitationQuoteNone"></span>
+          </label>
+        </div>
+      </div>
+
       <div class="setting-item" id="setting-mermaid">
         <div class="setting-info">
           <span class="setting-icon">📊</span>
@@ -215,6 +265,9 @@
           <div>
             <div class="setting-name" data-i18n="featureVideoWatermark"></div>
             <div class="setting-desc" data-i18n="featureVideoWatermarkDesc"></div>
+            <div class="setting-notice" style="font-size: 11px; color: #10b981; margin-top: 4px; display: flex; align-items: center; gap: 3px;">
+              <span>💡 官方 Notebook 现已原生支持【移除水印】，推荐使用官方原生设置</span>
+            </div>
           </div>
         </div>
         <label class="toggle">
@@ -294,6 +347,8 @@
     </footer>
   </div>
 
+  <script src="../src/utils/i18n.js"></script>
+  <script src="../src/utils/storage.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

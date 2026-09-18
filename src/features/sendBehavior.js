@@ -9,6 +9,12 @@ window.NLM = NLM;
 
 NLM.SendBehavior = (() => {
   const LOG = '[NLM Enhancer SendBehavior]';
+
+  // Iframe 安全门
+  if (window.self !== window.top) {
+    return { init() {}, destroy() {} };
+  }
+
   let isEnabled = false;
   let isListenersActive = false;
   let observer = null;

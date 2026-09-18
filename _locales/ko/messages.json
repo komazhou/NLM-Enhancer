@@ -20,6 +20,21 @@
   "featureQuoteReplyDesc": {
     "message": "텍스트 선택 시 인용 버튼 표시"
   },
+  "quoteReplyFormat": {
+    "message": "인용 형식"
+  },
+  "quoteFormatCodeBlock": {
+    "message": "코드 블록 (```) [기본값]"
+  },
+  "quoteFormatMarkdown": {
+    "message": "Markdown 인용 (>)"
+  },
+  "quoteFormatCorner": {
+    "message": "낫표 (「」)"
+  },
+  "quoteFormatQuotes": {
+    "message": "큰따옴표 (“”)"
+  },
   "featureFormulaCopy": {
     "message": "수식 클릭 복사"
   },
@@ -501,22 +516,34 @@
     }
   },
   "updateFeature1": {
-    "message": "대화창 우측 초슬림 퀵 내비게이션 바"
+    "message": "대화 상태 모니터링 및 AI 사용량 바"
   },
   "updateFeature1Desc": {
-    "message": "채팅 우측 가장자리에 3-in-1 내비게이션 바 추가: [맨 위로 이동&로드] 전체 대화 자동 로드; [대화 검색] 질문/답변 전문 검색 및 하이라이트 이동; [맨 아래로] 최신 메시지로 즉시 이동."
+    "message": "입력창 하단에 대칭 배치된 상태 및 사용량 표시줄. 다단계 반응형 축소로 겹침 방지, 원클릭 전체 대화 로드 및 출처 저장, 안전한 로컬 백업 지원."
   },
   "updateFeature2": {
-    "message": "전체 로드 내보내기 및 스마트 즉시 실행"
+    "message": "장문 답변 질문 상단 고정 및 부드러운 이동"
   },
   "updateFeature2Desc": {
-    "message": "전체 로드 내보내기와 현재 로드 내보내기 버튼 추가. 한 번 로드되면 이후 내보내기 및 검색이 즉시 실행되며, (GNB대화) 접두사를 지원합니다."
+    "message": "긴 답변을 위로 스크롤할 때 질문이 화면 최상단에 자동으로 고정됩니다. 클릭하면 해당 대화 카드로 부드럽게 이동합니다."
   },
   "updateFeature3": {
-    "message": "프롬프트 보관함 # 트리거 및 UI 리디자인"
+    "message": "Mermaid 미리보기 및 제자리 텍스트 편집 대폭 개선"
   },
   "updateFeature3Desc": {
-    "message": "입력창에 # (또는 /, $, !) 입력 시 프롬프트 자동 완성 및 빠른 삽입 지원; 프롬프트 보관함 UI가 50% 더 컴팩트하고 세련되게 개선되었습니다."
+    "message": "특허 표준 흑백 라인 및 Visio 스타일 렌더링, 다이어그램 텍스트를 더블 클릭하여 코드 없이 즉시 수정, 픽셀 단위 여백 자르기 및 2x/4x 고해상도 내보내기 지원."
+  },
+  "updateFeature4": {
+    "message": "출처 이름 바꾸기, 다중 태그 및 중복 정리"
+  },
+  "updateFeature4Desc": {
+    "message": "다중 태그 지원 및 원본 이름 깔끔 표시. 접두사/치환/번호 이름 바꾸기 모드와 유사도 정밀 스캔으로 중복 출처를 깔끔하게 정리하세요."
+  },
+  "updateFeature5": {
+    "message": "입력 임시 저장 및 단축키 커스텀"
+  },
+  "updateFeature5Desc": {
+    "message": "입력창 내용 자동 임시 저장 및 새로고침 시 복원. Ctrl+Enter 전송(Enter 줄바꿈) 및 AI 생성 중 강제 스크롤 방지 지원."
   },
   "updateBtn": {
     "message": "확인"
@@ -631,11 +658,26 @@
   "footerText": {
     "message": "NotebookLM을 위해 ❤️로 제작됨"
   },
+  "btnMermaidPreview": {
+    "message": "📊 다이어그램 미리보기"
+  },
   "btnMermaidDiagram": {
     "message": "다이어그램 보기"
   },
   "btnMermaidCode": {
     "message": "코드 보기"
+  },
+  "btnMermaidModal": {
+    "message": "🔍 확대 미리보기"
+  },
+  "btnMermaidFit": {
+    "message": "🎯 창에 맞추기"
+  },
+  "btnMermaidCopyImg": {
+    "message": "📷 이미지 복사"
+  },
+  "btnMermaidCopyCode": {
+    "message": "📋 코드 복사"
   },
   "featureBatchDelete": {
     "message": "소스 관리"
@@ -897,6 +939,27 @@
   },
   "sourceCitationTriggerNone": {
     "message": "비활성화"
+  },
+  "sourceCitationQuoteFormat": {
+    "message": "따옴표 형식"
+  },
+  "sourceCitationQuoteLabel": {
+    "message": "형식:"
+  },
+  "sourceCitationQuoteBook": {
+    "message": "《겹낫표》 [기본값]"
+  },
+  "sourceCitationQuoteDouble": {
+    "message": "\"큰따옴표\""
+  },
+  "sourceCitationQuoteCnDouble": {
+    "message": "“전각 큰따옴표”"
+  },
+  "sourceCitationQuoteCorner": {
+    "message": "「낫표」"
+  },
+  "sourceCitationQuoteNone": {
+    "message": "없음 (기호 없음)"
   },
   "btnAddSource": {
     "message": "소스에 추가"

@@ -13,6 +13,11 @@ window.__NLM_IS_FULLY_LOADED = window.__NLM_IS_FULLY_LOADED || false;
 NLM.TimelineSearch = (() => {
   const LOG = '[NLM Enhancer TimelineSearch]';
 
+  // Iframe 安全门
+  if (window.self !== window.top) {
+    return { init() {}, destroy() {} };
+  }
+
   let toolbar = null;
   let searchPanel = null;
   let posTimer = null;
@@ -20,22 +25,10 @@ NLM.TimelineSearch = (() => {
   let isLoadingAll = false;
 
   /**
-   * 递归定位当前聊天对话的滚动容器
+   * 递归定位当前聊天对话的滚动容器（下沉复用 NLM.DOM）
    */
   function findChatScrollContainer() {
-    const msg = document.querySelector('.individual-message, .chat-message-pair, mat-mdc-card.from-user-message-card-content, mat-mdc-card.to-user-message-card-content');
-    if (msg) {
-      let parent = msg.parentElement;
-      while (parent && parent !== document.body) {
-        const style = window.getComputedStyle(parent);
-        const overflowY = style.overflowY;
-        if ((overflowY === 'auto' || overflowY === 'scroll') && parent.scrollHeight > parent.clientHeight) {
-          return parent;
-        }
-        parent = parent.parentElement;
-      }
-    }
-    return document.querySelector('.chat-panel-content, .scroll-area-desktop, .scroll-container, cdk-virtual-scroll-viewport, .chat-viewport, .chat-panel') || document.documentElement;
+    return NLM.DOM.findChatScrollContainer();
   }
 
   /**
@@ -335,6 +328,10 @@ NLM.TimelineSearch = (() => {
     });
   }
 
+  let lastTlLeft = -1;
+  let lastTlTop = -1;
+  let lastTlDisplay = '';
+
   /**
    * 定位逻辑：置于对话区域的右侧，紧贴右边缘
    */
@@ -347,18 +344,31 @@ NLM.TimelineSearch = (() => {
       if (chatArea && isInNotebook && !hasDialog) {
         const rect = chatArea.getBoundingClientRect();
         if (rect.width > 0 && rect.height > 0) {
-          toolbar.style.display = 'flex';
-          toolbar.style.left = `${rect.right - toolbar.offsetWidth}px`;
-          toolbar.style.top = `${rect.top + rect.height / 2}px`;
+          const left = Math.round(rect.right - toolbar.offsetWidth);
+          const top = Math.round(rect.top + rect.height / 2);
+          if (lastTlDisplay !== 'flex') {
+            toolbar.style.display = 'flex';
+            lastTlDisplay = 'flex';
+          }
+          if (lastTlLeft !== left) {
+            toolbar.style.left = `${left}px`;
+            lastTlLeft = left;
+          }
+          if (lastTlTop !== top) {
+            toolbar.style.top = `${top}px`;
+            lastTlTop = top;
+          }
           if (searchPanel) {
             updatePanelPosition();
           }
-        } else {
+        } else if (lastTlDisplay !== 'none') {
           toolbar.style.display = 'none';
+          lastTlDisplay = 'none';
           closePanel();
         }
-      } else {
+      } else if (lastTlDisplay !== 'none') {
         toolbar.style.display = 'none';
+        lastTlDisplay = 'none';
         closePanel();
       }
     }

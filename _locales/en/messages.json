@@ -22,6 +22,21 @@
   "featureQuoteReplyDesc": {
     "message": "Show a quote button when text is selected"
   },
+  "quoteReplyFormat": {
+    "message": "Quote Format"
+  },
+  "quoteFormatCodeBlock": {
+    "message": "Code Block (```) [Default]"
+  },
+  "quoteFormatMarkdown": {
+    "message": "Markdown Quote (>)"
+  },
+  "quoteFormatCorner": {
+    "message": "Corner Brackets (「」)"
+  },
+  "quoteFormatQuotes": {
+    "message": "Double Quotes (“”)"
+  },
   "featureFormulaCopy": {
     "message": "Click-to-Copy Formula"
   },
@@ -187,8 +202,17 @@
   "dialogAddPromptTitle": {
     "message": "Add Custom Prompt"
   },
+  "dialogTitlePlaceholder": {
+    "message": "Title (e.g. 📌 Code Review)"
+  },
+  "dialogTagsPlaceholder": {
+    "message": "Tags (comma separated, e.g. Code, Review)"
+  },
+  "dialogTextPlaceholder": {
+    "message": "Prompt content..."
+  },
   "dialogPromptTitlePlaceholder": {
-    "message": "Title (e.g., 📌 Code Review)"
+    "message": "Title (e.g. 📌 Code Review)"
   },
   "dialogPromptTextPlaceholder": {
     "message": "Prompt content..."
@@ -260,19 +284,28 @@
     "message": "Stash selected Q&A blocks for merged export"
   },
   "stashTooltip": {
-    "message": "Stash for merged export"
+    "message": "Mark as useful for batch export"
   },
   "stashBtnLabel": {
-    "message": "Stash"
+    "message": "Mark as Useful"
   },
   "stashBtnStashed": {
-    "message": "Stashed"
+    "message": "Marked as Useful"
   },
   "toastStashed": {
-    "message": "✓ Stashed"
+    "message": "✓ Marked as useful"
   },
   "toastUnstashed": {
-    "message": "✓ Removed from cart"
+    "message": "✓ Unmarked"
+  },
+  "healthCapsuleTooltip": {
+    "message": "Context Health & Load Meter (Click to configure)"
+  },
+  "archiveClearBtnLabel": {
+    "message": "Save to Sources & Clear"
+  },
+  "archiveClearTooltip": {
+    "message": "Save full chat as Markdown to Sources panel and clear current chat to start fresh"
   },
   "cartPanelTitle": {
     "message": "📦 Knowledge Cart"
@@ -506,22 +539,34 @@
     }
   },
   "updateFeature1": {
-    "message": "Ultra-Compact Chat Navigation Bar"
+    "message": "Context Health & Usage Tracker"
   },
   "updateFeature1Desc": {
-    "message": "Added a 3-in-1 navigation toolbar on the right inner edge: [Top & Load] auto preloads all history; [Search] full-text fuzzy search for Q&A with jump & flash; [Bottom] scrolls smoothly to latest."
+    "message": "Symmetrically arranged below input with multi-level responsive anti-collision; one-click full history backload, archive to sources, and safe local backup."
   },
   "updateFeature2": {
-    "message": "Full Preload Export & Instant Open"
+    "message": "Pinned Question & Smooth Jump"
   },
   "updateFeature2Desc": {
-    "message": "Added side-by-side Full Preload Export and Current Export buttons with a session-level state machine: export & search open instantly once loaded. Export titles now use (GNB Chat) prefix."
+    "message": "When reading long answers, questions automatically pin to the top of the viewport. Click to smoothly fly back to the corresponding Q&A card."
   },
   "updateFeature3": {
-    "message": "Prompt Vault # Trigger & UI Redesign"
+    "message": "Mermaid Preview & In-Place Editing"
   },
   "updateFeature3Desc": {
-    "message": "Type # (or customizable /, $, !) in the chat input for instant fuzzy prompt autocomplete and insert; Prompt Vault UI is now much cleaner and 50% more compact."
+    "message": "Patent-grade pure white/black line and Visio-style rendering, double-click diagram text for direct in-place editing, pixel-level edge trimming and 2x/4x HD export."
+  },
+  "updateFeature4": {
+    "message": "Source Renaming, Multi-Tags & Duplicate Scan"
+  },
+  "updateFeature4Desc": {
+    "message": "Multi-tag management with clean name restoration; prefix/suffix/replace/numbering rename modes, and deep similarity scanning to clean duplicates."
+  },
+  "updateFeature5": {
+    "message": "Draft Protection & Shortcut Customization"
+  },
+  "updateFeature5Desc": {
+    "message": "Auto-save input drafts with restore on reload; support Ctrl+Enter to send (Enter for newline) and prevent auto-scroll while AI generates."
   },
   "updateBtn": {
     "message": "OK"
@@ -633,11 +678,26 @@
   "footerText": {
     "message": "Made with ❤️ for NotebookLM"
   },
+  "btnMermaidPreview": {
+    "message": "📊 Preview Diagram"
+  },
   "btnMermaidDiagram": {
     "message": "View Diagram"
   },
   "btnMermaidCode": {
     "message": "View Code"
+  },
+  "btnMermaidModal": {
+    "message": "🔍 Zoom Modal"
+  },
+  "btnMermaidFit": {
+    "message": "🎯 Fit to Window"
+  },
+  "btnMermaidCopyImg": {
+    "message": "📷 Copy Image"
+  },
+  "btnMermaidCopyCode": {
+    "message": "📋 Copy Code"
   },
   "featureBatchDelete": {
     "message": "Source Manager",
@@ -1002,6 +1062,27 @@
   "sourceCitationTriggerNone": {
     "message": "None"
   },
+  "sourceCitationQuoteFormat": {
+    "message": "Enclosing Style"
+  },
+  "sourceCitationQuoteLabel": {
+    "message": "Format:"
+  },
+  "sourceCitationQuoteBook": {
+    "message": "《Title Marks》 [Default]"
+  },
+  "sourceCitationQuoteDouble": {
+    "message": "\"Double Quotes\""
+  },
+  "sourceCitationQuoteCnDouble": {
+    "message": "“Chinese Quotes”"
+  },
+  "sourceCitationQuoteCorner": {
+    "message": "「Corner Brackets」"
+  },
+  "sourceCitationQuoteNone": {
+    "message": "Plain (No Quotes)"
+  },
   "btnAddSource": {
     "message": "Add to Sources"
   },
@@ -1016,6 +1097,9 @@
   },
   "toastUploadFailed": {
     "message": "Failed to add to sources, please try again"
+  },
+  "btnStashSelection": {
+    "message": "Stash"
   },
   "btnCopySelection": {
     "message": "Copy"
@@ -1126,5 +1210,58 @@
   },
   "promptVaultAutocompleteFooter": {
     "message": "↑↓ Navigate, Enter/Tab Select, Esc Cancel"
+  },
+  "sidebarBtnTag": {
+    "message": "Tag"
+  },
+  "sidebarBtnTagTitle": {
+    "message": "Add/manage tags or batch rename selected visible sources"
+  },
+  "tagFilterAll": {
+    "message": "All"
+  },
+  "tagFilterUntagged": {
+    "message": "Untagged"
+  },
+  "tagQuickModalTitle": {
+    "message": "Source Tagging & Rename"
+  },
+  "tabQuickTag": {
+    "message": "🏷️ Quick Tag"
+  },
+  "tabBatchRename": {
+    "message": "✏️ Batch Rename"
+  },
+  "tagInputLabel": {
+    "message": "Tag Name"
+  },
+  "tagInputPlaceholder": {
+    "message": "Enter tag (e.g. Paper, Meeting, Draft)"
+  },
+  "tagActionAppend": {
+    "message": "Append Tag (Keep existing)"
+  },
+  "tagActionReplace": {
+    "message": "Replace All with Single Tag"
+  },
+  "tagActionRemoveSpecific": {
+    "message": "Remove Specific Tag"
+  },
+  "tagActionRemoveAll": {
+    "message": "Clear All Tags"
+  },
+  "tagPreviewLabel": {
+    "message": "Rename Preview"
+  },
+  "tagApplyBtn": {
+    "message": "Apply Changes"
+  },
+  "tagSuccessToast": {
+    "message": "✓ Successfully updated tags for $COUNT$ sources",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
   }
 }
