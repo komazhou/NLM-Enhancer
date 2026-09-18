@@ -1,5 +1,5 @@
 /**
- * NLM Enhancer Background Script (v1.9.1.1)
+ * NLM Enhancer Background Script (v1.9.1)
  */
 
 // NotebookLM CSP 解除：移除 CSP 头以允许扩展脚本安全运行离线渲染
