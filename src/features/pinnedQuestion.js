@@ -100,7 +100,7 @@ NLM.PinnedQuestion = (() => {
     barEl.className = 'nlm-pinned-question-bar';
     barEl.setAttribute('role', 'button');
     barEl.setAttribute('tabindex', '0');
-    barEl.setAttribute('title', '点击回到此回答顶部');
+    barEl.setAttribute('title', '点击回到问题顶部');
 
     barEl.innerHTML = `
       <div class="nlm-pinned-question-badge">
@@ -109,12 +109,6 @@ NLM.PinnedQuestion = (() => {
       </div>
       <div class="nlm-pinned-question-body">
         <div class="nlm-pinned-question-text"></div>
-      </div>
-      <div class="nlm-pinned-question-action">
-        <span class="nlm-pinned-action-text">回到顶部</span>
-        <svg class="nlm-pinned-arrow-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="18 15 12 9 6 15"></polyline>
-        </svg>
       </div>
     `;
 

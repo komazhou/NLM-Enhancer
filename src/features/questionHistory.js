@@ -109,7 +109,7 @@ NLM.QuestionHistory = (() => {
         lastDisplay = 'none';
       }
     }
-    posTimer = requestAnimationFrame(updateBtnPosition);
+    posTimer = setTimeout(updateBtnPosition, 350);
   }
 
   function togglePanel() { panel ? closePanel() : openPanel(); }
@@ -222,7 +222,8 @@ NLM.QuestionHistory = (() => {
     await loadData();
     createTriggerButton();
     setupCapture();
-    posTimer = requestAnimationFrame(updateBtnPosition);
+    updateBtnPosition();
+    window.addEventListener('resize', updateBtnPosition);
     NLM.PanelManager?.register('questionHistory', { close: closePanel });
     isInitialized = true;
     console.log(LOG, '已启动 (v1.3.1.1)');
@@ -232,7 +233,8 @@ NLM.QuestionHistory = (() => {
     closePanel();
     NLM.PanelManager?.unregister('questionHistory');
     if (triggerBtn) triggerBtn.remove();
-    if (posTimer) cancelAnimationFrame(posTimer);
+    if (posTimer) clearTimeout(posTimer);
+    window.removeEventListener('resize', updateBtnPosition);
     triggerBtn = null;
     isInitialized = false;
   }

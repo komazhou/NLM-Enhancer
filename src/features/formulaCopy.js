@@ -326,6 +326,26 @@ NLM.FormulaCopy = (() => {
     }
   }
 
+  function formatMultiLineLatex(latex) {
+    if (!latex) return '';
+    let s = latex.trim();
+    if (s.startsWith('\\[') && s.endsWith('\\]')) {
+      s = s.slice(2, -2).trim();
+    } else if (s.startsWith('[') && s.endsWith('\\]')) {
+      s = s.slice(1, -2).trim();
+    } else if (s.startsWith('\\[') && s.endsWith(']')) {
+      s = s.slice(2, -1).trim();
+    }
+    if (/\\begin\{(align|alignat|cases|dcases|gather|split|equation)/.test(s)) {
+      s = s.replace(/(\\begin\{[^}]+\}(?:\{[^}]*\})?)\s*/g, '$1\n')
+           .replace(/\s*(\\\\+|\\(?=\s))\s*/g, ' \\\\\n')
+           .replace(/\s*(\\end\{[^}]+\})/g, '\n$1')
+           .replace(/(\\end\{[^}]+\})\s*(\\quad)/g, '$1\n$2')
+           .replace(/(\\quad)\s*(\\begin\{)/g, '$1\n$2');
+    }
+    return s;
+  }
+
   function extractLatex(element) {
     if (!element) return null;
 
@@ -333,13 +353,23 @@ NLM.FormulaCopy = (() => {
       return element.getAttribute('data-nlm-latex');
     }
 
-    const container = element.closest('.katex, .MathJax, mjx-container, [data-math], math, .math-inline, .math-block') || element;
+    const container = element.closest('.katex, .katex-error, .MathJax, mjx-container, [data-math], [data-tex], math, .math-inline, .math-block') || element;
 
-    const attrLatex = container.getAttribute('data-math') || container.getAttribute('data-latex') ||
+    // 1. 优先提取显式 LaTeX 属性
+    const attrLatex = container.getAttribute('data-math') || container.getAttribute('data-latex') || container.getAttribute('data-tex') ||
                      container.querySelector('[data-math]')?.getAttribute('data-math') ||
-                     container.querySelector('[data-latex]')?.getAttribute('data-latex');
+                     container.querySelector('[data-latex]')?.getAttribute('data-latex') ||
+                     container.querySelector('[data-tex]')?.getAttribute('data-tex');
     if (attrLatex) return attrLatex;
 
+    // 1.1 关键核心：KaTeX 渲染错误回退提取（常见于 \begin{align} 等顶层多行环境嵌套在 \[ \] 中导致的 KaTeX 报错）
+    const errorEl = container.classList?.contains('katex-error') ? container : container.querySelector?.('.katex-error');
+    if (errorEl && errorEl.textContent) {
+      const errText = errorEl.textContent.trim();
+      if (errText) return formatMultiLineLatex(errText);
+    }
+
+    // 2. 关键核心：优先提取 KaTeX/MathML 的原生 <annotation> 标签（100% 原始完整 LaTeX）
     try {
       const annotations = Array.from(container.querySelectorAll('*')).filter(n => n.localName === 'annotation');
       for (const ann of annotations) {
@@ -351,17 +381,14 @@ NLM.FormulaCopy = (() => {
       }
     } catch (e) {}
 
+    // 3. MathJax 的 script 标签提取
     if (container.localName === 'mjx-container' || container.querySelector('mjx-container')) {
       const mjx = container.localName === 'mjx-container' ? container : container.querySelector('mjx-container');
       const script = mjx.querySelector('script[type^="math/tex"]');
       if (script?.textContent) return script.textContent.trim();
-      const assist = mjx.querySelector('[aria-label]');
-      if (assist) {
-        const label = assist.getAttribute('aria-label');
-        if (label && (label.includes('\\') || label.includes('^'))) return label;
-      }
     }
 
+    // 4. MathML 标签转译
     const mathml = Array.from(container.querySelectorAll('*')).find(n => n.localName === 'math') || 
                    (container.localName === 'math' ? container : null);
     if (mathml) {
@@ -371,6 +398,13 @@ NLM.FormulaCopy = (() => {
       } catch (e) {}
     }
 
+    // 5. 兜底辅助属性（aria-label）
+    const ariaLabel = container.getAttribute('aria-label') || container.querySelector('[aria-label]')?.getAttribute('aria-label');
+    if (ariaLabel && (ariaLabel.includes('\\') || ariaLabel.includes('^') || ariaLabel.includes('_'))) {
+      return ariaLabel.trim();
+    }
+
+    // 6. 视觉 DOM 逆向解析（最后防线）
     const katexHtml = container.querySelector('.katex-html');
     if (katexHtml) {
       try {
@@ -452,8 +486,26 @@ NLM.FormulaCopy = (() => {
     return el;
   }
 
-  function wrapMathMLForWordHtml(mathml) {
-    return `<html xmlns:mml="${MATHML_NS}"><head><meta charset="utf-8"></head><body>${mathml}</body></html>`;
+  function wrapMathMLForWordHtml(html) {
+    if (!html) return '';
+    // 关键防御：如果已经包含完整 html 文档或 doctype 声明，严禁二次包装导致 Word 剪贴板语法崩坏与降级
+    if (html.includes('<html') || html.includes('<!DOCTYPE') || html.includes('<!doctype')) {
+      return html;
+    }
+    return `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="utf-8">
+  <meta name="ProgId" content="Word.Document">
+  <meta name="Generator" content="Microsoft Word 15">
+</head>
+<body>
+${html}
+</body>
+</html>`;
   }
 
   /**
@@ -568,49 +620,215 @@ NLM.FormulaCopy = (() => {
 
   function isDisplayMode(el) {
     if (!el) return false;
+    if (el.getAttribute?.('data-nlm-display') === 'block') return true;
     if (el.classList?.contains('katex-display') || el.classList?.contains('math-block')) return true;
     if (el.tagName?.toLowerCase() === 'math' && el.getAttribute('display') === 'block') return true;
     try {
-      if (el.closest('.katex-display') || el.closest('.math-block')) return true;
+      if (el.closest('.katex-display') || el.closest('.math-block') || el.closest('[display="block"]') || el.closest('[data-nlm-display="block"]')) return true;
     } catch (e) {}
-    return !!el.querySelector('math[display="block"]');
+    if (el.querySelector?.('.katex-display, math[display="block"], [data-nlm-display="block"]')) return true;
+    const p = el.parentElement;
+    if (p && (p.classList?.contains('katex-display') || p.getAttribute('display') === 'block' || p.getAttribute?.('data-nlm-display') === 'block')) return true;
+    
+    // KaTeX 渲染错误或多行环境检测（若包含多行方程、分段函数或标号，坚决归为块级显示）
+    if (el.matches?.('.katex-error') || el.closest?.('.katex-error') || el.querySelector?.('.katex-error')) {
+      const text = el.textContent || '';
+      if (/\\begin\{(align|alignat|cases|dcases|gather|matrix|pmatrix|bmatrix|vmatrix|Vmatrix|split|equation)\}/.test(text) || /\\tag\*?\{/.test(text)) {
+        return true;
+      }
+    }
+    return false;
   }
 
-  function wrapFormula(formula, isBlock) {
-    let raw = formula.trim().replace(/^(\$\$?|\\\[|\\\()\s*|\s*(\$\$?|\\\]|\\\))$/g, '').trim();
-    
-    // 修复 Bug 3: 将 Unicode 撇号 ′ (U+2032) 和中文单引号 ’ (U+2019) 替换为标准 ASCII 单引号 '
-    // 修复 Bug 4: 消除冗余的 ^{'} 语法（MathType 不支持），直接替换为 ' 或 ^{\prime}
-    raw = raw.replace(/[′’]/g, "'").replace(/\^{'}/g, "'");
-
-    // 修复：将常见的 Unicode 数学符号替换为 LaTeX 命令，增强 MathType 兼容性
-    const unicodeLatexMap = {
-      'ε': '\\varepsilon ', 'ϵ': '\\varepsilon ',
-      '∪': '\\cup ', '∩': '\\cap ', '∈': '\\in ', '∉': '\\notin ',
-      '⊂': '\\subset ', '⊃': '\\supset ', '⊆': '\\subseteq ', '⊇': '\\supseteq ',
-      '∅': '\\emptyset ', '∀': '\\forall ', '∃': '\\exists ', '¬': '\\neg ',
-      '∨': '\\vee ', '∧': '\\wedge ', '∞': '\\infty ', '≈': '\\approx ',
-      '≠': '\\neq ', '≤': '\\leq ', '≥': '\\geq ', '±': '\\pm ', '×': '\\times ', '÷': '\\div '
-    };
-    for (const [u, l] of Object.entries(unicodeLatexMap)) {
-      if (raw.includes(u)) raw = raw.split(u).join(l);
+  function extractBalancedBraces(str, openChar, closeChar, startIndex) {
+    let depth = 0;
+    for (let i = startIndex; i < str.length; i++) {
+      if (str[i] === '\\') { i++; continue; }
+      if (str[i] === openChar) depth++;
+      else if (str[i] === closeChar) {
+        depth--;
+        if (depth === 0) return { content: str.slice(startIndex + 1, i), endIndex: i };
+      }
     }
+    return null;
+  }
 
-    // 满足用户偏好：使用 \varepsilon 代替 \epsilon
-    raw = raw.replace(/\\epsilon\b/g, '\\varepsilon ');
+  function normalizeUnicodeAndFonts(text) {
+    let s = text;
+    const mathMap = {
+      'ε': '\\varepsilon ', 'ϵ': '\\varepsilon ', 'μ': '\\mu ', 'σ': '\\sigma ', 'α': '\\alpha ', 'β': '\\beta ', 'γ': '\\gamma ',
+      'δ': '\\delta ', 'θ': '\\theta ', 'λ': '\\lambda ', 'π': '\\pi ', 'ω': '\\omega ', 'Δ': '\\Delta ', '∆': '\\Delta ',
+      '×': '\\times ', '±': '\\pm ', '÷': '\\div ', '∞': '\\infty ', '≈': '\\approx ', '≠': '\\neq ',
+      '≤': '\\leq ', '≥': '\\geq ', '∫': '\\int ', '∑': '\\sum ', '∏': '\\prod ', '∂': '\\partial ',
+      '⋅': '\\cdot ', '…': '\\dots ', '∇': '\\nabla ', '∀': '\\forall ', '∃': '\\exists ', '∈': '\\in ',
+      '∪': '\\cup ', '∩': '\\cap ', '∉': '\\notin ', '⊂': '\\subset ', '⊃': '\\supset ', '⊆': '\\subseteq ', '⊇': '\\supseteq ',
+      '∅': '\\emptyset ', '¬': '\\neg ', '∨': '\\vee ', '∧': '\\wedge '
+    };
+    for (const [uni, tex] of Object.entries(mathMap)) {
+      if (s.includes(uni)) s = s.split(uni).join(tex);
+    }
+    s = s.replace(/\\epsilon\b/g, '\\varepsilon ');
+    s = s.replace(/\\bm\{([^}]+)\}/g, '\\mathbf{$1}');
+    s = s.replace(/\\boldsymbol\{([^}]+)\}/g, '\\mathbf{$1}');
+    s = s.replace(/\\boldsymbol\s*([a-zA-Z0-9\\]+)/g, '\\mathbf{$1}');
+    s = s.replace(/\\bold\b/g, '\\mathbf');
+    s = s.replace(/\\mathtt\{([^}]+)\}/g, '\\mathrm{$1}');
+    s = s.replace(/\.{3}/g, '\\dots ');
 
-    // MathType 兼容增强：将 \boldsymbol 转换为 \mathbf
-    raw = raw.replace(/\\boldsymbol\{([^}]+)\}/g, '\\mathbf{$1}');
-    raw = raw.replace(/\\boldsymbol\s*([a-zA-Z0-9\\]+)/g, '\\mathbf{$1}');
+    s = s.replace(/\\sum(?!\s*\\limits)(_\S+|\^|\s*_)/g, '\\sum\\limits$1');
+    s = s.replace(/\\prod(?!\s*\\limits)(_\S+|\^|\s*_)/g, '\\prod\\limits$1');
+    s = s.replace(/\\lim(?!\s*\\limits)(_\S+|\^|\s*_)/g, '\\lim\\limits$1');
 
-    // 规范化求和/乘积/极限的上下标：添加 \limits
-    raw = raw.replace(/\\sum(?!\s*\\limits)(_\S+|\^|\s*_)/g, '\\sum\\limits$1');
-    raw = raw.replace(/\\prod(?!\s*\\limits)(_\S+|\^|\s*_)/g, '\\prod\\limits$1');
-    raw = raw.replace(/\\lim(?!\s*\\limits)(_\S+|\^|\s*_)/g, '\\lim\\limits$1');
+    s = s.replace(/[′’]/g, "'").replace(/\^{'}/g, "'");
+    s = s.replace(/\^\{\^\{(['′]+)\}\}/g, "$1").replace(/\^\{(['′]+)\}/g, "$1");
+    s = s.replace(/([a-zA-Z])\^\{?(['′]+)\}?/g, "$1$2");
 
+    s = s.replace(/‖/g, '\\|');
+    s = s.replace(/\\\|([^\|\n]+)\\\|_\{([^}]+)\}\^\{([^}]+)\}/g, "{\\left\\\\| $1 \\right\\\\|}_{$2}^{$3}");
+    s = s.replace(/\\\|([^\|\n]+)\\\|_\{([^}]+)\}/g, "{\\left\\\\| $1 \\right\\\\|}_{$2}");
+    s = s.replace(/\\\|([^\|\n]+)\\\|\^\{([^}]+)\}/g, "{\\left\\\\| $1 \\right\\\\|}^{$2}");
+    // Plain TeX \choose -> \binom
+    s = s.replace(/\{([^{}]+)\s+\\choose\s+([^{}]+)\}/g, '\\binom{$1}{$2}');
+
+    // MathType 不支持的希腊字母变体降维
+    s = s.replace(/\\varkappa\b/g, '\\kappa')
+         .replace(/\\varpi\b/g, '\\pi')
+         .replace(/\\varDelta\b/g, '\\Delta')
+         .replace(/\\varTheta\b/g, '\\Theta')
+         .replace(/\\varLambda\b/g, '\\Lambda')
+         .replace(/\\varXi\b/g, '\\Xi')
+         .replace(/\\varPi\b/g, '\\Pi')
+         .replace(/\\varSigma\b/g, '\\Sigma')
+         .replace(/\\varUpsilon\b/g, '\\Upsilon')
+         .replace(/\\varPhi\b/g, '\\Phi')
+         .replace(/\\varPsi\b/g, '\\Psi')
+         .replace(/\\varOmega\b/g, '\\Omega');
+
+    // 仅将全角或 Unicode 竖线转为标准绝对值或竖线，避免破坏 \left| 和 \right| 定界符
+    s = s.replace(/[∣｜]([^∣｜\n]+)[∣｜]/g, "\\left| $1 \\right|");
+    return s;
+  }
+
+  function normalizeAmsEnvironments(text) {
+    let s = text;
+    s = s.replace(/\\mathclap\{([^}]+)\}/g, '{$1}');
+    s = s.replace(/\\dotsi\b/g, '\\cdots');
+    s = s.replace(/\\middle\s*\\\|/g, '\\mid ').replace(/\\middle\s*\|/g, '\\mid ');
+
+    s = s.replace(/\{([^{}]+)\s+\\brace\s+([^{}]+)\}/g, '\\left\\{ \\begin{matrix} $1 \\\\ $2 \\end{matrix} \\right\\}');
+    s = s.replace(/\{([^{}]+)\s+\\brack\s+([^{}]+)\}/g, '\\left[ \\begin{matrix} $1 \\\\ $2 \\end{matrix} \\right]');
+
+    s = s.replace(/\\begin\{pmatrix\*\}\[[^\]]*\]/g, '\\begin{pmatrix}')
+         .replace(/\\end\{pmatrix\*\}/g, '\\end{pmatrix}');
+
+    s = s.replace(/\\begin\{align\*?\}/g, '\\begin{matrix}')
+         .replace(/\\end\{align\*?\}/g, '\\end{matrix}');
+    s = s.replace(/\\begin\{alignat\*?\}\{[^}]*\}/g, '\\begin{matrix}')
+         .replace(/\\end\{alignat\*?\}/g, '\\end{matrix}');
+    s = s.replace(/\\begin\{gather\*?\}/g, '\\begin{matrix}')
+         .replace(/\\end\{gather\*?\}/g, '\\end{matrix}');
+    s = s.replace(/\\begin\{split\*?\}/g, '\\begin{matrix}')
+         .replace(/\\end\{split\*?\}/g, '\\end{matrix}');
+    s = s.replace(/\\begin\{equation\*?\}/g, '')
+         .replace(/\\end\{equation\*?\}/g, '');
+    s = s.replace(/\\begin\{dcases\*?\}/g, '\\begin{cases}')
+         .replace(/\\end\{dcases\*?\}/g, '\\end{cases}');
+    return s;
+  }
+
+  function normalizeDiracAndArrows(text) {
+    let s = text;
+    let bIdx = s.indexOf('\\Braket{');
+    while (bIdx !== -1) {
+      const brace = extractBalancedBraces(s, '{', '}', bIdx + 7);
+      if (brace) {
+        const inner = brace.content.replace(/\\middle\s*\\\|/g, '\\mid ').replace(/\\middle\s*\|/g, '\\mid ');
+        s = s.slice(0, bIdx) + '\\left\\langle ' + inner + ' \\right\\rangle' + s.slice(brace.endIndex + 1);
+        bIdx = s.indexOf('\\Braket{');
+      } else break;
+    }
+    bIdx = s.indexOf('\\braket{');
+    while (bIdx !== -1) {
+      const brace = extractBalancedBraces(s, '{', '}', bIdx + 7);
+      if (brace) {
+        const inner = brace.content.replace(/\\middle\s*\\\|/g, '\\mid ').replace(/\\middle\s*\|/g, '\\mid ');
+        s = s.slice(0, bIdx) + '\\left\\langle ' + inner + ' \\right\\rangle' + s.slice(brace.endIndex + 1);
+        bIdx = s.indexOf('\\braket{');
+      } else break;
+    }
+    s = s.replace(/\\Bra\b\s*\{([^}]+)\}/g, '\\left\\langle $1 \\right|')
+         .replace(/\\Ket\b\s*\{([^}]+)\}/g, '\\left| $1 \\right\\rangle')
+         .replace(/\\Bra\b\s*([a-zA-Z\\]+)/g, '\\left\\langle $1 \\right|')
+         .replace(/\\Ket\b\s*([a-zA-Z\\]+)/g, '\\left| $1 \\right\\rangle');
+
+    s = s.replace(/\\xleftarrow\[([^\]]*)\]\{([^}]+)\}/g, '\\underset{$1}{\\overset{$2}{\\leftarrow}}');
+    s = s.replace(/\\xleftarrow\{([^}]+)\}/g, '\\stackrel{$1}{\\leftarrow}');
+    s = s.replace(/\\xrightarrow\[([^\]]*)\]\{([^}]+)\}/g, '\\underset{$1}{\\overset{$2}{\\rightarrow}}');
+    s = s.replace(/\\xrightarrow\{([^}]+)\}/g, '\\stackrel{$1}{\\rightarrow}');
+    s = s.replace(/\\xLeftarrow\{([^}]+)\}/g, '\\stackrel{$1}{\\Leftarrow}');
+    s = s.replace(/\\xRightarrow\{([^}]+)\}/g, '\\stackrel{$1}{\\Rightarrow}');
+    s = s.replace(/\\xHookleftarrow\{([^}]+)\}/g, '\\stackrel{$1}{\\leftarrow}');
+    s = s.replace(/\\xhookrightarrow\{([^}]+)\}/g, '\\stackrel{$1}{\\rightarrow}');
+    s = s.replace(/\\hookleftarrow\b/g, '\\leftarrow');
+    s = s.replace(/\\hookrightarrow\b/g, '\\rightarrow');
+    s = s.replace(/\\impliedby\b/g, '\\Longleftarrow');
+    s = s.replace(/\\implies\b/g, '\\Longrightarrow');
+    s = s.replace(/\\iff\b/g, '\\Longleftrightarrow');
+    return s;
+  }
+
+  function normalizeDecorationsAndColors(text) {
+    let s = text;
+    s = s.replace(/\\widetilde\{([^}]+)\}/g, '\\tilde{$1}');
+    s = s.replace(/\\[dtc]frac\b/g, '\\frac');
+    s = s.replace(/\\[dt]binom\b/g, '\\binom');
+
+    s = s.replace(/\\x?b?cancel\{([^}]+)\}/g, '{$1}');
+    s = s.replace(/\\boxed\{([^}]+)\}/g, '{$1}');
+    s = s.replace(/\\fbox\{([^}]+)\}/g, '{$1}');
+    s = s.replace(/\\overbracket\b/g, '\\overbrace').replace(/\\underbracket\b/g, '\\underbrace');
+
+    s = s.replace(/\\fcolorbox\{[^}]*\}\{[^}]*\}\{([^}]+)\}/g, '{$1}');
+    s = s.replace(/\\colorbox\{[^}]*\}\{([^}]+)\}/g, '{$1}');
+    s = s.replace(/\\textcolor\{[^}]*\}\{([^}]+)\}/g, '{$1}');
+    s = s.replace(/\\color\{[^}]*\}\{([^}]+)\}/g, '{$1}');
+    s = s.replace(/\\color\{[^}]*\}/g, '');
+
+    // MathType 不支持的间距指令：降维为标准 \quad
+    s = s.replace(/\\hskip\s*[^a-zA-Z\s\\]*(?:em|ex|pt|cm|mm|in)?/g, '\\quad ');
+    s = s.replace(/\\hspace\*?\{[^}]*\}/g, '\\quad ');
+
+    s = s.replace(/\\tag\*?\{([^}]+)\}/g, '\\quad ($1)');
+    s = s.replace(/\\left\\\[/g, '\\left[').replace(/\\right\\\]/g, '\\right]');
+    return s;
+  }
+
+  const FormulaNormalizer = {
+    clean: (rawLatex) => {
+      if (!rawLatex) return null;
+      let clean = rawLatex.trim()
+        .replace(/^(\$\$?|\\+\[|\\+\()[\s\n]*/, '')
+        .replace(/[\s\n]*(\$\$?|\\+\]|\\+\))$/, '')
+        .trim();
+      if (clean.startsWith('[') && clean.endsWith('\\]')) clean = clean.slice(1, -2).trim();
+      clean = clean.replace(/\\\\\((.*?)\\\\\)/g, '$1').replace(/\\\((.*?)\\\)/g, '$1');
+      clean = (NLM.FormulaCopy?.formatMultiLineLatex || formatMultiLineLatex)(clean);
+
+      clean = normalizeUnicodeAndFonts(clean);
+      clean = normalizeAmsEnvironments(clean);
+      clean = normalizeDiracAndArrows(clean);
+      clean = normalizeDecorationsAndColors(clean);
+
+      return clean.trim() || null;
+    }
+  };
+
+  function wrapFormula(formula, isBlock) {
+    const raw = FormulaNormalizer.clean(formula);
     if (!raw) return { text: '', html: '' };
 
     const result = { text: '', html: '' };
+    const wrappedBlock = `\\[${raw}\\]`;
     
     switch (currentFormat) {
       case 'notion':
@@ -624,18 +842,32 @@ NLM.FormulaCopy = (() => {
         if (mml) {
           const wordMml = toWordMathML(mml);
           result.text = wordMml; 
-          let standardMml = mml;
-          if (!standardMml.includes('xmlns=')) {
-            standardMml = standardMml.replace('<math', `<math xmlns="${MATHML_NS}"`);
-          }
+          let standardMml = mml
+            .replace(/[\u2061\u2062\u2063\u2064\u200B]/g, '')
+            .replace(/<math\b([^>]*)>/i, (match, attrs) => {
+              let newAttrs = attrs
+                .replace(/\s*class="[^"]*"/gi, '')
+                .replace(/\s*style="[^"]*"/gi, '');
+              if (!newAttrs.includes('xmlns=')) {
+                newAttrs = ` xmlns="${MATHML_NS}"` + newAttrs;
+              }
+              if (isBlock && !newAttrs.includes('display=')) {
+                newAttrs = ` display="block"` + newAttrs;
+              }
+              return `<math${newAttrs}>`;
+            })
+            .replace(/\s*class="tml-[^"]*"/gi, '')
+            .replace(/\s*style="[^"]*"/gi, '')
+            .replace(/±/g, '&#x00B1;')
+            .replace(/\u2212/g, '-');
           result.html = standardMml;
         } else {
-          result.text = isBlock ? `\\[${raw}\\]` : `$${raw}$`;
+          result.text = isBlock ? wrappedBlock : `$${raw}$`;
         }
         break;
       case 'latex':
       default:
-        result.text = isBlock ? `\\[${raw}\\]` : `$${raw}$`;
+        result.text = isBlock ? wrappedBlock : `$${raw}$`;
         break;
     }
     return result;
@@ -643,34 +875,45 @@ NLM.FormulaCopy = (() => {
 
   /**
    * 稳健的剪贴板写入函数
-   * 优先使用 Modern Clipboard API，对 Safari 进行 Promise 包装优化
-   * 失败时回退到传统的 execCommand('copy')
+   * 三级渐进兜底：
+   * 1. Modern ClipboardItem (富文本 HTML + 纯文本)
+   * 2. Modern Clipboard writeText (纯文本异步，穿透权限与焦点限制)
+   * 3. 经典 document.execCommand('copy') 兜底
    */
   async function copyToClipboard(text, html) {
     if (!text) return false;
     
-    try {
-      // 现代异步剪贴板 API
-      if (navigator.clipboard && window.ClipboardItem) {
+    // 阶段 1：尝试现代异步剪贴板 API 写入富文本
+    if (navigator.clipboard && window.ClipboardItem) {
+      try {
         const data = {
           'text/plain': new Blob([text], { type: 'text/plain' })
         };
         if (html) {
-          const finalHtml = (html.includes('mml:') || html.includes('<math')) ? wrapMathMLForWordHtml(html) : html;
+          const finalHtml = wrapMathMLForWordHtml(html);
           data['text/html'] = new Blob([finalHtml], { type: 'text/html' });
         }
         await navigator.clipboard.write([new ClipboardItem(data)]);
         return true;
+      } catch (e) {
+        console.warn(LOG, 'Modern ClipboardItem write failed, trying writeText fallback:', e);
       }
-    } catch (e) {
-      console.warn(LOG, 'Modern Clipboard API failed, trying fallback:', e);
     }
 
-    // 传统兜底方案 (Sync Fallback)
+    // 阶段 2：尝试现代异步纯文本 API (稳定性极佳，不易被 MIME 或跨域焦点打断)
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e2) {
+        console.warn(LOG, 'writeText failed, trying execCommand fallback:', e2);
+      }
+    }
+
+    // 阶段 3：传统 execCommand 兜底方案 (Sync Fallback)
     try {
       const textArea = document.createElement('textarea');
       textArea.value = text;
-      // 必须确保元素在页面上可见且可选中，但对用户不可见
       textArea.style.position = 'fixed';
       textArea.style.left = '-9999px';
       textArea.style.top = '0';
@@ -724,21 +967,73 @@ NLM.FormulaCopy = (() => {
     NLM.DOM.showToast(success ? I18N.copied : I18N.failed, event.clientX, event.clientY, success);
   }
 
+  function cleanUiGarbage(container) {
+    if (!container || !container.querySelectorAll) return;
+    const garbageSelectors = [
+      'mat-icon', '.mat-icon', '.google-symbols', '.material-icons', '.material-symbols-outlined',
+      '.mat-mdc-button-touch-target', '.mat-mdc-button-persistent-ripple',
+      '.mat-mdc-card-actions', '.suggestions-container', '.action-button', '.pin-button',
+      '.nlm-quote-btn', '.nlm-selection-item',
+      '.thought-container', '.thinking-container', '.model-thought', '[class*="thought"]', '[class*="thinking"]',
+      'mat-expansion-panel', '.mat-expansion-panel'
+    ];
+    garbageSelectors.forEach(sel => {
+      try {
+        container.querySelectorAll(sel).forEach(el => el.remove());
+      } catch (e) {}
+    });
+
+    // 智能精细清洗：仅当按钮、角标内容为纯数字引用编号、思考标题或操作图标时才物理删除，坚决保护用户正文与公式
+    try {
+      container.querySelectorAll('.citation-marker, sup, button, a, [data-citation], summary, span').forEach(el => {
+        const text = (el.textContent || '').trim();
+        // 匹配思考过程容器标题
+        if (['thoughts', 'thinking', '思考过程', '思考'].includes(text.toLowerCase())) {
+          el.remove();
+          return;
+        }
+        // 匹配引用角标纯数字符号，如 [1], 1, 1-3, [1, 2]
+        if (/^\[?\s*(\d+[\s,\-–—·]*)+\s*\]?$/.test(text) || /^[\d,\s·]+$/.test(text)) {
+          el.remove();
+          return;
+        }
+        // 匹配各类 Material 操作图标
+        const iconTexts = ['more_horiz', 'expand_more', 'expand_less', 'content_copy', 'keep_pin', 'chat_bubble', 'more_vert', 'thumb_up', 'thumb_down', 'check'];
+        if (iconTexts.includes(text)) {
+          el.remove();
+          return;
+        }
+        // 若为普通元素附带了 data-citation 属性，仅剥离属性，坚决保留内部节点
+        if (el.hasAttribute('data-citation')) {
+          el.removeAttribute('data-citation');
+        }
+      });
+    } catch (e) {}
+  }
+
   function replaceFormulasWithLatex(container, options = {}) {
     const forceLatex = typeof options === 'boolean' ? options : !!options.forceLatex;
     const isHtmlClipboard = !!options.isHtmlClipboard;
 
-    const garbage = ['mat-icon', '.mat-icon', '.google-symbols', '.material-icons', '.material-symbols-outlined', 'button', '.mat-mdc-button-touch-target', '.mat-mdc-button-persistent-ripple', '.mat-mdc-card-actions', '.suggestions-container', '.action-button', '.pin-button', '.source-annotation', 'svg', 'hr', '.citation-marker'];
-    garbage.forEach(sel => container.querySelectorAll(sel).forEach(el => el.remove()));
-    container.querySelectorAll('sup, [data-citation], .citation').forEach(el => { if (/^[\d,\s·]+$/.test(el.textContent.trim()) || el.textContent.trim().length <= 2) el.remove(); });
+    cleanUiGarbage(container);
 
-    const mathSels = '.katex, [data-math], mjx-container, .MathJax, math, .math-inline, .math-block';
+    const mathSels = '.katex, .katex-error, [data-math], mjx-container, .MathJax, math, .math-inline, .math-block';
     const placeholders = {};
     let counter = 0;
 
-    container.querySelectorAll(mathSels).forEach(el => {
-      if (el.parentElement?.closest(mathSels)) return;
-      const isBlock = isDisplayMode(el);
+    const allMath = Array.from(container.querySelectorAll(mathSels));
+    // 关键修复 1：严格阻断嵌套，防止父子重复替换切碎多重根式
+    const topMath = allMath.filter(el => {
+      let p = el.parentElement;
+      while (p && p !== container) {
+        if (p.matches && p.matches(mathSels)) return false;
+        p = p.parentElement;
+      }
+      return true;
+    });
+
+    topMath.forEach(el => {
+      let isBlock = isDisplayMode(el);
       let wrapped = null;
       const oldFmt = currentFormat;
       if (forceLatex) currentFormat = 'latex';
@@ -748,6 +1043,9 @@ NLM.FormulaCopy = (() => {
       } else {
         const latex = extractLatex(el);
         if (latex) {
+          if (!isBlock && (/\\begin\{(align|alignat|cases|dcases|gather|matrix|pmatrix|bmatrix|vmatrix|Vmatrix|split|equation)\}/.test(latex) || /\\tag\*?\{/.test(latex))) {
+            isBlock = true;
+          }
           wrapped = wrapFormula(latex, isBlock);
         }
       }
@@ -755,9 +1053,11 @@ NLM.FormulaCopy = (() => {
       currentFormat = oldFmt;
 
       if (wrapped) {
+        if (wrapped.text && wrapped.text.trim().startsWith('\\[')) {
+          isBlock = true;
+        }
         if (isHtmlClipboard && wrapped.html && currentFormat === 'mathml') {
           const ph = `___MATHML_PLACEHOLDER_${counter++}___`;
-          // 关键修复：存储 text 和 html 两个版本的占位内容
           placeholders[ph] = { text: wrapped.text, html: wrapped.html };
           
           if (isBlock) {
@@ -769,8 +1069,12 @@ NLM.FormulaCopy = (() => {
             el.replaceWith(document.createTextNode(ph));
           }
         } else {
-          const replacementText = isBlock ? `\n${wrapped.text}\n` : wrapped.text;
-          el.replaceWith(document.createTextNode(replacementText));
+          // 独立大公式前后强制双换行，行内公式带空格防与前后文字粘连
+          const replacementText = isBlock ? `\n\n${wrapped.text.trim()}\n\n` : ` ${wrapped.text.trim()} `;
+          const span = document.createElement('span');
+          span.setAttribute('data-nlm-math-replaced', 'true');
+          span.textContent = replacementText;
+          el.replaceWith(span);
         }
       } else {
         const txt = el.textContent.trim();
@@ -781,83 +1085,234 @@ NLM.FormulaCopy = (() => {
   }
 
   function cleanExtractedText(text) {
-    return text
+    let s = text
       .replace(/[ \t]+\n/g, '\n')
       .replace(/\n[ \t]+/g, '\n')
-      .replace(/\n{3,}/g, '\n\n')
-      .trim();
-  }
+      .replace(/\n{3,}/g, '\n\n');
 
-  function replaceFormulasWithLatexOld(container) {
-    ['sup', '[data-citation]', '.citation', '.source-annotation',
-     'button[class*="citation"]', '[class*="footnote"]', '[class*="superscript"]',
-     'mat-icon', '.mat-icon', '.google-symbols'
-    ].forEach((sel) => {
-      try {
-        container.querySelectorAll(sel).forEach((el) => {
-          const text = (el.textContent || '').trim();
-          if (/^[\d,\s·]+$/.test(text) || text.length <= 3) { el.remove(); return; }
-          const iconTexts = ['more_horiz', 'expand_more', 'expand_less', 'content_copy', 'keep_pin', 'chat_bubble', 'more_vert', 'thumb_up', 'thumb_down', 'keep', 'copy_all', 'good_response', 'bad_response', 'check', 'landscape_2', 'photo_spark'];
-          if (iconTexts.includes(text)) {
-            const parent = el.closest('button') || el.closest('.citation-marker') || el.closest('.source-annotation') || el.closest('.mat-mdc-card-actions') || el.closest('.suggestions-container') || el;
-            parent.remove();
-          }
-        });
-      } catch { /* skip */ }
+    // 0. 保护代码块与行内代码（反引号区域），防止代码内部的 $、$$、\[ 等字符被误当做数学公式清洗
+    const codeBlocks = [];
+    s = s.replace(/(```[\s\S]*?```|`[^`\r\n]+`)/g, (match) => {
+      let safeContent = match;
+      if (match.startsWith('`') && !match.startsWith('```')) {
+        // 如果是行内代码，例如 `$...$` 或 `$$...$$`，将内部非转义的 $ 转为 \$ 规避 Word 中 MathType 误识别
+        safeContent = match.replace(/(^|[^\\])\$/g, '$1\\$');
+      }
+      const ph = `___NLM_CODE_PH_${codeBlocks.length}___`;
+      codeBlocks.push({ ph, content: safeContent });
+      return ph;
     });
 
-    container.querySelectorAll('mat-icon, .mat-icon, .google-symbols, .mat-mdc-button-touch-target, .mat-mdc-button-persistent-ripple').forEach(el => el.remove());
-    container.querySelectorAll('.mat-mdc-card-actions, .suggestions-container, .action-button, .pin-button').forEach(el => el.remove());
+    // 1. 修复被切碎的多重嵌套根式/公式：如 \sqrt$$$${y} 或 $$formula1$$$$formula2$$
+    s = s.replace(/([^\$])\$\$\s*\$\$([^\$])/g, '$1$2');
+    s = s.replace(/([^\$])\$\$\s*\$\$([^\$])/g, '$1$2');
 
-    container.querySelectorAll('.katex').forEach((katexEl) => {
-      const isBlock = isDisplayMode(katexEl);
-      let wrapped = null;
-      if (NLM.FormulaV2 && NLM.FormulaV2.Engine.isActive()) {
-        wrapped = NLM.FormulaV2.Engine.process(katexEl, currentFormat, isBlock);
-      } else {
-        const latex = extractLatex(katexEl);
-        if (latex) wrapped = wrapFormula(latex, isBlock);
-      }
-      if (wrapped) {
-        if (wrapped.html) {
-          const span = document.createElement('span');
-          span.innerHTML = wrapped.html;
-          katexEl.replaceWith(span);
-        } else {
-          katexEl.replaceWith(document.createTextNode(wrapped.text));
-        }
-      }
+    // 1.1 预先修复被误伤的 \left[ 与 \right]：恢复为标准 LaTeX 中括号定界符，防止干扰后续块级公式匹配
+    s = s.replace(/\\left\\\[/g, '\\left[').replace(/\\right\\\]/g, '\\right]');
+
+    // 2. 修复缺失反斜杠的多行环境：如 [ \begin{matrix} ... \] 转换为 \[ \begin{matrix} ... \]
+    // 注意：必须排除 \left[ 和 \right] 等合法 LaTeX 定界符！
+    s = s.replace(/(^|[^\w\\])\[\s*(\\begin\{(?:align|alignat|cases|dcases|gather|split|matrix|pmatrix|bmatrix|vmatrix|Vmatrix|equation)\*?[\s\S]*?\\end\{[^}]+\})\s*\\*\]/g, '$1\\[$2\\]');
+
+    // 3. 修复多行环境中丢失的反斜杠换行：如 \ d + e 恢复为 \\ d + e
+    s = s.replace(/(\\begin\{(?:align|alignat|cases|dcases|gather|split|matrix|pmatrix|bmatrix|vmatrix|Vmatrix)\*?[\s\S]*?\\end\{[^}]+\})/g, (env) => {
+      return env.replace(/([^\\])\\\s+(?=[a-zA-Z0-9&+\-\\(\[{])/g, '$1 \\\\\n');
     });
 
-    container.querySelectorAll('[data-math]').forEach((el) => {
-      const isBlock = isDisplayMode(el);
-      let wrapped = null;
-      if (NLM.FormulaV2 && NLM.FormulaV2.Engine.isActive()) {
-        wrapped = NLM.FormulaV2.Engine.process(el, currentFormat, isBlock);
-      } else {
-        const latex = el.getAttribute('data-math');
-        if (latex) wrapped = wrapFormula(latex, isBlock);
-      }
-      if (wrapped) el.replaceWith(document.createTextNode(wrapped.text));
+    const displayWrap = (inner) => {
+      if (currentFormat === 'notion') return `$$${inner}$$`;
+      if (currentFormat === 'no-dollar') return inner;
+      return `\\[${inner}\\]`;
+    };
+
+    // 4. 对文本中所有 $$...$$ 公式进行归一化清洗（防止未被 KaTeX 渲染的原始公式逃逸）
+    s = s.replace(/\$\$([\s\S]+?)\$\$/g, (match, formula) => {
+      const cleaned = FormulaNormalizer ? FormulaNormalizer.clean(formula) : formula;
+      return cleaned ? displayWrap(cleaned) : '';
     });
 
-    container.querySelectorAll('mjx-container').forEach((mjx) => {
-      const texEl = mjx.querySelector('script[type="math/tex"], script[type="math/tex; mode=display"]');
-      if (texEl?.textContent) {
-        const isBlock = mjx.getAttribute('display') === 'true';
-        mjx.replaceWith(document.createTextNode(
-          isBlock ? ` \\[${texEl.textContent.trim()}\\] ` : ` $${texEl.textContent.trim()}$ `
-        ));
-      }
+    // 5. 对文本中所有 \[...\] 公式进行归一化清洗
+    s = s.replace(/\\\[([\s\S]+?)\\\]/g, (match, formula) => {
+      const cleaned = FormulaNormalizer ? FormulaNormalizer.clean(formula) : formula;
+      return cleaned ? displayWrap(cleaned) : '';
     });
+
+    // 6. 对文本中所有行内 $...$ 公式进行归一化清洗（严格排除汉字干扰）
+    s = s.replace(/(^|[^\$])\$([^\$\r\n]+?)\$(?!\$)/g, (match, prefix, formula) => {
+      if (!formula || /[\u4e00-\u9fa5]/.test(formula)) return match;
+      const cleaned = FormulaNormalizer ? FormulaNormalizer.clean(formula) : formula;
+      return cleaned ? `${prefix}$${cleaned}$` : prefix;
+    });
+
+    // 7. 消除冒号标签与紧随其后的独立块级公式之间的冗余空行（保留紧凑的单换行，防止在 Word 中出现空行）
+    s = s.replace(/([：:])\r?\n\s*\r?\n+(\\+\[|\\begin|\[\\begin)/g, '$1\n$2');
+
+    // 8. 消除 Markdown 标题（# 系列）与紧随其后的首个列表项（* 或 1.）之间的冗余空行
+    s = s.replace(/(^|\n)(#{1,6}\s+[^\n]+)\r?\n\s*\r?\n+([*0-9\-])/g, '$1$2\n$3');
+
+    // 9. 消除独立块级公式与紧随其后的列表项之间的多余空行
+    s = s.replace(/(\\+\]|\$\$)\r?\n\s*\r?\n+([*0-9\-])/g, '$1\n$2');
+
+    // 10. 消除列表项与紧随其后的独立公式之间的冗余空行
+    s = s.replace(/(\*|\d+\.)([^\n]+?)\r?\n\s*\r?\n+(\\+\[)/g, '$1$2\n$3');
+
+    // 11. 安全兜底：再次确保不存在任何残留的 \left\[ 或 \right\]
+    s = s.replace(/\\left\\\[/g, '\\left[').replace(/\\right\\\]/g, '\\right]');
+
+    // 12. 恢复代码块与行内代码
+    for (const b of codeBlocks) {
+      s = s.replace(b.ph, () => b.content);
+    }
+
+    return s.trim();
   }
 
   /**
    * 核心转译逻辑：将包含公式的 DOM 节点转译为适合剪贴板的 text 和 html
    */
+  function handleListSerialization(el, tag, listContext) {
+    let out = '\n';
+    let childLiIdx = 0;
+    const isOrdered = tag === 'ol' || el.getAttribute?.('role') === 'list';
+    for (const child of el.childNodes) {
+      if (child.nodeType === Node.ELEMENT_NODE) {
+        const childTag = child.tagName.toLowerCase();
+        const childRole = child.getAttribute?.('role');
+        if (childTag === 'li' || childRole === 'listitem') {
+          out += serializeNodeToMarkdown(child, {
+            type: isOrdered ? 'ol' : 'ul',
+            index: ++childLiIdx,
+            depth: listContext.depth + (listContext.type ? 1 : 0)
+          });
+        } else {
+          // 穿透 Angular 包装层 (如 div.ng-star-inserted)
+          out += serializeNodeToMarkdown(child, listContext);
+        }
+      } else if (child.nodeType === Node.TEXT_NODE && child.textContent.trim()) {
+        out += child.textContent;
+      }
+    }
+    return out + '\n';
+  }
+
+  function serializeNodeToMarkdown(node, listContext = { type: null, index: 0, depth: 0 }) {
+    if (!node) return '';
+    if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+    if (node.nodeType === Node.DOCUMENT_FRAGMENT_NODE) {
+      let res = '';
+      for (const child of node.childNodes) res += serializeNodeToMarkdown(child, listContext);
+      return res;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return '';
+
+    const el = node;
+    const tag = el.tagName.toLowerCase();
+
+    // 严禁包含 [data-citation] 或 .citation，防止误删正文内容
+    const ignoreSelectors = [
+      'mat-icon', '.mat-icon', '.google-symbols', '.material-icons', '.material-symbols-outlined',
+      '.mat-mdc-button-touch-target', '.mat-mdc-button-persistent-ripple',
+      '.mat-mdc-card-actions', '.suggestions-container', '.action-button', '.pin-button',
+      '.nlm-quote-btn', '.nlm-selection-item'
+    ];
+    if (ignoreSelectors.some(sel => el.matches?.(sel))) {
+      return '';
+    }
+
+    // 仅过滤角标按钮与操作图标文本
+    if (el.matches?.('.citation-marker, sup, button')) {
+      const text = (el.textContent || '').trim();
+      if (/^\[?\s*(\d+[\s,\-–—·]*)+\s*\]?$/.test(text) || /^[\d,\s·]+$/.test(text)) {
+        return '';
+      }
+      if (['more_horiz', 'expand_more', 'expand_less', 'content_copy', 'keep_pin', 'chat_bubble', 'thumb_up', 'thumb_down'].includes(text)) {
+        return '';
+      }
+    }
+
+    if (el.hasAttribute?.('data-nlm-math-replaced')) return el.textContent;
+
+    function getChildren(ctx = listContext) {
+      let res = '';
+      for (const child of el.childNodes) res += serializeNodeToMarkdown(child, ctx);
+      return res;
+    }
+
+    // 标题检测：同时支持 h1-h6 与带有 role="heading" / aria-level 的语义化节点
+    const role = el.getAttribute?.('role');
+    const ariaLevel = el.getAttribute?.('aria-level');
+    if (tag.match(/^h[1-6]$/) || role === 'heading' || (el.className && typeof el.className === 'string' && el.className.includes('heading') && !el.className.includes('header'))) {
+      const level = parseInt(ariaLevel || (tag.match(/^h[1-6]$/) ? tag[1] : '3'), 10) || 3;
+      const hashes = '#'.repeat(Math.min(6, Math.max(1, level)));
+      return `\n\n${hashes} ${getChildren().trim()}\n\n`;
+    }
+
+    // 列表容器检测
+    if (tag === 'ul' || tag === 'ol' || role === 'list') {
+      return handleListSerialization(el, tag === 'ol' ? 'ol' : 'ul', listContext);
+    }
+
+    // 列表项检测
+    if (tag === 'li' || role === 'listitem') {
+      const indent = '  '.repeat(listContext.depth || 0);
+      const bullet = listContext.type === 'ol' ? `${listContext.index || 1}. ` : '* ';
+      const inner = getChildren({ ...listContext, type: null }).trim();
+      return `${indent}${bullet}${inner}\n`;
+    }
+
+    switch (tag) {
+      case 'p':
+      case 'div': {
+        const inner = getChildren().trim();
+        return inner ? `\n\n${inner}\n\n` : '';
+      }
+      case 'br': return '\n';
+      case 'hr': return '\n\n---\n\n';
+      case 'strong': case 'b': {
+        const inner = getChildren();
+        const trimmed = inner.trim();
+        if (!trimmed) return inner;
+        const leading = inner.match(/^\s*/)[0];
+        const trailing = inner.match(/\s*$/)[0];
+        return `${leading}**${trimmed}**${trailing}`;
+      }
+      case 'em': case 'i': {
+        const inner = getChildren();
+        const trimmed = inner.trim();
+        if (!trimmed) return inner;
+        const leading = inner.match(/^\s*/)[0];
+        const trailing = inner.match(/\s*$/)[0];
+        return `${leading}*${trimmed}*${trailing}`;
+      }
+      case 'code':
+        return el.closest('pre') ? getChildren() : `\`${getChildren()}\``;
+      case 'pre':
+        return `\n\n\`\`\`\n${getChildren().trim()}\n\`\`\`\n\n`;
+      case 'blockquote': {
+        const lines = getChildren().trim().split('\n').map(l => `> ${l}`).join('\n');
+        return `\n\n${lines}\n\n`;
+      }
+      case 'a': {
+        const href = el.getAttribute('href');
+        const inner = getChildren().trim();
+        return href ? `[${inner}](${href})` : inner;
+      }
+      default:
+        return getChildren();
+    }
+  }
+
+  /**
+   * 核心转译逻辑：将包含公式与排版的 DOM 节点转译为适合剪贴板的 Markdown 和 html
+   */
   function transformElementForClipboard(rootElement) {
-    const htmlFrag = rootElement.cloneNode(true);
-    const textFrag = rootElement.cloneNode(true);
+    // 步骤 1：克隆母树并执行一次性全局深度去噪（省去重复克隆与重复遍历）
+    const baseCleanFrag = rootElement.cloneNode(true);
+    cleanUiGarbage(baseCleanFrag);
+
+    // 步骤 2：由干净母树分叉为富文本 HTML 轨与纯文本 Markdown 轨
+    const htmlFrag = baseCleanFrag.cloneNode(true);
+    const textFrag = baseCleanFrag;
 
     let effectiveFormat = currentFormat;
     if (effectiveFormat === 'no-dollar') effectiveFormat = 'latex';
@@ -867,17 +1322,13 @@ NLM.FormulaCopy = (() => {
     currentFormat = effectiveFormat;
     let htmlPlaceholders = {};
 
-    if (effectiveFormat === 'latex') {
-      replaceFormulasWithLatexOld(htmlFrag);
-      replaceFormulasWithLatex(textFrag, { forceLatex: true });
-    } else if (effectiveFormat === 'mathml') {
+    // 步骤 3：统一由现代 replaceFormulasWithLatex 调度双轨公式转译（彻底消除历史遗留旧函数）
+    if (effectiveFormat === 'mathml') {
       htmlPlaceholders = replaceFormulasWithLatex(htmlFrag, { isHtmlClipboard: true });
-      // 针对纯文本模式，即便当前是 mathml 也强制使用 LaTeX 格式 (forceLatex: true)
-      // 从而防止纯文本剪贴板里写进 <mml:math> XML 源码文本
       replaceFormulasWithLatex(textFrag, { forceLatex: true });
     } else {
-      htmlPlaceholders = replaceFormulasWithLatex(htmlFrag, { isHtmlClipboard: true });
-      replaceFormulasWithLatex(textFrag, { forceLatex: false });
+      replaceFormulasWithLatex(htmlFrag, { forceLatex: effectiveFormat === 'latex' });
+      replaceFormulasWithLatex(textFrag, { forceLatex: effectiveFormat === 'latex' });
     }
     currentFormat = originalFormat;
 
@@ -893,57 +1344,93 @@ NLM.FormulaCopy = (() => {
     // 如果是 MathML (Word) 格式，处理 Markdown 语法
     if (effectiveFormat === 'mathml') {
       htmlContent = htmlContent
-        .replace(/[·\s]*\*\*([步S][骤t][ep]?\s?\d+[:：][^*]*)\*\*/g, '<br><b>$1</b> ') // 恢复软回车，且不在标题后加换行
-        .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); // 通用加粗
+        .replace(/[·\s]*\*\*([步S][骤t][ep]?\s?\d+[:：][^*]*)\*\*/g, '<br><b>$1</b> ')
+        .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
     }
 
     for (const [ph, mmlObj] of Object.entries(htmlPlaceholders)) {
       let val;
       if (typeof mmlObj === 'object') {
-        // 使用标准 MathML (<math xmlns="...">) 而非 Word MathML (<mml:math>) 或 OMML
         val = mmlObj.html || mmlObj.text;
-        // 将实体编码 (如 &#x03B8;) 还原为 Unicode 字符 (如 θ)
-        // Word 的 MathML 解析器对原始 Unicode 字符的识别和转换稳定性更好
         if (typeof val === 'string') {
           val = val.replace(/&#x([0-9A-Fa-f]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
         }
       } else {
         val = mmlObj;
       }
-      htmlContent = htmlContent.replace(ph, val);
+      htmlContent = htmlContent.replace(ph, () => val);
     }
 
-    // MathML 模式：包装为标准 HTML5 文档
-    // Word 在解析完整的标准 HTML 文档时能极为稳定地将标准的 <math> 元素转换为 OMML 方程对象
     if (effectiveFormat === 'mathml') {
-      htmlContent = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${htmlContent}</body></html>`;
+      htmlContent = wrapMathMLForWordHtml(htmlContent);
     }
 
-    const textWrapper = document.createElement('div');
-    textWrapper.style.cssText = 'position:fixed;left:-9999px;opacity:0;';
-    textWrapper.appendChild(textFrag);
-    document.body.appendChild(textWrapper);
-    let text = (textWrapper.innerText || textWrapper.textContent || '').replace(/[\u00B0\u2022\u2219\u25CF]/g, '');
-    document.body.removeChild(textWrapper);
+    // 步骤 4：核心转换：使用结构化序列化器提取 Markdown，确保标题、加粗、列表、分割线完好无损
+    let text = serializeNodeToMarkdown(textFrag);
 
     for (const [ph, mmlObj] of Object.entries(htmlPlaceholders)) {
       const val = (typeof mmlObj === 'object') ? (mmlObj.text || mmlObj.html) : mmlObj;
-      text = text.replace(ph, val);
+      text = text.replace(ph, () => val);
     }
 
-    if (effectiveFormat === 'latex') {
-      text = cleanExtractedText(text);
-    } else if (effectiveFormat === 'mathml') {
-      // 文本模式清理 Markdown
-      text = text
-        .replace(/[·\s]*\*\*([步S][骤t][ep]?\s?\d+[:：][^*]*)\*\*/g, '\n$1 ') // 步骤标题
-        .replace(/\*\*/g, '')
-        .trim();
-    } else {
-      text = text.trim();
-    }
+    // 步骤 5：收敛空白字符与规范换行
+    text = cleanExtractedText(text);
 
     return { text, html: htmlContent };
+  }
+
+  function transformRangeForClipboard(range) {
+    if (!range) return { text: '', html: '' };
+
+    const container = range.commonAncestorContainer;
+    const parent = container.nodeType === Node.ELEMENT_NODE ? container : container.parentElement;
+    const markedElements = [];
+    if (parent) {
+      parent.querySelectorAll('.katex, .katex-error, [data-math], mjx-container, .MathJax, math').forEach(el => {
+        if (range.intersectsNode(el)) {
+          const latex = extractLatex(el);
+          if (latex) {
+            el.setAttribute('data-nlm-latex', latex);
+            markedElements.push({ el, attr: 'data-nlm-latex' });
+          }
+          if (isDisplayMode(el)) {
+            el.setAttribute('data-nlm-display', 'block');
+            markedElements.push({ el, attr: 'data-nlm-display' });
+          }
+        }
+      });
+    }
+
+    const fragment = range.cloneContents();
+
+    // 立即无痕擦除真实 DOM 上的临时标记，避免对 SPA/Angular 造成任何副作用
+    if (markedElements.length > 0) {
+      for (const item of markedElements) {
+        try { item.el.removeAttribute(item.attr); } catch (e) {}
+      }
+    }
+
+    return transformElementForClipboard(fragment);
+  }
+
+  async function handleCopyFromRange(range) {
+    try {
+      const { text, html } = transformRangeForClipboard(range);
+      return await copyToClipboard(text, html);
+    } catch (e) {
+      console.error('[NLM] 选区复制失败:', e);
+      return false;
+    }
+  }
+
+  function extractMarkdownFromRange(range) {
+    try {
+      const { text } = transformRangeForClipboard(range);
+      return text || '';
+    } catch (e) {
+      console.error('[NLM] 提取选区 Markdown 失败:', e);
+      return range ? range.toString() : '';
+    }
   }
 
   async function handleCopyFromElement(element) {
@@ -960,34 +1447,25 @@ NLM.FormulaCopy = (() => {
     const sel = window.getSelection();
     if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
 
-    const range = sel.getRangeAt(0);
-    const container = range.commonAncestorContainer;
-    const parent = container.nodeType === Node.ELEMENT_NODE ? container : container.parentElement;
-    
-    if (parent) {
-      parent.querySelectorAll('.katex, [data-math], mjx-container, .MathJax, math, [nodeName="math"], [nodeName="mml:math"]').forEach(el => {
-        if (range.intersectsNode(el)) {
-          const latex = extractLatex(el); 
-          if (latex) el.setAttribute('data-nlm-latex', latex); 
-        }
-      });
+    const active = document.activeElement;
+    if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+      return;
     }
 
-    const fragment = range.cloneContents();
-    
-    // 扩大拦截范围：如果包含公式，或者包含 Markdown 符号 **，则拦截并处理
-    const hasMath = !!fragment.querySelector('.katex, [data-math], mjx-container, .MathJax, math, [nodeName="math"], [nodeName="mml:math"]');
-    const hasMarkdown = fragment.textContent.includes('**');
-    
-    if (!hasMath && !hasMarkdown) return;
+    const range = sel.getRangeAt(0);
+    const { text, html } = transformRangeForClipboard(range);
+    if (!text && !html) return;
 
     event.preventDefault();
     event.stopPropagation();
 
-    const { text, html } = transformElementForClipboard(fragment);
-
-    event.clipboardData.setData('text/plain', text);
-    event.clipboardData.setData('text/html', html);
+    if (event.clipboardData) {
+      if (text) event.clipboardData.setData('text/plain', text);
+      if (html) {
+        const finalHtml = wrapMathMLForWordHtml(html);
+        event.clipboardData.setData('text/html', finalHtml);
+      }
+    }
   }
 
   async function init() {
@@ -1019,12 +1497,21 @@ NLM.FormulaCopy = (() => {
     init, 
     destroy,
     handleCopyFromElement,
+    handleCopyFromRange,
+    extractMarkdownFromRange,
+    transformRangeForClipboard,
+    transformElementForClipboard,
     extractLatex, 
+    formatMultiLineLatex,
     replaceFormulasWithLatex,
     convertMathmlToLatex,
-    extractVisibleMathText
+    extractVisibleMathText,
+    FormulaNormalizer,
+    cleanExtractedText
   };
 })();
+
+NLM.FormulaNormalizer = NLM.FormulaCopy.FormulaNormalizer;
 
 /**
  * ==========================================
@@ -1041,19 +1528,25 @@ NLM.FormulaV2 = (() => {
     metadata: {
       canHandle: (node) => {
         if (node.hasAttribute('data-nlm-latex')) return true;
-        const container = node.closest('.katex, .MathJax, mjx-container, [data-math], math, .math-inline, .math-block') || node;
+        const container = node.closest('.katex, .katex-error, .MathJax, mjx-container, [data-math], math, .math-inline, .math-block') || node;
         return !!(container.getAttribute('data-math') || container.getAttribute('data-latex') ||
                  container.querySelector('[data-math]') || container.querySelector('[data-latex]') ||
-                 container.querySelector('annotation[encoding*="tex"]'));
+                 container.classList?.contains('katex-error') || container.querySelector('.katex-error') ||
+                 Array.from(container.querySelectorAll('*')).some(n => n.localName === 'annotation'));
       },
       extract: (node) => {
         if (node.hasAttribute('data-nlm-latex')) return node.getAttribute('data-nlm-latex');
-        const container = node.closest('.katex, .MathJax, mjx-container, [data-math], math, .math-inline, .math-block') || node;
+        const container = node.closest('.katex, .katex-error, .MathJax, mjx-container, [data-math], math, .math-inline, .math-block') || node;
         const attrLatex = container.getAttribute('data-math') || container.getAttribute('data-latex') ||
                           container.querySelector('[data-math]')?.getAttribute('data-math') ||
                           container.querySelector('[data-latex]')?.getAttribute('data-latex');
         if (attrLatex) return attrLatex;
-        const ann = Array.from(container.querySelectorAll('annotation')).find(n => {
+        const errEl = container.classList?.contains('katex-error') ? container : container.querySelector?.('.katex-error');
+        if (errEl && errEl.textContent) {
+          return errEl.textContent.trim();
+        }
+        const ann = Array.from(container.querySelectorAll('*')).find(n => {
+          if (n.localName !== 'annotation') return false;
           const enc = n.getAttribute('encoding') || '';
           return enc.includes('tex') || enc.includes('latex') || !enc;
         });
@@ -1108,54 +1601,9 @@ NLM.FormulaV2 = (() => {
     }
   };
 
-  // 2. 归一化层 (Normalizer)
-  const Normalizer = {
-    clean: (rawLatex) => {
-      if (!rawLatex) return null;
-      let clean = rawLatex.trim().replace(/^(\$\$?|\\\[|\\\()\s*|\s*(\$\$?|\\\]|\\\))$/g, '').trim();
-      
-      // 核心修复：将 Unicode 数学字符转换为 ASCII LaTeX 指令，从源头消除乱码风险
-      const mathMap = {
-        'ε': '\\varepsilon ', 'ϵ': '\\varepsilon ', 'μ': '\\mu ', 'σ': '\\sigma ', 'α': '\\alpha ', 'β': '\\beta ', 'γ': '\\gamma ',
-        'δ': '\\delta ', 'θ': '\\theta ', 'λ': '\\lambda ', 'π': '\\pi ', 'ω': '\\omega ', 'Δ': '\\Delta ', '∆': '\\Delta ',
-        '×': '\\times ', '±': '\\pm ', '÷': '\\div ', '∞': '\\infty ', '≈': '\\approx ', '≠': '\\neq ',
-        '≤': '\\leq ', '≥': '\\geq ', '∫': '\\int ', '∑': '\\sum ', '∏': '\\prod ', '∂': '\\partial ',
-        '⋅': '\\cdot ', '…': '\\dots ', '∇': '\\nabla ', '∀': '\\forall ', '∃': '\\exists ', '∈': '\\in '
-      };
-      for (const [uni, tex] of Object.entries(mathMap)) {
-        clean = clean.split(uni).join(tex);
-      }
-
-      // 满足用户偏好：使用 \varepsilon 代替 \epsilon
-      clean = clean.replace(/\\epsilon\b/g, '\\varepsilon ');
-
-      // MathType 兼容增强：将 \boldsymbol 转换为 MathType 完美识别的 \mathbf
-      clean = clean.replace(/\\boldsymbol\{([^}]+)\}/g, '\\mathbf{$1}');
-      clean = clean.replace(/\\boldsymbol\s*([a-zA-Z0-9\\]+)/g, '\\mathbf{$1}');
-
-      // 规范化求和/乘积/极限的上下标：添加 \limits 确保在 Word 和 MathType 中正确上下堆叠
-      clean = clean.replace(/\\sum(?!\s*\\limits)(_\S+|\^|\s*_)/g, '\\sum\\limits$1');
-      clean = clean.replace(/\\prod(?!\s*\\limits)(_\S+|\^|\s*_)/g, '\\prod\\limits$1');
-      clean = clean.replace(/\\lim(?!\s*\\limits)(_\S+|\^|\s*_)/g, '\\lim\\limits$1');
-
-      // 修复 Unicode 撇号等常见语法错误
-      clean = clean.replace(/[′’]/g, "'").replace(/\^{'}/g, "'");
-
-      // 深度优化导数撇号：消除视觉解析器产生的 ^{^{′}} 嵌套，降维为标准的 ' 语法
-      clean = clean.replace(/\^\{\^\{(['′]+)\}\}/g, "$1").replace(/\^\{(['′]+)\}/g, "$1");
-      clean = clean.replace(/([a-zA-Z])\^\{?(['′]+)\}?/g, "$1$2"); 
-      
-      // 保护与标准化范数双竖线（Unicode ‖ 转 \|）
-      clean = clean.replace(/‖/g, '\\|');
-      clean = clean.replace(/\\\|([^\|\n]+)\\\|_\{([^}]+)\}\^\{([^}]+)\}/g, "{\\left\\\\| $1 \\right\\\\|}_{$2}^{$3}");
-      clean = clean.replace(/\\\|([^\|\n]+)\\\|_\{([^}]+)\}/g, "{\\left\\\\| $1 \\right\\\\|}_{$2}");
-      clean = clean.replace(/\\\|([^\|\n]+)\\\|\^\{([^}]+)\}/g, "{\\left\\\\| $1 \\right\\\\|}^{$2}");
-      
-      // 仅对单绝对值符号进行标准化（避免误触双竖线）
-      clean = clean.replace(/(?<!\\)\|([^\|\n]+)(?<!\\)\|/g, "\\left| $1 \\right|");
-      clean = clean.replace(/[∣｜]([^∣｜\n]+)[∣｜]/g, "\\left| $1 \\right|");
-      return clean || null;
-    }
+  // 2. 归一化层 (Normalizer) - 复用 FormulaNormalizer 单一事实源 (DRY 核心原则)
+  const Normalizer = NLM.FormulaCopy?.FormulaNormalizer || NLM.FormulaNormalizer || {
+    clean: (rawLatex) => rawLatex
   };
 
   // 3. 转换器层 (Output Transformers)
@@ -1163,7 +1611,12 @@ NLM.FormulaV2 = (() => {
 
   const Transformers = {
     latex: (cleanLatex, isBlock) => {
-      return { text: isBlock ? `\\[${cleanLatex}\\]` : `$${cleanLatex}$`, html: null };
+      let block = isBlock;
+      if (!block && (/\\begin\{(align|alignat|cases|dcases|gather|matrix|pmatrix|bmatrix|vmatrix|Vmatrix|split|equation)\}/.test(cleanLatex) || /\\tag\*?\{/.test(cleanLatex))) {
+        block = true;
+      }
+      const wrappedBlock = `\\[${cleanLatex}\\]`;
+      return { text: block ? wrappedBlock : `$${cleanLatex}$`, html: null };
     },
     notion: (cleanLatex, isBlock) => {
       return { text: `$$${cleanLatex}$$`, html: null };
@@ -1248,13 +1701,25 @@ NLM.FormulaV2 = (() => {
         // 解析失败保留原始 mml
       }
 
-      // 标准 HTML 剪贴板格式
-      let standardMml = mml;
-      if (!standardMml.includes('xmlns=')) {
-        standardMml = standardMml.replace('<math', `<math xmlns="${MATHML_NS}"`);
-      }
-      // 同样对 HTML 格式进行实体编码，防止 Word 在解析 HTML 剪贴板时产生编码错乱
-      standardMml = standardMml.replace(/[\u0080-\uFFFF]/g, m => '&#x' + m.charCodeAt(0).toString(16).padStart(4, '0').toUpperCase() + ';');
+      // 标准 HTML 剪贴板格式：必须为干净的标准 MathML（<math xmlns="...">），去除 Temml 渲染 class 与 style
+      let standardMml = mml
+        .replace(/[\u2061\u2062\u2063\u2064\u200B]/g, '')
+        .replace(/<math\b([^>]*)>/i, (match, attrs) => {
+          let newAttrs = attrs
+            .replace(/\s*class="[^"]*"/gi, '')
+            .replace(/\s*style="[^"]*"/gi, '');
+          if (!newAttrs.includes('xmlns=')) {
+            newAttrs = ` xmlns="${MATHML_NS}"` + newAttrs;
+          }
+          if (isBlock && !newAttrs.includes('display=')) {
+            newAttrs = ` display="block"` + newAttrs;
+          }
+          return `<math${newAttrs}>`;
+        })
+        .replace(/\s*class="tml-[^"]*"/gi, '')
+        .replace(/\s*style="[^"]*"/gi, '')
+        .replace(/±/g, '&#x00B1;')
+        .replace(/\u2212/g, '-');
 
       return { text: wordMml, html: standardMml };
     }

@@ -155,107 +155,15 @@ NLM.QuoteReply = (() => {
   }
 
   /**
-   * 提取选中文本，保留 LaTeX 公式语法，并清理 NotebookLM 的来源标引
-   * 复用 FormulaCopy 模块的增强提取逻辑
+   * 委托 NLM.FormulaCopy 统一提取 Markdown 与 LaTeX 公式
    */
   function extractTextWithLatex(range) {
-    const fragment = range.cloneContents();
-
-    // === 步骤1：移除来源标引 ===
-    ['sup', '[data-citation]', '.citation', '.source-annotation',
-     'button[class*="citation"]', '[class*="footnote"]', '[class*="superscript"]'
-    ].forEach((sel) => {
-      try {
-        fragment.querySelectorAll(sel).forEach((el) => {
-          const text = (el.textContent || '').trim();
-          if (/^[\d,\s·]+$/.test(text) || text.length <= 3) {
-            el.remove();
-          }
-        });
-      } catch { /* 跳过 */ }
-    });
-
-    // === 步骤2：替换公式为 LaTeX ===
-    // 使用 FormulaCopy 的 extractLatex 方法（如果已加载）
-    const extractFn = NLM.FormulaCopy?.extractLatex || null;
-
-    // 处理 .katex 元素
-    fragment.querySelectorAll('.katex').forEach((katexEl) => {
-      let latex = null;
-      if (extractFn) {
-        latex = extractFn(katexEl);
-      }
-      if (!latex) {
-        // 兜底：多种方式查找 annotation
-        const ann = katexEl.querySelector('annotation') ||
-                    katexEl.querySelector('.katex-mathml annotation');
-        if (ann?.textContent) latex = ann.textContent.trim();
-      }
-      if (!latex) {
-        // 再兜底：遍历所有后代
-        const allEls = katexEl.getElementsByTagName('*');
-        for (const el of allEls) {
-          if (el.localName === 'annotation' || el.tagName.toLowerCase() === 'annotation') {
-            latex = el.textContent?.trim();
-            if (latex) break;
-          }
-        }
-      }
-
-      if (latex) {
-        const isBlock = katexEl.closest('.katex-display') !== null;
-        katexEl.replaceWith(document.createTextNode(isBlock ? ` \\[${latex}\\] ` : ` $${latex}$ `));
-      }
-    });
-
-    // 处理 [data-math]
-    fragment.querySelectorAll('[data-math]').forEach((el) => {
-      const latex = el.getAttribute('data-math');
-      if (latex) {
-        const isBlock = el.closest('.math-block') !== null;
-        el.replaceWith(document.createTextNode(isBlock ? ` \\[${latex}\\] ` : ` $${latex}$ `));
-      }
-    });
-
-    // 处理 MathJax
-    fragment.querySelectorAll('mjx-container').forEach((mjx) => {
-      const texEl = mjx.querySelector('script[type="math/tex"], script[type="math/tex; mode=display"]');
-      if (texEl?.textContent) {
-        const isBlock = mjx.getAttribute('display') === 'true';
-        mjx.replaceWith(document.createTextNode(
-          isBlock ? ` \\[${texEl.textContent.trim()}\\] ` : ` $${texEl.textContent.trim()}$ `
-        ));
-      }
-    });
-
-    // === 步骤3：提取文本 ===
-    const temp = document.createElement('div');
-    temp.style.cssText = 'position:fixed;left:-9999px;opacity:0;pointer-events:none;white-space:pre-wrap !important;';
-    temp.appendChild(fragment);
-    
-    // 强制克隆子树中所有元素保留换行样式，防止 innerText 折叠空白
-    temp.querySelectorAll('*').forEach(el => {
-      el.style.whiteSpace = 'pre-wrap';
-    });
-    
-    document.body.appendChild(temp);
-    let text = temp.innerText ?? temp.textContent ?? '';
-    temp.remove();
-
-    // === 步骤4：清理换行 ===
-    text = text
-      .replace(/[ \t]+\n/g, '\n')
-      .replace(/\n[ \t]+/g, '\n')
-      .replace(/\n{3,}/g, '\n\n')
-      .replace(/\s*\$\s*/g, ' $')
-      .replace(/\$\s+/g, '$')
-      .replace(/\s+\$/g, '$')
-      .replace(/\$ \$/g, '$$')
-      .trim();
-
-    return text;
+    if (!range) return '';
+    if (NLM.FormulaCopy?.extractMarkdownFromRange) {
+      return NLM.FormulaCopy.extractMarkdownFromRange(range);
+    }
+    return range.toString();
   }
-
 
   function handleQuote() {
     if (!currentRange) return;
@@ -268,10 +176,8 @@ NLM.QuoteReply = (() => {
       return;
     }
 
-    // 根据用户配置生成纯净引用内容（默认代码块，不添加任何“【引用内容】”等多余文字注释）
     const quoteBody = formatQuoteText(selectedText);
 
-    // 插入引用到输入框，严格控制单换行（末尾只追加单个换行符，且输入框内已有内容时仅单个换行衔接，杜绝双换行）
     setTimeout(() => {
       NLM.DOM.appendToInput(input, quoteBody + '\n', '\n');
       input.focus();
@@ -305,12 +211,16 @@ NLM.QuoteReply = (() => {
 
   async function handleCopy() {
     if (!currentRange) return;
-    const selectedText = extractTextWithLatex(currentRange).trim();
-    if (!selectedText) return;
-
     try {
-      await navigator.clipboard.writeText(selectedText);
-      NLM.DOM.showToast(NLM.i18n.get('toastCopied') || '✓ 已复制到剪贴板', window.innerWidth / 2, 100, true);
+      let success = false;
+      if (NLM.FormulaCopy?.handleCopyFromRange) {
+        success = await NLM.FormulaCopy.handleCopyFromRange(currentRange);
+      } else {
+        const text = extractTextWithLatex(currentRange);
+        await navigator.clipboard.writeText(text);
+        success = true;
+      }
+      NLM.DOM.showToast(success ? (NLM.i18n.get('toastCopied') || '✓ 已复制到剪贴板') : (NLM.i18n.get('toastCopyFailed') || '❌ 复制失败'), window.innerWidth / 2, 100, success);
     } catch (err) {
       console.error(LOG, 'Copy error:', err);
       NLM.DOM.showToast('❌ 复制失败', window.innerWidth / 2, 100, false);

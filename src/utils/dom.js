@@ -31,15 +31,44 @@ NLM.DOM = (() => {
   }
 
   /**
-   * 查找 NotebookLM 的聊天输入框 (适配多种可能的 DOM 结构与更新版本)
+   * 查找 Gemini 聊天提问输入框
+   * @returns {HTMLElement|null}
+   */
+  function findGeminiChatInput() {
+    const geminiSelectors = [
+      'rich-textarea [contenteditable="true"]',
+      'rich-textarea .ql-editor',
+      'div[contenteditable="true"][role="textbox"]',
+      '.input-area textarea',
+      'chat-window textarea',
+      'chat-window [contenteditable="true"]',
+      'textarea[placeholder*="Ask"]'
+    ];
+    for (const sel of geminiSelectors) {
+      try {
+        const el = document.querySelector(sel);
+        if (el && typeof el.getBoundingClientRect === 'function' && el.getBoundingClientRect().height > 0 && el.offsetParent !== null) {
+          return el;
+        }
+      } catch { /* skip */ }
+    }
+    return null;
+  }
+
+  /**
+   * 查找 NotebookLM 或 Gemini 的聊天输入框 (适配多种可能的 DOM 结构与更新版本)
    * @returns {HTMLElement|null}
    */
   function findChatInput() {
-    if (!window.location.pathname.includes('/notebook/')) {
+    const isGemini = window.location.hostname.includes('gemini.google.com');
+    if (!isGemini && !window.location.pathname.includes('/notebook/')) {
       return null;
     }
     if (isDialogOrModalVisible()) {
       return null;
+    }
+    if (isGemini) {
+      return findGeminiChatInput();
     }
 
     // 优先匹配：对话面板或 omnibar 内的 textarea
@@ -228,7 +257,11 @@ NLM.DOM = (() => {
       } catch {
         input.appendChild(document.createTextNode(prefix + text));
       }
+      if (input.classList) {
+        input.classList.remove('ql-blank');
+      }
       input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
     }
   }
 
@@ -310,48 +343,65 @@ NLM.DOM = (() => {
    */
   function findAllMessages() {
     const messages = [];
+    const chatArea = document.querySelector('.chat-panel-content, .chat-panel, section.chat-panel, main') || document.body;
 
-    // NotebookLM 的消息容器选择器
+    // 优先匹配新版 / 标准消息对结构
+    const pairs = chatArea.querySelectorAll('.chat-message-pair, chat-message');
+    if (pairs.length > 0) {
+      pairs.forEach(pair => {
+        if (pair.style.display === 'none' || pair.classList.contains('nlm-hidden-msg')) return;
+
+        // 用户提问消息
+        const userContainer = pair.querySelector('.from-user-container, .from-user-message-card-content, [data-message-author-role="user"]');
+        if (userContainer) {
+          const contentEl = userContainer.querySelector('.message-text-content, .message-content, p') || userContainer;
+          const clone = contentEl.cloneNode(true);
+          clone.querySelectorAll('button, mat-icon, .citation-marker, .nlm-quote-btn').forEach(el => el.remove());
+          const text = clone.innerText?.trim() || clone.textContent?.trim() || '';
+          if (text) {
+            messages.push({ type: 'user', element: userContainer, text });
+          }
+        }
+
+        // AI 回答消息
+        const modelContainer = pair.querySelector('.to-user-container, .to-user-message-card-content, [data-message-author-role="assistant"]');
+        if (modelContainer) {
+          const contentEl = modelContainer.querySelector('.message-text-content, .message-content, .markdown') || modelContainer;
+          const clone = contentEl.cloneNode(true);
+          clone.querySelectorAll('.mat-mdc-card-actions, .suggestions-container, button, mat-icon, .citation-marker, .nlm-quote-btn').forEach(el => el.remove());
+          const text = clone.innerText?.trim() || clone.textContent?.trim() || '';
+          if (text) {
+            messages.push({ type: 'model', element: modelContainer, text });
+          }
+        }
+      });
+
+      if (messages.length > 0) return messages;
+    }
+
+    // 兼容历史版本单卡片选择器
     const containerSelectors = [
       '.individual-message',
-      '.chat-message-pair',
       'mat-mdc-card.from-user-message-card-content',
       'mat-mdc-card.to-user-message-card-content'
     ];
 
     let messageEls = [];
-    // 限定在中部的主要聊天区域查找，排除侧边栏
-    const chatArea = document.querySelector('.chat-panel-content') ||
-                     document.querySelector('.chat-panel') ||
-                     document.querySelector('main');
-
-    if (chatArea) {
-      for (const sel of containerSelectors) {
-        const els = chatArea.querySelectorAll(sel);
-        if (els.length > 0) {
-          messageEls = Array.from(els);
-          break;
-        }
+    for (const sel of containerSelectors) {
+      const els = chatArea.querySelectorAll(sel);
+      if (els.length > 0) {
+        messageEls = Array.from(els);
+        break;
       }
     }
 
     messageEls.forEach((child) => {
       if (child.style.display === 'none' || child.classList.contains('nlm-hidden-msg')) return;
-      // 避免重复包含（比如 .chat-message-pair 包含 individual-message）
-      if (child.classList.contains('chat-message-pair')) {
-        const subMsgs = child.querySelectorAll('.individual-message, .from-user-message-card-content, .to-user-message-card-content');
-        if (subMsgs.length > 0) return; // 让它通过子元素被收集
-      }
-
-      // 尝试查找实际的正文容器，以排除操作按钮、建议等
       const contentEl = child.querySelector('.message-text-content, .message-content, .mat-mdc-card-content') || child;
-      
-      // 在提取文本前，先克隆一份并清理掉干扰元素
       const clone = contentEl.cloneNode(true);
-      clone.querySelectorAll('.mat-mdc-card-actions, .suggestions-container, button, mat-icon, .citation-marker').forEach(el => el.remove());
-      
+      clone.querySelectorAll('.mat-mdc-card-actions, .suggestions-container, button, mat-icon, .citation-marker, .nlm-quote-btn').forEach(el => el.remove());
       const text = clone.innerText?.trim() || clone.textContent?.trim() || '';
-      if (text.length === 0) return;
+      if (!text) return;
 
       const isUser = child.classList.contains('from-user-message-card-content') ||
                      child.querySelector('.from-user-message-card-content, .from-user-container') !== null ||
@@ -360,7 +410,7 @@ NLM.DOM = (() => {
       messages.push({
         type: isUser ? 'user' : 'model',
         element: child,
-        text: text
+        text
       });
     });
 

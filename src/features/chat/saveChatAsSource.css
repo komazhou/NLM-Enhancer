@@ -1,0 +1,87 @@
+/* NLM Enhancer - Save Chat as Source Styles */
+
+.nlm-save-as-source-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  height: 28px !important;
+  padding: 0 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: rgba(255, 255, 255, 0.5) !important;
+  cursor: pointer !important;
+  font-family: 'Google Sans', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+  margin-right: 6px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  user-select: none !important;
+}
+
+.nlm-save-as-source-btn .nlm-icon-svg {
+  width: 14px !important;
+  height: 14px !important;
+  stroke: currentColor !important;
+  flex-shrink: 0 !important;
+}
+
+.nlm-save-as-source-btn:hover {
+  color: #8ab4f8 !important;
+  background: rgba(138, 180, 248, 0.1) !important;
+  border-color: rgba(138, 180, 248, 0.3) !important;
+}
+
+.nlm-save-as-source-btn.nlm-btn-saved {
+  color: #34a853 !important;
+  background: rgba(52, 168, 83, 0.1) !important;
+  border-color: rgba(52, 168, 83, 0.3) !important;
+}
+
+.nlm-save-as-source-btn.nlm-btn-loading {
+  opacity: 0.6 !important;
+  pointer-events: none !important;
+}
+
+.nlm-save-as-source-btn.nlm-btn-loading .nlm-icon-svg {
+  animation: nlm-spin 1s linear infinite;
+}
+
+@media (prefers-color-scheme: light) {
+  .nlm-save-as-source-btn {
+    color: rgba(0, 0, 0, 0.45) !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
+    background: rgba(0, 0, 0, 0.02) !important;
+  }
+  .nlm-save-as-source-btn:hover {
+    color: #1a73e8 !important;
+    background: rgba(26, 115, 232, 0.06) !important;
+    border-color: rgba(26, 115, 232, 0.25) !important;
+  }
+  .nlm-save-as-source-btn.nlm-btn-saved {
+    color: #0d652d !important;
+    background: rgba(13, 101, 45, 0.08) !important;
+    border-color: rgba(13, 101, 45, 0.25) !important;
+  }
+}
+
+@keyframes nlm-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 对话浮动导出条中的“存为来源”按钮扩展 */
+.nlm-btn-save-chat-source {
+  background: #f0fdf4 !important;
+  color: #15803d !important;
+  border-color: #86efac !important;
+}
+
+.nlm-btn-save-chat-source:hover {
+  background: #dcfce7 !important;
+  border-color: #4ade80 !important;
+  color: #166534 !important;
+}

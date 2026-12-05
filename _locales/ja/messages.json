@@ -417,6 +417,27 @@
   "modalFormatAnkiDesc": {
     "message": "学習アルゴリズムに最適化"
   },
+  "modalFormatObsidianName": {
+    "message": "Obsidian ノート"
+  },
+  "modalFormatObsidianDesc": {
+    "message": "Frontmatter プロパティと Callout を含む構造化 Markdown"
+  },
+  "modalFormatCanvasName": {
+    "message": "Obsidian Canvas"
+  },
+  "modalFormatCanvasDesc": {
+    "message": "視覚的なマインドマップキャンバス（.canvas）を生成"
+  },
+  "btnExportObsidian": {
+    "message": "Obsidian"
+  },
+  "btnExportCanvas": {
+    "message": "Canvas"
+  },
+  "toastCanvasExportSuccess": {
+    "message": "Obsidian Canvas ファイルが正常に生成されました"
+  },
   "modalRecommendedTip": {
     "message": "推奨テンプレートの使用をお勧めします"
   },
@@ -508,7 +529,7 @@
     "message": "開く"
   },
   "updateTitle": {
-    "message": "🚀 NLM Enhancer 新バージョンアップグレード (v[VERSION])",
+    "message": "🚀 NLM Enhancer バージョンアップ (v[VERSION])",
     "placeholders": {
       "VERSION": {
         "content": "$1"
@@ -516,37 +537,37 @@
     }
   },
   "updateFeature1": {
-    "message": "会話ヘルス状態とAI使用量バー"
+    "message": "Gemini と NotebookLM の双方向連携"
   },
   "updateFeature1Desc": {
-    "message": "入力欄の下部に対称配置されたヘルスバーと使用量バー。複数段階の折りたたみによる衝突回避、ワンクリックで全履歴読み込み＆ソース保存、安全なローカルバックアップに対応。"
+    "message": "Gemini ヘッダーに所属ノートブックを表示しワンクリックで移動。移動モーダルに即時検索を追加。"
   },
   "updateFeature2": {
-    "message": "長文回答時の質問ピン留めとスムーズ移動"
+    "message": "NotebookLM ソースから直接開く"
   },
   "updateFeature2Desc": {
-    "message": "長い回答を上にスクロールする際、質問がビューポート上端に自動的に固定表示されます。クリックすると対応するカードへ滑らかにジャンプします。"
+    "message": "サイドバーの Gemini ソースカードから直接新しいタブでチャットを開くボタンを追加。"
   },
   "updateFeature3": {
-    "message": "Mermaid プレビュー操作と直接テキスト編集の大幅改善"
+    "message": "ネイティブ RPC アーキテクチャの強化"
   },
   "updateFeature3Desc": {
-    "message": "特許基準の白黒ライン＆Visioスタイル描画、図上の文字をダブルクリックするだけで直接編集可能（コード編集不要）、ピクセル級トリミングと高解像度出力に対応。"
+    "message": "Google ネイティブ batchexecute RPC 連携により、高速なサイレント同期と安定性を実現。"
   },
   "updateFeature4": {
-    "message": "ソース名変更・マルチタグ・重複検出クリーン"
+    "message": ""
   },
   "updateFeature4Desc": {
-    "message": "マルチタグ対応と元ファイル名の美表示。接頭辞/置換/連番の命名モードと類似度ディープスキャンで重複ソースを一掃できます。"
+    "message": ""
   },
   "updateFeature5": {
-    "message": "入力下書きの自動保存とショートカット変更"
+    "message": ""
   },
   "updateFeature5Desc": {
-    "message": "入力内容を自動下書き保存し再読み込み時にも復元。Ctrl+Enter送信（Enterで改行）やAI生成中の自動スクロール防止に対応。"
+    "message": ""
   },
   "updateBtn": {
-    "message": "了解しました"
+    "message": "了解"
   },
   "wmOptTitle": {
     "message": "パラメータ設定"
@@ -1085,5 +1106,38 @@
   },
   "promptVaultAutocompleteFooter": {
     "message": "↑↓ 移動、Enter/Tab 選択、Esc キャンセル"
+  },
+  "sectionGeminiFeatures": {
+    "message": "✨ Gemini 拡張機能 (gemini.google.com)"
+  },
+  "featureGeminiMaster": {
+    "message": "Gemini 拡張を有効化"
+  },
+  "featureGeminiMasterDesc": {
+    "message": "gemini.google.com の全拡張機能の有効/無効を切り替えます"
+  },
+  "featureGeminiTitleBar": {
+    "message": "上部に固定チャットタイトル"
+  },
+  "featureGeminiTitleBarDesc": {
+    "message": "会話タイトルを上部に固定し、ネイティブクラウド改名をサポート"
+  },
+  "featureGeminiNotebookSearch": {
+    "message": "ノートブック選択の検索"
+  },
+  "featureGeminiNotebookSearchDesc": {
+    "message": "会話をノートブックに移動するポップアップで高速検索と絞り込み"
+  },
+  "featureGeminiQuoteReply": {
+    "message": "選択テキストの引用返信"
+  },
+  "featureGeminiQuoteReplyDesc": {
+    "message": "テキスト選択時にフローティングバーを表示し引用またはコピー"
+  },
+  "tabNotebookLM": {
+    "message": "NotebookLM"
+  },
+  "tabGemini": {
+    "message": "Gemini"
   }
 }

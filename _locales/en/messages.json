@@ -437,6 +437,27 @@
   "modalFormatAnkiDesc": {
     "message": "Optimized for SRS learning"
   },
+  "modalFormatObsidianName": {
+    "message": "Obsidian Notes"
+  },
+  "modalFormatObsidianDesc": {
+    "message": "Structured Markdown with Frontmatter and Callout blocks"
+  },
+  "modalFormatCanvasName": {
+    "message": "Obsidian Canvas"
+  },
+  "modalFormatCanvasDesc": {
+    "message": "Generates visual mindmap canvas (.canvas file)"
+  },
+  "btnExportObsidian": {
+    "message": "Obsidian"
+  },
+  "btnExportCanvas": {
+    "message": "Canvas"
+  },
+  "toastCanvasExportSuccess": {
+    "message": "Obsidian Canvas file generated successfully"
+  },
   "modalRecommendedTip": {
     "message": "Better with recommended template"
   },
@@ -519,19 +540,19 @@
     "message": "⚠ Auto fetch failed, please click Select Local Video File"
   },
   "sectionTools": {
-    "message": "🧰 Toolbox"
+    "message": "📊 Diagram Studio"
   },
-  "toolLocalRemoval": {
-    "message": "Local Removal (AI)"
+  "toolMermaidStudio": {
+    "message": "Mermaid Studio"
   },
-  "toolLocalRemovalDesc": {
-    "message": "AI watermark removal for local videos, images, and more."
+  "toolMermaidStudioDesc": {
+    "message": "Visual canvas: flowchart, architecture & sequence diagramming, preset templates & 2x HD export"
   },
-  "btnOpen": {
-    "message": "Local Removal"
+  "btnOpenMermaidStudio": {
+    "message": "Open Studio"
   },
   "updateTitle": {
-    "message": "🚀 NLM Enhancer New Version Upgrade (v[VERSION])",
+    "message": "🚀 NLM Enhancer Updated (v[VERSION])",
     "placeholders": {
       "VERSION": {
         "content": "$1"
@@ -539,37 +560,37 @@
     }
   },
   "updateFeature1": {
-    "message": "Context Health & Usage Tracker"
+    "message": "Gemini & NotebookLM Bidirectional Linking"
   },
   "updateFeature1Desc": {
-    "message": "Symmetrically arranged below input with multi-level responsive anti-collision; one-click full history backload, archive to sources, and safe local backup."
+    "message": "Displays bound notebook in Gemini header with direct jump; adds real-time search to 'Move conversation' modal."
   },
   "updateFeature2": {
-    "message": "Pinned Question & Smooth Jump"
+    "message": "NotebookLM Source Quick Jump"
   },
   "updateFeature2Desc": {
-    "message": "When reading long answers, questions automatically pin to the top of the viewport. Click to smoothly fly back to the corresponding Q&A card."
+    "message": "Adds instant jump button on sidebar Gemini chat source cards to open in new tab without opening drawer."
   },
   "updateFeature3": {
-    "message": "Mermaid Preview & In-Place Editing"
+    "message": "Native RPC Architecture Upgrade"
   },
   "updateFeature3Desc": {
-    "message": "Patent-grade pure white/black line and Visio-style rendering, double-click diagram text for direct in-place editing, pixel-level edge trimming and 2x/4x HD export."
+    "message": "Powered by native Google batchexecute RPC architecture for millisecond silent sync and seamless UX."
   },
   "updateFeature4": {
-    "message": "Source Renaming, Multi-Tags & Duplicate Scan"
+    "message": ""
   },
   "updateFeature4Desc": {
-    "message": "Multi-tag management with clean name restoration; prefix/suffix/replace/numbering rename modes, and deep similarity scanning to clean duplicates."
+    "message": ""
   },
   "updateFeature5": {
-    "message": "Draft Protection & Shortcut Customization"
+    "message": ""
   },
   "updateFeature5Desc": {
-    "message": "Auto-save input drafts with restore on reload; support Ctrl+Enter to send (Enter for newline) and prevent auto-scroll while AI generates."
+    "message": ""
   },
   "updateBtn": {
-    "message": "OK"
+    "message": "Got it"
   },
   "wmOptTitle": {
     "message": "Configuration"
@@ -1263,5 +1284,89 @@
         "content": "$1"
       }
     }
+  },
+  "btnSaveChatAsSource": {
+    "message": "Save as Source"
+  },
+  "btnSaveAnswerAsSource": {
+    "message": "Save as Source"
+  },
+  "btnSaveAnswerAsSourceDesc": {
+    "message": "Save this Q&A turn as a new notebook source"
+  },
+  "btnSaveFullChatAsSource": {
+    "message": "Save Chat as Source"
+  },
+  "savingChatAsSource": {
+    "message": "Saving chat to notebook sources..."
+  },
+  "saveChatSuccess": {
+    "message": "✓ Successfully saved as source!"
+  },
+  "saveChatFailed": {
+    "message": "❌ Failed to save as source, please retry"
+  },
+  "notebookSwitcherTitle": {
+    "message": "Quick Switcher"
+  },
+  "notebookSwitcherSearchPlaceholder": {
+    "message": "Search notebooks... (↑↓ to navigate, Enter to open, Esc to close)"
+  },
+  "notebookSwitcherCreate": {
+    "message": "New"
+  },
+  "notebookSwitcherHome": {
+    "message": "Home"
+  },
+  "notebookSwitcherCurrent": {
+    "message": "Current"
+  },
+  "notebookSwitcherEmpty": {
+    "message": "No matching notebooks found"
+  },
+  "geminiSearchNotebooksPlaceholder": {
+    "message": "Search notebooks..."
+  },
+  "geminiNoMatchingNotebooks": {
+    "message": "No matching notebooks found"
+  },
+  "geminiOpenSourceChat": {
+    "message": "Open conversation in Gemini"
+  },
+  "geminiOpenExternalLink": {
+    "message": "Open original link in new tab"
+  },
+  "sectionGeminiFeatures": {
+    "message": "✨ Gemini Enhancements (gemini.google.com)"
+  },
+  "featureGeminiMaster": {
+    "message": "Enable Gemini Enhancements"
+  },
+  "featureGeminiMasterDesc": {
+    "message": "Toggle all enhancement features on gemini.google.com"
+  },
+  "featureGeminiTitleBar": {
+    "message": "Pinned Chat Title Bar"
+  },
+  "featureGeminiTitleBarDesc": {
+    "message": "Pin conversation title at top with native cloud renaming"
+  },
+  "featureGeminiNotebookSearch": {
+    "message": "Notebook Picker Search"
+  },
+  "featureGeminiNotebookSearchDesc": {
+    "message": "Quick search and filter when moving chats to notebooks"
+  },
+  "featureGeminiQuoteReply": {
+    "message": "Selection Quote Reply"
+  },
+  "featureGeminiQuoteReplyDesc": {
+    "message": "Floating toolbar upon selecting text for quick quote or copy"
+  },
+  "tabNotebookLM": {
+    "message": "NotebookLM"
+  },
+  "tabGemini": {
+    "message": "Gemini"
   }
 }

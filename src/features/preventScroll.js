@@ -101,10 +101,13 @@ NLM.PreventScroll = (() => {
     }
   }
 
+  let detectionTimer = null;
+
   /**
-   * 定期检测 AI 生成状态
+   * 定期检测 AI 生成状态 (节流检测，避免高频 60fps 导致布局抖动)
    */
   function startGeneratingDetection() {
+    if (detectionTimer) clearInterval(detectionTimer);
     const check = () => {
       isAIGenerating = checkAIGenerating();
 
@@ -112,15 +115,16 @@ NLM.PreventScroll = (() => {
       if (!isAIGenerating) {
         userHasScrolledUp = false;
       }
-
-      rafId = requestAnimationFrame(check);
     };
-    rafId = requestAnimationFrame(check);
+    check();
+    detectionTimer = setInterval(check, 400);
   }
 
   function stopGeneratingDetection() {
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = null;
+    if (detectionTimer) {
+      clearInterval(detectionTimer);
+      detectionTimer = null;
+    }
   }
 
   // === 公开 API ===

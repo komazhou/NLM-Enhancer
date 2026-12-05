@@ -116,7 +116,7 @@ NLM.PromptVault = (() => {
         lastDisplay = 'none';
       }
     }
-    posTimer = requestAnimationFrame(updateBtnPosition);
+    posTimer = setTimeout(updateBtnPosition, 350);
   }
 
   function togglePanel() { panel ? closePanel() : openPanel(); }
@@ -559,7 +559,8 @@ NLM.PromptVault = (() => {
     await loadData();
     createTriggerButton();
     initAutocomplete();
-    posTimer = requestAnimationFrame(updateBtnPosition);
+    updateBtnPosition();
+    window.addEventListener('resize', updateBtnPosition);
     NLM.PanelManager?.register('promptVault', { close: closePanel });
     NLM.Storage.onChange(async (changes, area) => {
       if (area === 'sync' && (changes.promptVaultData || changes.promptVaultPinnedIds || changes.promptVaultViewMode || changes.promptVaultPanelSize || changes.promptVaultTriggerChar)) {
@@ -578,7 +579,8 @@ NLM.PromptVault = (() => {
       autocompleteInstance.detach();
       autocompleteInstance = null;
     }
-    if (posTimer) cancelAnimationFrame(posTimer);
+    if (posTimer) clearTimeout(posTimer);
+    window.removeEventListener('resize', updateBtnPosition);
     triggerBtn = null;
     panel = null;
     isInitialized = false;

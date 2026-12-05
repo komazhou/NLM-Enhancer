@@ -19,6 +19,12 @@ NLM.SourceCitation = (() => {
   let panel = null;
   let posTimer = null;
   let cachedSources = []; // 缓存来源列表
+  let lastSourceFetchTime = 0; // 缓存时间戳
+  let lastForceFetchTime = 0; // 强制刷新时间戳，防止穿透风暴
+  let pendingFetchPromise = null; // Singleflight 正在进行中的拉取 Promise
+  const CACHE_TTL_MS = 4000; // 4 秒轻量缓存保鲜期
+  const MIN_FORCE_INTERVAL_MS = 2500; // 强制穿透最小时间间隔
+  let sidebarObserver = null;
   let panelSize = { width: 320, height: 420 };
   let triggerCharConfig = 'both'; // 触发字符设定: 'both' | 'at' | 'slash' | 'none'
   let quoteFormatConfig = 'book'; // 来源引用包裹格式: 'book' | 'double' | 'cn_double' | 'corner' | 'none'
@@ -57,10 +63,6 @@ NLM.SourceCitation = (() => {
 
   // === 联想提示通用组件实例 ===
   let autocompleteInstance = null;
-
-  // === 来源菜单注入复制文件名相关变量 ===
-  let lastClickedSourceName = '';
-  let menuObserver = null;
 
   /**
    * 创建触发按钮
@@ -120,7 +122,7 @@ NLM.SourceCitation = (() => {
         lastDisplay = 'none';
       }
     }
-    posTimer = requestAnimationFrame(updateBtnPosition);
+    posTimer = setTimeout(updateBtnPosition, 350);
   }
 
   function togglePanel() { panel ? closePanel() : openPanel(); }
@@ -246,17 +248,87 @@ NLM.SourceCitation = (() => {
   }
 
   /**
-   * 获取来源列表（从侧边栏面板提取）
-   * 统一复用 NLM.SourceDOM 架构能力
+   * 获取来源列表（优先 RPC 静默直读并与 DOM 实时并集去重，支持强制刷新与 TTL 智能保鲜）
    */
-  async function fetchSourceList() {
-    if (NLM.SourceDOM && typeof NLM.SourceDOM.getVisibleSources === 'function') {
-      return NLM.SourceDOM.getVisibleSources();
+  async function fetchSourceList(force = false) {
+    const now = Date.now();
+    // 1. 命中未过期缓存且非强制刷新
+    if (!force && cachedSources.length > 0 && (now - lastSourceFetchTime < CACHE_TTL_MS)) {
+      return cachedSources;
     }
-    if (NLM.BatchDelete && typeof NLM.BatchDelete.getVisibleSources === 'function') {
-      return NLM.BatchDelete.getVisibleSources();
+
+    // 2. 强制刷新节流保护：距离上一次强制刷新不足最小间隔且已有缓存时，直接复用缓存，防止按键连击造成 RPC 洪水
+    if (force && cachedSources.length > 0 && (now - lastForceFetchTime < MIN_FORCE_INTERVAL_MS)) {
+      return cachedSources;
     }
-    return [];
+
+    // 3. Singleflight 机制：若当前已有后台拉取请求正在进行，复用同一个 Promise 避免重复并发
+    if (pendingFetchPromise) {
+      return pendingFetchPromise;
+    }
+
+    pendingFetchPromise = (async () => {
+      try {
+        if (force) lastForceFetchTime = Date.now();
+
+        const currentMatch = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+        const currentNotebookId = currentMatch ? currentMatch[1] : null;
+
+        let rpcList = [];
+        if (currentNotebookId && NLM.Rpc?.getNotebookSources) {
+          try {
+            const rpcSources = await NLM.Rpc.getNotebookSources(currentNotebookId);
+            if (Array.isArray(rpcSources) && rpcSources.length > 0) {
+              rpcList = rpcSources.map(s => {
+                let icon = 'description';
+                if (s.typeCode === 2 || s.typeCode === 4) icon = 'insert_drive_file';
+                else if (s.typeCode === 3) icon = 'picture_as_pdf';
+                else if (s.typeCode === 8) icon = 'videocam';
+                else if (s.typeCode === 9) icon = 'link';
+                return { id: s.id, title: s.title, icon };
+              });
+            }
+          } catch (e) {
+            console.warn(LOG, 'RPC 获取来源列表异常，回退至 DOM 探测:', e);
+          }
+        }
+
+        // 兜底并补充实时 DOM 中已渲染的新鲜来源卡片（防止极早期 RPC 网络延迟）
+        let domList = [];
+        if (NLM.SourceDOM && typeof NLM.SourceDOM.getVisibleSources === 'function') {
+          domList = NLM.SourceDOM.getVisibleSources();
+        } else if (NLM.BatchDelete && typeof NLM.BatchDelete.getVisibleSources === 'function') {
+          domList = NLM.BatchDelete.getVisibleSources();
+        }
+
+        // 双轨并集去重（以标题去除前后空白后比对）
+        const merged = [...rpcList];
+        const seenTitles = new Set(rpcList.map(s => (s.title || '').trim().toLowerCase()));
+
+        domList.forEach(ds => {
+          const clean = (ds.title || '').trim().toLowerCase();
+          if (clean && !seenTitles.has(clean)) {
+            seenTitles.add(clean);
+            merged.push(ds);
+          }
+        });
+
+        // 缓存防毒化核心守卫：只有当拉取到非空有效结果时才更新缓存；如果拉取到空但本地已有缓存，绝不把已有缓存覆写为 []！
+        if (merged.length > 0) {
+          cachedSources = merged;
+          lastSourceFetchTime = Date.now();
+        } else if (cachedSources.length === 0) {
+          cachedSources = [];
+          lastSourceFetchTime = Date.now();
+        }
+
+        return cachedSources;
+      } finally {
+        pendingFetchPromise = null;
+      }
+    })();
+
+    return pendingFetchPromise;
   }
 
   /**
@@ -460,11 +532,17 @@ NLM.SourceCitation = (() => {
         return true;
       },
       fetchItems: async (trigger, query) => {
-        if (cachedSources.length === 0) {
-          try { cachedSources = await fetchSourceList(); } catch (e) {}
+        let items = await fetchSourceList(false);
+        const q = (query || '').toLowerCase().trim();
+        let matched = items.filter(s => (s.title || '').toLowerCase().includes(q));
+
+        // 核心突破：如果用户键入的搜索词在当前缓存中未命中任何来源，立即强制穿透 RPC 实时重拉，确保刚添加的来源零刷新即刻命中！
+        if (matched.length === 0 && q) {
+          const fresh = await fetchSourceList(true);
+          matched = fresh.filter(s => (s.title || '').toLowerCase().includes(q));
         }
-        const q = (query || '').toLowerCase();
-        return cachedSources.filter(s => s.title.toLowerCase().includes(q));
+
+        return matched;
       },
       renderItem: (source, index, isActive) => {
         const isImgIcon = source.icon && (source.icon.startsWith('http') || source.icon.startsWith('data:'));
@@ -559,110 +637,25 @@ NLM.SourceCitation = (() => {
   }
 
   /**
-   * 拦截全局点击，如果是来源文件的三个点菜单按钮，缓存其文件名
+   * 监听来源侧边栏卡片变动，自动清空缓存触发新鲜拉取
    */
-  function handleSourceMoreClick(e) {
-    const item = e.target.closest('single-source-container, .single-source-container, mat-list-item, .mat-mdc-list-item, .source-card, .source-item');
-    if (item) {
-      const btn = e.target.closest('button');
-      if (btn) {
-        let title = '';
-        const titleEl = item.querySelector('.source-title, .title, h4, [class*="title"], [class*="name"]');
-        if (titleEl) {
-          title = titleEl.innerText.trim();
-        } else {
-          let cloned = item.cloneNode(true);
-          cloned.querySelectorAll('mat-icon, button, img, .material-symbols-outlined').forEach(el => el.remove());
-          title = cloned.innerText.trim().split('\n')[0].trim();
-        }
-        
-        if (title) {
-          lastClickedSourceName = title;
-          console.log(LOG, 'Recorded last clicked source name:', lastClickedSourceName);
-        }
-      }
+  function setupSidebarMutationObserver() {
+    if (sidebarObserver) {
+      sidebarObserver.disconnect();
+      sidebarObserver = null;
     }
-  }
-
-  /**
-   * 动态监测 mat-mdc-menu 插入并注入复制文件名按钮
-   */
-  function setupMenuMutationObserver() {
-    if (menuObserver) return;
-    
-    menuObserver = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        for (const node of mutation.addedNodes) {
-          if (node.nodeType !== Node.ELEMENT_NODE) continue;
-          
-          const menuContent = node.querySelector('.mat-mdc-menu-content') || 
-                              (node.classList.contains('mat-mdc-menu-content') ? node : null);
-                              
-          if (menuContent) {
-            if (menuContent.querySelector('.nlm-copy-source-name-button')) continue;
-            
-            const hasDeleteBtn = menuContent.querySelector('.more-menu-delete-source-button');
-            const hasEditBtn = menuContent.querySelector('.more-menu-edit-source-button');
-            
-            if (hasDeleteBtn || hasEditBtn) {
-              injectCopyNameButton(menuContent);
-            }
-          }
-        }
-      }
+    const target = NLM.SourceDOM?.findPanelContainer ? NLM.SourceDOM.findPanelContainer() : null;
+    // 关键守卫：严禁全屏监听 document.body，避免补全浮层自身 DOM 变动引发自激震荡与死循环清空缓存
+    if (!target || target === document.body) {
+      return;
+    }
+    sidebarObserver = new MutationObserver(() => {
+      clearTimeout(sidebarObserver._timer);
+      sidebarObserver._timer = setTimeout(() => {
+        lastSourceFetchTime = 0;
+      }, 600);
     });
-    
-    menuObserver.observe(document.body, { childList: true, subtree: true });
-  }
-
-  /**
-   * 注入“复制文件名”按钮
-   */
-  function injectCopyNameButton(menuContent) {
-    const refItem = menuContent.querySelector('.more-menu-edit-source-button, .more-menu-delete-source-button');
-    if (!refItem) return;
-    
-    const parentDiv = refItem.parentElement;
-    if (!parentDiv) return;
-    
-    const newDiv = parentDiv.cloneNode(true);
-    newDiv.className = 'ng-star-inserted';
-    
-    const btn = newDiv.querySelector('button');
-    btn.className = 'mat-mdc-menu-item mat-focus-indicator more-menu-button nlm-copy-source-name-button';
-    btn.removeAttribute('jslog');
-    
-    const icon = btn.querySelector('mat-icon');
-    if (icon) {
-      icon.textContent = 'content_copy';
-    }
-    
-    const textSpan = btn.querySelector('.mat-mdc-menu-item-text');
-    if (textSpan) {
-      textSpan.textContent = NLM.i18n.get('btnCopySourceName') || '复制文件名';
-    }
-    
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      
-      if (lastClickedSourceName) {
-        navigator.clipboard.writeText(lastClickedSourceName).then(() => {
-          NLM.DOM.showToast(NLM.i18n.get('toastSourceNameCopied') || '✓ 文件名已复制', window.innerWidth / 2, 100, false);
-        }).catch(err => {
-          console.error('Failed to copy source name:', err);
-        });
-      }
-      
-      const overlayPane = menuContent.closest('.cdk-overlay-pane');
-      if (overlayPane) {
-        const backdrop = document.querySelector('.cdk-overlay-backdrop');
-        if (backdrop) backdrop.click();
-        else overlayPane.remove();
-      }
-    });
-    
-    menuContent.appendChild(newDiv);
+    sidebarObserver.observe(target, { childList: true, subtree: true });
   }
 
   /**
@@ -702,15 +695,15 @@ NLM.SourceCitation = (() => {
     NLM.Storage.onChange(storageListener);
 
     createTriggerButton();
-    posTimer = requestAnimationFrame(updateBtnPosition);
+    updateBtnPosition();
+    window.addEventListener('resize', updateBtnPosition);
     NLM.PanelManager?.register('sourceCitation', { close: closePanel });
 
     // 绑定全局 @ / 联想事件 (复用 NLM.ChatAutocomplete)
     initAutocomplete();
 
-    // 来源菜单复制文件名拦截与监测
-    document.addEventListener('click', handleSourceMoreClick, true);
-    setupMenuMutationObserver();
+    // 来源卡片动态监测（实时保鲜缓存）
+    setupSidebarMutationObserver();
 
     console.log(LOG, '已启动');
   }
@@ -730,14 +723,13 @@ NLM.SourceCitation = (() => {
       autocompleteInstance = null;
     }
     if (triggerBtn) triggerBtn.remove();
-    if (posTimer) cancelAnimationFrame(posTimer);
+    if (posTimer) clearTimeout(posTimer);
+    window.removeEventListener('resize', updateBtnPosition);
     triggerBtn = null;
 
-    // 清理来源菜单复制文件名拦截与监测
-    document.removeEventListener('click', handleSourceMoreClick, true);
-    if (menuObserver) {
-      menuObserver.disconnect();
-      menuObserver = null;
+    if (sidebarObserver) {
+      sidebarObserver.disconnect();
+      sidebarObserver = null;
     }
   }
 

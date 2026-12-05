@@ -73,17 +73,37 @@ NLM.TimelineSearch = (() => {
     }
   }
 
+  let cachedRpcMessages = null;
+  let lastRpcNotebookId = null;
+
   /**
-   * 获取所有对话记录（包含用户提问与模型回答）
+   * 获取所有对话记录（包含用户提问与模型回答，优先 RPC 全量缓存）
    */
   function getAllMessages() {
-    return NLM.DOM.findAllMessages()
-      .map((msg, index) => ({
-        index: index + 1,
-        type: msg.type, // 'user' | 'model'
-        text: msg.text || '',
-        element: msg.element
-      }));
+    const domMessages = NLM.DOM.findAllMessages ? NLM.DOM.findAllMessages() : [];
+    if (cachedRpcMessages && cachedRpcMessages.length > 0) {
+      // 通过文本特征动态对齐真实 DOM 节点，彻底杜绝虚拟列表下标倒错
+      return cachedRpcMessages.map((m, idx) => {
+        const mText = (m.text || '').trim();
+        const domMatch = domMessages.find(dm => {
+          const dText = (dm.text || '').trim();
+          return dm.type === m.type && (dText.includes(mText.slice(0, 25)) || mText.includes(dText.slice(0, 25)));
+        });
+
+        return {
+          ...m,
+          index: idx + 1,
+          element: domMatch ? domMatch.element : null
+        };
+      });
+    }
+
+    return domMessages.map((msg, index) => ({
+      index: index + 1,
+      type: msg.type, // 'user' | 'model'
+      text: msg.text || '',
+      element: msg.element
+    }));
   }
 
   /**
@@ -181,8 +201,8 @@ NLM.TimelineSearch = (() => {
       }
     });
 
-    // 2. 搜索对话记录（状态机检查：如果状态为 1 直接秒开，如果为 0 先全量加载再弹出搜索）
-    btnSearch.addEventListener('click', async (e) => {
+    // 2. 搜索对话记录（支持秒开：优先利用全量会话快速建立索引，告别卡顿滚屏等待）
+    btnSearch.addEventListener('click', (e) => {
       e.stopPropagation();
 
       if (isLoadingAll) {
@@ -197,27 +217,7 @@ NLM.TimelineSearch = (() => {
         return;
       }
 
-      const sc = findChatScrollContainer();
-
-      // 检查是否已经全量加载 (状态为 1)
-      if (window.__NLM_IS_FULLY_LOADED || !sc) {
-        openPanel();
-        return;
-      }
-
-      // 状态为 0：先执行全量回溯加载，再弹出搜索界面
-      isLoadingAll = true;
-      btnSearch.innerHTML = spinIconSvg;
-
-      try {
-        await loadAllHistoryToTop(sc);
-      } catch (err) {
-        console.error(LOG, '搜索前置全量加载出错:', err);
-      } finally {
-        isLoadingAll = false;
-        btnSearch.innerHTML = searchIconSvg;
-        openPanel();
-      }
+      openPanel();
     });
 
     // 3. 底部滚动
@@ -261,12 +261,43 @@ NLM.TimelineSearch = (() => {
     // 初始化渲染列表
     renderList();
 
+    // 预拉取全量 RPC 历史，确保搜索毫秒级穿透
+    prefetchRpcMessages();
+
     // 点击外部关闭
     setTimeout(() => {
       document.addEventListener('click', handleOutsideClick);
     }, 100);
     
     updatePanelPosition();
+  }
+
+  /**
+   * 静默预拉取全量会话供搜索面板即时检索
+   */
+  function prefetchRpcMessages() {
+    const currentMatch = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+    const notebookId = currentMatch ? currentMatch[1] : null;
+    if (!notebookId || !NLM.Rpc?.getChatHistory) return;
+    if (lastRpcNotebookId === notebookId && cachedRpcMessages) return;
+
+    lastRpcNotebookId = notebookId;
+    NLM.Rpc.getChatHistory(notebookId).then(history => {
+      if (Array.isArray(history) && history.length > 0) {
+        cachedRpcMessages = history.map((m, idx) => ({
+          index: idx + 1,
+          type: m.role === 'assistant' ? 'model' : 'user',
+          text: m.text || '',
+          element: null
+        }));
+        if (searchPanel) {
+          const input = searchPanel.querySelector('.nlm-search-input');
+          renderList(input ? input.value : '');
+        }
+      }
+    }).catch(e => {
+      console.warn(LOG, 'RPC 搜索数据拉取失败:', e);
+    });
   }
 
   function closePanel() {
@@ -279,6 +310,42 @@ NLM.TimelineSearch = (() => {
     if (searchPanel && !searchPanel.contains(e.target) && (!toolbar || !toolbar.contains(e.target))) {
       closePanel();
     }
+  }
+
+  /**
+   * 点击尚未渲染至 DOM 的搜索结果时，自动唤醒回溯加载并居中高亮定位
+   */
+  function jumpToVirtualSearchResult(target) {
+    const sc = findChatScrollContainer();
+    if (!sc) return;
+
+    if (NLM.DOM?.showToast) {
+      NLM.DOM.showToast(NLM.i18n.get('exportPreloadTitle') || '正在为您回溯加载历史对话...', window.innerWidth / 2, 100, true);
+    }
+
+    sc.scrollTo({ top: 0, behavior: 'smooth' });
+    sc.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true }));
+    sc.dispatchEvent(new Event('scroll', { bubbles: true }));
+
+    let attempts = 0;
+    const targetSnippet = (target.text || '').trim().slice(0, 25);
+    const checkTimer = setInterval(() => {
+      attempts++;
+      const currentDomMsgs = NLM.DOM.findAllMessages ? NLM.DOM.findAllMessages() : [];
+      const matched = currentDomMsgs.find(dm => {
+        const dText = (dm.text || '').trim();
+        return dm.type === target.type && (dText.includes(targetSnippet) || targetSnippet.includes(dText.slice(0, 25)));
+      });
+
+      if (matched) {
+        clearInterval(checkTimer);
+        matched.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        matched.element.classList.add('nlm-highlight-flash');
+        setTimeout(() => matched.element.classList.remove('nlm-highlight-flash'), 1500);
+      } else if (attempts >= 12) {
+        clearInterval(checkTimer);
+      }
+    }, 350);
   }
 
   /**
@@ -318,11 +385,16 @@ NLM.TimelineSearch = (() => {
         const idx = parseInt(item.dataset.idx) - 1;
         const allMsgs = getAllMessages();
         const target = allMsgs[idx];
-        if (target && target.element) {
-          target.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          target.element.classList.add('nlm-highlight-flash');
-          setTimeout(() => target.element.classList.remove('nlm-highlight-flash'), 1500);
-          closePanel();
+        if (target) {
+          if (target.element) {
+            target.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            target.element.classList.add('nlm-highlight-flash');
+            setTimeout(() => target.element.classList.remove('nlm-highlight-flash'), 1500);
+            closePanel();
+          } else {
+            jumpToVirtualSearchResult(target);
+            closePanel();
+          }
         }
       });
     });
@@ -333,46 +405,77 @@ NLM.TimelineSearch = (() => {
   let lastTlDisplay = '';
 
   /**
-   * 定位逻辑：置于对话区域的右侧，紧贴右边缘
+   * 定位逻辑：置于圆点时间轴左侧，保持实时联动与高可用兜底
+   * @param {number} [dotBarLeft] - 时间轴圆点的 left 像素坐标
    */
-  function updatePosition() {
-    if (toolbar) {
-      const chatArea = document.querySelector('.chat-panel-content') || document.querySelector('.chat-panel') || document.querySelector('chat-panel');
-      const isInNotebook = window.location.pathname.includes('/notebook/');
-      const hasDialog = NLM.DOM.isDialogOrModalVisible && NLM.DOM.isDialogOrModalVisible();
+  function updatePosition(dotBarLeft, syncCenterY) {
+    if (!toolbar) return;
 
-      if (chatArea && isInNotebook && !hasDialog) {
-        const rect = chatArea.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          const left = Math.round(rect.right - toolbar.offsetWidth);
-          const top = Math.round(rect.top + rect.height / 2);
-          if (lastTlDisplay !== 'flex') {
-            toolbar.style.display = 'flex';
-            lastTlDisplay = 'flex';
-          }
-          if (lastTlLeft !== left) {
-            toolbar.style.left = `${left}px`;
-            lastTlLeft = left;
-          }
-          if (lastTlTop !== top) {
-            toolbar.style.top = `${top}px`;
-            lastTlTop = top;
-          }
-          if (searchPanel) {
-            updatePanelPosition();
-          }
-        } else if (lastTlDisplay !== 'none') {
-          toolbar.style.display = 'none';
-          lastTlDisplay = 'none';
-          closePanel();
-        }
-      } else if (lastTlDisplay !== 'none') {
+    // 如果未传坐标（例如 resize 触发或心跳检测），优先委托给 NLM.Timeline 计算
+    if (typeof dotBarLeft === 'undefined') {
+      if (NLM.Timeline && typeof NLM.Timeline.updatePosition === 'function') {
+        NLM.Timeline.updatePosition();
+        return;
+      }
+    }
+
+    const chatArea = document.querySelector('.chat-panel-content, section.chat-panel, .chat-panel, chat-panel');
+    const isInNotebook = window.location.pathname.includes('/notebook/');
+    const hasDialog = NLM.DOM.isDialogOrModalVisible && NLM.DOM.isDialogOrModalVisible();
+
+    if (!chatArea || !isInNotebook || hasDialog) {
+      if (lastTlDisplay !== 'none') {
         toolbar.style.display = 'none';
         lastTlDisplay = 'none';
         closePanel();
       }
+      return;
     }
-    posTimer = requestAnimationFrame(updatePosition);
+
+    const rect = chatArea.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      if (lastTlDisplay !== 'none') {
+        toolbar.style.display = 'none';
+        lastTlDisplay = 'none';
+        closePanel();
+      }
+      return;
+    }
+
+    // 优先依附圆点左侧 6px；若圆点坐标暂未就绪（-1 或 0），自主贴靠在对话面板右边缘内侧 14px
+    const refLeft = (typeof dotBarLeft === 'number' && dotBarLeft > 100)
+      ? dotBarLeft
+      : Math.round(rect.right - 14);
+
+    const barW = toolbar.offsetWidth > 0 ? toolbar.offsetWidth : 20;
+    const left = Math.round(refLeft - barW - 6);
+    const top = (typeof syncCenterY === 'number' && syncCenterY > 100)
+      ? syncCenterY
+      : Math.round(rect.top + rect.height / 2);
+
+    if (lastTlDisplay !== 'flex') {
+      toolbar.style.display = 'flex';
+      lastTlDisplay = 'flex';
+    }
+    if (lastTlLeft !== left) {
+      toolbar.style.left = `${left}px`;
+      lastTlLeft = left;
+    }
+    if (lastTlTop !== top) {
+      toolbar.style.top = `${top}px`;
+      lastTlTop = top;
+    }
+    if (searchPanel) {
+      updatePanelPosition();
+    }
+  }
+
+  function schedulePeriodicCheck() {
+    if (posTimer) clearTimeout(posTimer);
+    posTimer = setTimeout(() => {
+      updatePosition();
+      schedulePeriodicCheck();
+    }, 1000);
   }
 
   /**
@@ -390,7 +493,10 @@ NLM.TimelineSearch = (() => {
   function init() {
     if (isInitialized) return;
     createUI();
+    prefetchRpcMessages();
     updatePosition();
+    schedulePeriodicCheck();
+    window.addEventListener('resize', updatePosition);
     isInitialized = true;
     console.log(LOG, '已启动 (全量对话记录搜索与右侧快捷导航工具栏)');
   }
@@ -398,11 +504,14 @@ NLM.TimelineSearch = (() => {
   function destroy() {
     if (toolbar) toolbar.remove();
     if (searchPanel) searchPanel.remove();
-    if (posTimer) cancelAnimationFrame(posTimer);
+    if (posTimer) clearTimeout(posTimer);
+    window.removeEventListener('resize', updatePosition);
     toolbar = null;
     searchPanel = null;
+    cachedRpcMessages = null;
+    lastRpcNotebookId = null;
     isInitialized = false;
   }
 
-  return { init, destroy };
+  return { init, destroy, updatePosition };
 })();

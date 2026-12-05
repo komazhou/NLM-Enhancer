@@ -102,11 +102,13 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 12px; /* 瀹藉害浠?16px 淇敼涓?12px */
+  width: 8px;
   gap: 8px;
   padding: 0;
-  background: rgba(128, 128, 128, 0.05); 
-  border-radius: 8px; 
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  pointer-events: none !important; /* 关键：背景完全穿透，不阻挡鼠标在分割线处拖拽调整栏宽 */
   transition: opacity 0.3s ease;
 }
 
@@ -114,8 +116,9 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.35);
   cursor: pointer;
+  pointer-events: auto !important; /* 仅圆点本身响应鼠标悬停与点击跳转 */
   transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   position: relative;
   z-index: 2;
@@ -173,7 +176,7 @@
 /* 亮色模式适配 */
 @media (prefers-color-scheme: light) {
   .nlm-timeline-bar::before {
-    background: rgba(0, 0, 0, 0.08);
+    display: none !important;
   }
   .nlm-timeline-dot {
     background: rgba(0, 0, 0, 0.15);
@@ -249,12 +252,14 @@
 
 @media (prefers-color-scheme: light) {
   .nlm-timeline-bar {
-    background: rgba(255, 255, 255, 0.7);
-    border: 1px solid rgba(0, 0, 0, 0.06);
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    pointer-events: none !important;
   }
-  .nlm-timeline-bar:hover { background: rgba(255, 255, 255, 0.9); }
-  .nlm-timeline-dot { background: rgba(0, 0, 0, 0.15); }
-  .nlm-timeline-dot:hover { background: rgba(0, 0, 0, 0.4); }
+  .nlm-timeline-bar:hover { background: transparent !important; }
+  .nlm-timeline-dot { background: rgba(0, 0, 0, 0.22); }
+  .nlm-timeline-dot:hover { background: var(--mat-sys-primary, #1a73e8); }
   .nlm-dot-active { background: #1a73e8 !important; box-shadow: 0 0 8px rgba(26,115,232,0.4); }
   .nlm-dot-user { background: rgba(26, 115, 232, 0.3); }
   .nlm-dot-model { background: rgba(0, 0, 0, 0.12); }
@@ -1251,15 +1256,14 @@ mjx-container:hover::after,
   align-items: center;
   gap: 2px;
   padding: 2px 1px;
-  border-radius: 5px 0 0 5px;
-  background: rgba(32, 33, 36, 0.78);
+  border-radius: 6px;
+  background: rgba(32, 33, 36, 0.85);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-right: none;
-  box-shadow: -2px 2px 10px rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
   transform: translateY(-50%);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.2s ease;
   user-select: none;
 }
 
@@ -1453,13 +1457,13 @@ body.nlm-studio-expanded .nlm-chat-nav-toolbar {
 }
 
 
-/* === 有用回答智能右侧粘性浮动容器（悬挂于正文右侧留白区域，绝不遮挡文字） === */
+/* === 有用回答智能粘性浮动容器（悬挂于卡片右上角，绝不溢出到时间轴与工具栏） === */
 .nlm-useful-float-wrapper {
   position: absolute !important;
   top: 10px !important;
-  bottom: 20px !important;
-  right: 0 !important;
-  transform: translateX(calc(100% + 14px)) !important;
+  right: 12px !important;
+  bottom: auto !important;
+  transform: none !important;
   pointer-events: none !important;
   display: flex !important;
   flex-direction: column !important;
@@ -1467,10 +1471,11 @@ body.nlm-studio-expanded .nlm-chat-nav-toolbar {
   z-index: 25 !important;
 }
 
-/* 屏幕较窄时的自适应保护 */
 @media (max-width: 1280px) {
   .nlm-useful-float-wrapper {
-    transform: translateX(calc(100% + 6px)) !important;
+    top: 8px !important;
+    right: 8px !important;
+    transform: none !important;
   }
 }
 
@@ -4741,38 +4746,159 @@ body.nlm-studio-expanded .nlm-source-cite-trigger {
   z-index: 99990;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 0;
   height: 28px;
-  padding: 0 10px;
+  padding: 0;
   border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(99, 102, 241, 0.75);
+  background: rgba(99, 102, 241, 0.85);
   color: #fff;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 1px 4px rgba(99, 102, 241, 0.2);
+  box-shadow: 0 2px 6px rgba(99, 102, 241, 0.25);
   transition: all 0.2s ease;
   white-space: nowrap;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   font-family: 'Google Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  user-select: none;
 }
 
 .nlm-mermaid-trigger:hover {
-  background: rgba(99, 102, 241, 0.9);
+  background: rgba(99, 102, 241, 0.95);
   transform: translateY(-1px);
-  box-shadow: 0 3px 10px rgba(99, 102, 241, 0.35);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.38);
 }
 
-.nlm-mermaid-trigger:active {
-  transform: translateY(0);
+.nlm-mermaid-trigger .nlm-trigger-main-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 10px;
+  height: 100%;
+  cursor: pointer;
+}
+
+.nlm-mermaid-trigger .nlm-trigger-main-action:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.nlm-mermaid-trigger .nlm-trigger-menu-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  height: 100%;
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.nlm-mermaid-trigger .nlm-trigger-menu-arrow:hover {
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .nlm-mermaid-trigger .nlm-trigger-label {
   font-size: 12px;
   font-weight: 500;
-  margin-left: 4px;
+  margin-left: 2px;
+}
+
+/* Mermaid 快捷菜单 */
+.nlm-mermaid-quick-menu {
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  padding: 6px 0;
+  width: 250px;
+  font-family: 'Google Sans', 'Segoe UI', system-ui, sans-serif;
+  animation: nlm-menu-fade 0.15s ease-out;
+}
+
+@keyframes nlm-menu-fade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.nlm-mermaid-menu-header {
+  padding: 8px 12px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4f46e5;
+  border-bottom: 1px solid #f1f3f4;
+}
+
+.nlm-mermaid-menu-subtitle {
+  padding: 6px 12px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #70757a;
+}
+
+.nlm-mermaid-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.nlm-mermaid-menu-item:hover {
+  background: #f1f3f4;
+}
+
+.nlm-mermaid-menu-item .nlm-item-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.nlm-mermaid-menu-item .nlm-item-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #202124;
+}
+
+.nlm-mermaid-menu-item .nlm-item-desc {
+  font-size: 11px;
+  color: #5f6368;
+}
+
+.nlm-mermaid-menu-divider {
+  height: 1px;
+  background: #f1f3f4;
+  margin: 4px 0;
+}
+
+/* 深色模式适配 */
+@media (prefers-color-scheme: dark), body.dark, [data-theme="dark"] {
+  .nlm-mermaid-quick-menu {
+    background: #292a2d;
+    border-color: #3c4043;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+  .nlm-mermaid-menu-header {
+    color: #a5b4fc;
+    border-color: #3c4043;
+  }
+  .nlm-mermaid-menu-subtitle {
+    color: #9aa0a6;
+  }
+  .nlm-mermaid-menu-item:hover {
+    background: #35363a;
+  }
+  .nlm-mermaid-menu-item .nlm-item-title {
+    color: #e8eaed;
+  }
+  .nlm-mermaid-menu-item .nlm-item-desc {
+    color: #9aa0a6;
+  }
+  .nlm-mermaid-menu-divider {
+    background: #3c4043;
+  }
 }
 
 /* Studio 展开时隐藏 */
@@ -7119,34 +7245,6 @@ body.nlm-toolbar-mini .nlm-usage-arrow {
   word-break: break-word;
 }
 
-.nlm-pinned-question-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.04);
-  color: #6b7280;
-  font-size: 11px;
-  font-weight: 500;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: all 0.2s ease;
-}
-
-.nlm-pinned-question-bar:hover .nlm-pinned-question-action {
-  background: rgba(79, 70, 229, 0.1);
-  color: #4f46e5;
-}
-
-.nlm-pinned-arrow-icon {
-  transition: transform 0.2s ease;
-}
-
-.nlm-pinned-question-bar:hover .nlm-pinned-arrow-icon {
-  transform: translateY(-2px);
-}
-
 /* 暗色模式适配 */
 @media (prefers-color-scheme: dark) {
   .nlm-pinned-question-bar {
@@ -7166,18 +7264,10 @@ body.nlm-toolbar-mini .nlm-usage-arrow {
   .nlm-pinned-question-text {
     color: #e5e7eb;
   }
-  .nlm-pinned-question-action {
-    background: rgba(255, 255, 255, 0.06);
-    color: #9ca3af;
-  }
-  .nlm-pinned-question-bar:hover .nlm-pinned-question-action {
-    background: rgba(129, 140, 248, 0.2);
-    color: #c7d2fe;
-  }
 }
 
 /* ==========================================================================
-   版本更新公告弹窗样式 (v1.8.9 升级提示)
+   版本更新公告弹窗样式
    ========================================================================== */
 
 .nlm-update-notice-overlay {
@@ -7187,10 +7277,23 @@ body.nlm-toolbar-mini .nlm-usage-arrow {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  background: rgba(0, 0, 0, 0.4) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
-  animation: nlmFadeIn 0.2s ease-out;
+  background: rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  animation: nlm-update-fade-in 0.25s ease-out forwards !important;
+}
+
+@keyframes nlm-update-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .nlm-update-modal {
@@ -7201,16 +7304,26 @@ body.nlm-toolbar-mini .nlm-usage-arrow {
   flex-direction: column !important;
   overflow: hidden !important;
   padding: 0 !important;
+  background: #ffffff !important;
+  border-radius: 18px !important;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
 }
 
 .nlm-update-modal .nlm-modal-header {
   padding: 18px 24px 14px !important;
   flex-shrink: 0 !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.nlm-update-modal .nlm-modal-title span {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  color: #1f1f1f !important;
 }
 
 .nlm-update-modal .nlm-modal-body {
-  padding: 8px 24px 24px !important;
+  padding: 16px 24px 24px !important;
   overflow-y: auto !important;
   flex: 1 !important;
 }
@@ -7238,6 +7351,16 @@ body.nlm-toolbar-mini .nlm-usage-arrow {
 }
 
 @media (prefers-color-scheme: dark) {
+  .nlm-update-modal {
+    background: #1e1f23 !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+  }
+  .nlm-update-modal .nlm-modal-header {
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  .nlm-update-modal .nlm-modal-title span {
+    color: #f3f4f6 !important;
+  }
   .nlm-update-modal .nlm-feature-item {
     background: rgba(255, 255, 255, 0.04);
     border-color: rgba(255, 255, 255, 0.06);
@@ -7252,3 +7375,78 @@ body.nlm-toolbar-mini .nlm-usage-arrow {
     color: #9ca3af;
   }
 }
+
+
+/* ==========================================================================
+   问答一键沉淀为来源按钮样式 (Save Chat as Source Button)
+   ========================================================================== */
+.nlm-save-as-source-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  height: 28px !important;
+  padding: 0 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: rgba(255, 255, 255, 0.5) !important;
+  cursor: pointer !important;
+  font-family: 'Google Sans', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+  margin-right: 6px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  user-select: none !important;
+}
+
+.nlm-save-as-source-btn:hover {
+  color: #8ab4f8 !important;
+  background: rgba(138, 180, 248, 0.1) !important;
+  border-color: rgba(138, 180, 248, 0.3) !important;
+}
+
+.nlm-save-as-source-btn.nlm-btn-saved {
+  color: #34a853 !important;
+  background: rgba(52, 168, 83, 0.1) !important;
+  border-color: rgba(52, 168, 83, 0.3) !important;
+}
+
+.nlm-save-as-source-btn.nlm-btn-loading {
+  opacity: 0.6 !important;
+  pointer-events: none !important;
+}
+
+.nlm-save-as-source-btn svg {
+  width: 14px !important;
+  height: 14px !important;
+  flex-shrink: 0 !important;
+}
+
+@media (prefers-color-scheme: light) {
+  .nlm-save-as-source-btn {
+    color: rgba(0, 0, 0, 0.45) !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
+    background: rgba(0, 0, 0, 0.02) !important;
+  }
+  .nlm-save-as-source-btn:hover {
+    color: #1a73e8 !important;
+    background: rgba(26, 115, 232, 0.06) !important;
+    border-color: rgba(26, 115, 232, 0.25) !important;
+  }
+  .nlm-save-as-source-btn.nlm-btn-saved {
+    color: #0d652d !important;
+    background: rgba(13, 101, 45, 0.08) !important;
+    border-color: rgba(13, 101, 45, 0.25) !important;
+  }
+}
+
+/* 适配官方底部操作栏布局，确保不换行并左右对齐 */
+.mat-mdc-card-actions {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+}
+

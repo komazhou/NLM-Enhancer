@@ -1,0 +1,439 @@
+/* NLM Enhancer - 首页笔记本深度管理样式 */
+
+/* 确保 Google 原生标题与控制条在同一行整齐排列，绝不换行挤压 */
+.projects-header-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 12px !important;
+}
+
+.projects-header-row .projects-header {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+  font-size: 22px !important;
+  line-height: normal !important;
+}
+
+/* 原生头部按钮组对齐 */
+.projects-header-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* 中间控制区容器（搜索与分类标签集成在头部中央，位于标题与操作按钮之间） */
+.nlm-homepage-controls-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 16px;
+  box-sizing: border-box;
+  flex-wrap: nowrap;
+}
+
+.nlm-homepage-search-wrapper {
+  position: relative;
+  width: 260px;
+  min-width: 160px;
+  max-width: 320px;
+  flex: 0 1 260px;
+  flex-shrink: 1;
+  display: flex;
+  align-items: center;
+}
+
+.nlm-homepage-search-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 13px;
+  color: #5f6368;
+  pointer-events: none;
+}
+
+.nlm-homepage-search-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 14px 0 34px;
+  border-radius: 18px;
+  border: 1px solid #dadce0;
+  background: #f8f9fa;
+  font-size: 13px;
+  color: #202124;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.nlm-homepage-search-input:focus {
+  background: #ffffff;
+  border-color: #1a73e8;
+  box-shadow: 0 1px 4px rgba(26, 115, 232, 0.2);
+}
+
+.nlm-homepage-merge-btn {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  background: rgba(139, 92, 246, 0.08);
+  color: #7c3aed;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.nlm-homepage-merge-btn:hover {
+  background: rgba(139, 92, 246, 0.16);
+  border-color: #7c3aed;
+  transform: translateY(-1px);
+}
+
+/* 标签筛选胶囊栏 */
+.nlm-homepage-tag-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nlm-homepage-tag-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.nlm-homepage-tag-chip {
+  padding: 4px 10px;
+  height: 28px;
+  border-radius: 14px;
+  border: 1px solid #e0e2e6;
+  background: #ffffff;
+  color: #444746;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.nlm-homepage-tag-chip:hover {
+  background: #f1f3f4;
+  border-color: #c4c7c5;
+}
+
+.nlm-homepage-tag-chip.active {
+  background: #e8f0fe;
+  color: #1a73e8;
+  border-color: #1a73e8;
+  font-weight: 600;
+}
+
+/* 笔记本卡片操作区与复制按钮 */
+project-action-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  position: relative !important;
+  z-index: 5 !important;
+}
+
+.project-button-box {
+  position: relative !important;
+  z-index: 5 !important;
+}
+
+.nlm-card-clone-btn {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 13px;
+  border: 1px solid #dadce0;
+  background: rgba(255, 255, 255, 0.95);
+  color: #444746;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  white-space: nowrap;
+  flex-shrink: 0;
+  z-index: 6;
+  position: relative;
+  outline: none;
+}
+
+.nlm-card-clone-btn:hover {
+  background: #e8f0fe;
+  color: #1a73e8;
+  border-color: #1a73e8;
+  box-shadow: 0 1px 4px rgba(26, 115, 232, 0.25);
+}
+
+.nlm-card-clone-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 960px) {
+  .projects-header-row {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  .nlm-homepage-controls-container {
+    order: 3;
+    width: 100%;
+    margin: 8px 0 0 0;
+  }
+}
+
+/* 合并模态窗 */
+.nlm-merge-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nlm-merge-modal {
+  width: 90%;
+  max-width: 580px;
+  max-height: 85vh;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: nlm-fade-in 0.2s ease-out;
+}
+
+@keyframes nlm-fade-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.nlm-merge-header {
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e0e2e6;
+}
+
+.nlm-merge-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nlm-merge-title-icon {
+  font-size: 18px;
+}
+
+.nlm-merge-modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f1f1f;
+}
+
+.nlm-merge-close-btn {
+  background: none;
+  border: none;
+  font-size: 16px;
+  color: #70757a;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.nlm-merge-close-btn:hover {
+  color: #1f1f1f;
+  background: #f1f3f4;
+}
+
+.nlm-merge-body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nlm-merge-intro {
+  font-size: 13px;
+  color: #5f6368;
+}
+
+.nlm-merge-search-box input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #dadce0;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.nlm-merge-list {
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid #e0e2e6;
+  border-radius: 8px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nlm-merge-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+
+.nlm-merge-item:hover {
+  background: #f8f9fa;
+}
+
+.nlm-merge-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  flex: 1;
+}
+
+.nlm-merge-icon {
+  font-size: 18px;
+}
+
+.nlm-merge-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nlm-merge-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #202124;
+}
+
+.nlm-merge-meta {
+  font-size: 11px;
+  color: #70757a;
+}
+
+.nlm-merge-target-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.nlm-merge-target-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #3c4043;
+}
+
+.nlm-merge-target-input {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #dadce0;
+  font-size: 13px;
+}
+
+.nlm-merge-status-msg {
+  font-size: 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #f8f9fa;
+}
+
+.nlm-merge-footer {
+  padding: 14px 24px;
+  border-top: 1px solid #e0e2e6;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nlm-merge-counter {
+  font-size: 13px;
+  color: #5f6368;
+}
+
+.nlm-merge-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.nlm-merge-cancel-btn {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid #dadce0;
+  background: #fff;
+  color: #3c4043;
+  cursor: pointer;
+}
+
+.nlm-merge-submit-btn {
+  padding: 8px 18px;
+  border-radius: 6px;
+  border: none;
+  background: #7c3aed;
+  color: #ffffff;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nlm-merge-submit-btn:disabled {
+  background: #dadce0;
+  cursor: not-allowed;
+}
+
+/* 首页卡片匹配来源徽章 */
+.nlm-card-source-match {
+  font-size: 11px;
+  color: #0284c7;
+  background: rgba(2, 132, 199, 0.08);
+  border: 1px solid rgba(2, 132, 199, 0.2);
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin: 6px 12px 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+}

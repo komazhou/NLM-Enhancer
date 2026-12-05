@@ -45,7 +45,14 @@ NLM.Storage = (() => {
       colorBase: 'turns',
       maxTurns: 20,
       maxChars: 30000
-    }
+    },
+
+    // Gemini 平台独立扩展功能开关
+    geminiEnabled: true,
+    geminiTitleBarEnabled: true,
+    geminiNotebookSearchEnabled: true,
+    geminiQuoteReplyEnabled: true,
+    geminiSourceJumpEnabled: true
   };
 
   /**

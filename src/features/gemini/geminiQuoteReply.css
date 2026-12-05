@@ -1,0 +1,132 @@
+/* ==========================================================================
+   Gemini Quote Reply Floating Bar (选中文本悬浮引用回复)
+   ========================================================================== */
+
+.nlm-gemini-quote-btn {
+  position: fixed;
+  z-index: 99999;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.05);
+  font-family: 'Google Sans', Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  user-select: none;
+  pointer-events: auto;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.nlm-gemini-quote-btn.nlm-hidden {
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+}
+
+/* 深色模式适配 */
+@media (prefers-color-scheme: dark) {
+  .nlm-gemini-quote-btn {
+    background: rgba(30, 31, 35, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  }
+}
+
+body.dark-theme .nlm-gemini-quote-btn,
+[data-theme="dark"] .nlm-gemini-quote-btn,
+html[theme="dark"] .nlm-gemini-quote-btn {
+  background: rgba(30, 31, 35, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+}
+
+/* 按钮项 */
+.nlm-gemini-selection-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: none;
+  background: transparent;
+  color: #3c4043;
+  font-size: 12.5px;
+  font-weight: 500;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  line-height: 1;
+}
+
+.nlm-gemini-selection-item:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.nlm-gemini-selection-item:active {
+  transform: scale(0.96);
+}
+
+.nlm-gemini-selection-item svg {
+  flex-shrink: 0;
+}
+
+/* 引用按钮专属高亮 */
+.nlm-gemini-selection-item.btn-quote:hover {
+  color: #1a73e8;
+  background: rgba(26, 115, 232, 0.08);
+}
+
+/* 复制按钮专属高亮 */
+.nlm-gemini-selection-item.btn-copy:hover {
+  color: #188038;
+  background: rgba(24, 128, 56, 0.08);
+}
+
+/* 深色模式按钮色彩微调 */
+@media (prefers-color-scheme: dark) {
+  .nlm-gemini-selection-item {
+    color: #e3e3e3;
+  }
+  .nlm-gemini-selection-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .nlm-gemini-selection-item.btn-quote:hover {
+    color: #8ab4f8;
+    background: rgba(138, 180, 248, 0.12);
+  }
+  .nlm-gemini-selection-item.btn-copy:hover {
+    color: #81c995;
+    background: rgba(129, 201, 149, 0.12);
+  }
+}
+
+body.dark-theme .nlm-gemini-selection-item,
+[data-theme="dark"] .nlm-gemini-selection-item,
+html[theme="dark"] .nlm-gemini-selection-item {
+  color: #e3e3e3;
+}
+
+body.dark-theme .nlm-gemini-selection-item:hover,
+[data-theme="dark"] .nlm-gemini-selection-item:hover,
+html[theme="dark"] .nlm-gemini-selection-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+body.dark-theme .nlm-gemini-selection-item.btn-quote:hover,
+[data-theme="dark"] .nlm-gemini-selection-item.btn-quote:hover,
+html[theme="dark"] .nlm-gemini-selection-item.btn-quote:hover {
+  color: #8ab4f8;
+  background: rgba(138, 180, 248, 0.12);
+}
+
+body.dark-theme .nlm-gemini-selection-item.btn-copy:hover,
+[data-theme="dark"] .nlm-gemini-selection-item.btn-copy:hover,
+html[theme="dark"] .nlm-gemini-selection-item.btn-copy:hover {
+  color: #81c995;
+  background: rgba(129, 201, 149, 0.12);
+}

@@ -15,6 +15,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     versionEl.textContent = 'v' + currentVersion;
   }
 
+  // === 可选权限按需授权横幅 (?grant=tabs) ===
+  if (new URLSearchParams(window.location.search).get('grant') === 'tabs') {
+    const container = document.querySelector('.popup-container');
+    if (container) {
+      const banner = document.createElement('div');
+      banner.style.cssText = 'margin:10px 12px;padding:12px;border-radius:10px;background:#e8f0fe;border:1px solid #aecbfa;font-size:12px;color:#174ea6;';
+      banner.innerHTML = '<div style="font-weight:600;margin-bottom:6px;">授权读取当前窗口标签页</div><button type="button" id="nlm-grant-tabs-btn" style="padding:6px 12px;border:none;border-radius:6px;background:#1a73e8;color:#fff;cursor:pointer;font-size:12px;">确认授权</button><span id="nlm-grant-tabs-msg" style="margin-left:8px;"></span>';
+      container.insertBefore(banner, container.firstChild.nextSibling);
+      banner.querySelector('#nlm-grant-tabs-btn').onclick = async () => {
+        const ok = await chrome.permissions.request({ permissions: ['tabs'] });
+        const msgEl = banner.querySelector('#nlm-grant-tabs-msg');
+        if (ok) {
+          msgEl.textContent = '✓ 已授权，可返回 NotebookLM 刷新标签页列表';
+          setTimeout(() => window.close(), 1000);
+        } else {
+          msgEl.textContent = '已取消授权';
+        }
+      };
+    }
+  }
+
   function getMsg(key, substitutions) {
     let msg = NLM.i18n.get(key, substitutions);
     if (isMac && msg && msg.includes('Ctrl')) {
@@ -49,6 +70,52 @@ document.addEventListener('DOMContentLoaded', async () => {
       await NLM.Storage.set('uiLanguage', langSelect.value);
       applyI18n();
     });
+  }
+
+  // === 平台并列标签切换 (NotebookLM vs Gemini) ===
+  const tabBtns = document.querySelectorAll('.platform-tab');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+
+  function switchTab(targetTabId) {
+    tabBtns.forEach((btn) => {
+      const isActive = btn.dataset.tab === targetTabId;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+
+    tabPanels.forEach((panel) => {
+      const isMatch = panel.id === `tab-panel-${targetTabId}`;
+      panel.classList.toggle('active', isMatch);
+    });
+
+    try {
+      chrome.storage.local?.set({ nlm_last_active_tab: targetTabId });
+    } catch (_) {}
+  }
+
+  tabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      switchTab(btn.dataset.tab);
+    });
+  });
+
+  // 根据当前网页环境或历史偏好智能预选标签页
+  try {
+    const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const tabUrl = activeTab?.url || '';
+    if (tabUrl.includes('gemini.google.com')) {
+      switchTab('gemini');
+    } else if (tabUrl.includes('notebooklm.google.com') || tabUrl.includes('notebook.google.com')) {
+      switchTab('notebooklm');
+    } else {
+      chrome.storage.local?.get(['nlm_last_active_tab'], (res) => {
+        if (res?.nlm_last_active_tab) {
+          switchTab(res.nlm_last_active_tab);
+        }
+      });
+    }
+  } catch (_) {
+    // 默认保持 notebooklm 标签激活
   }
 
   // 加载当前设置（统一下沉至 NLM.Storage.getAll，杜绝 DEFAULTS 维护脱节）
@@ -172,6 +239,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (mermaidPrefixGroup && mermaidToggle) {
       mermaidPrefixGroup.style.display = mermaidToggle.checked ? 'flex' : 'none';
     }
+
+    // Gemini 独立增强子功能组联动
+    const geminiSubGroup = document.getElementById('gemini-sub-settings-group');
+    const geminiMasterToggle = document.querySelector('[data-key="geminiEnabled"]');
+    if (geminiSubGroup && geminiMasterToggle) {
+      geminiSubGroup.style.display = geminiMasterToggle.checked ? 'flex' : 'none';
+    }
   }
 
   // 初始化联动
@@ -182,29 +256,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     input.addEventListener('change', updateSubSettingVisibility);
   });
 
-  // === 工具箱：本地去水印入口 ===
-  const localRemovalBtn = document.getElementById('btn-openLocalRemoval');
-  if (localRemovalBtn) {
-    localRemovalBtn.addEventListener('click', async () => {
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (tab) {
-        // 尝试向当前页面的 Content Script 发送唤起指令
-        chrome.tabs.sendMessage(tab.id, { 
-          action: 'showWatermarkModal', 
-          context: { entry: 'local', mediaType: 'video' } 
-        }, () => {
-          if (chrome.runtime.lastError) {
-            // 兜底路径：如果发送失败（说明当前页没注入插件），则直接打开独立处理页
-            console.warn('[NLM] 无法在当前页唤起弹窗，正在打开独立处理页:', chrome.runtime.lastError.message);
-            chrome.tabs.create({ url: chrome.runtime.getURL('processing/index.html?mode=local') });
-          } else {
-            // 主路径：唤起成功，关闭 Popup
-            window.close();
-          }
-        });
-      } else {
-        chrome.tabs.create({ url: chrome.runtime.getURL('processing/index.html?mode=local') });
-      }
+  // === 工具箱：Mermaid Studio 独立画板入口 ===
+  const mermaidStudioBtn = document.getElementById('btn-openMermaidStudio');
+  if (mermaidStudioBtn) {
+    mermaidStudioBtn.addEventListener('click', () => {
+      chrome.tabs.create({ url: chrome.runtime.getURL('studio/mermaid.html') });
+      window.close();
     });
   }
 });

@@ -6,13 +6,21 @@
 (async () => {
   const LOG = '[NLM Enhancer]';
   const VERSION = chrome.runtime.getManifest().version;
-  console.log(`${LOG} v${VERSION} 扩展已加载，正在初始化...`);
+  console.log(
+    `%c${LOG} v${VERSION}%c 扩展已成功载入 · 全功能套件就绪`,
+    'background: #2563eb; color: #ffffff; padding: 2px 8px; border-radius: 4px; font-weight: bold;',
+    'color: #2563eb; font-weight: bold; margin-left: 6px;'
+  );
 
   try {
     // 先初始化 i18n 模块，确保后续模块可以获取翻译
     await NLM.i18n.init();
 
-    // 等待 document.body 准备就绪，规避 document_start 竞态崩溃问题
+    // === 顶层窗口守卫 (Top Frame Guard) ===
+    if (window.self !== window.top) {
+      return;
+    }
+
     if (!document.body) {
       await new Promise((resolve) => {
         const observer = new MutationObserver(() => {
@@ -35,16 +43,6 @@
         console.error(`${LOG} 模块 ${name} 初始化失败:`, err);
       }
     };
-
-    // === 顶层窗口守卫 (Top Frame Guard) ===
-    // 阻止非主页面的 iframe (如音视频播放器、Google 内部嵌套 frame) 盲目执行全套扩展交互与观察器
-    if (window.self !== window.top) {
-      // 仅保留 Export 模块用于中继 iframe 内部的抽认卡/测验数据 (data-app-data)
-      if (settings.exportEnabled && NLM.Export) {
-        await safeInit('Export', () => NLM.Export.init());
-      }
-      return;
-    }
 
     // 安全沙箱变更助手
     const safeChange = (name, action) => {
@@ -97,6 +95,13 @@
 
     if (settings.sourceCitationEnabled !== false) {
       await safeInit('SourceCitation', () => NLM.SourceCitation.init());
+      if (NLM.SourceCopyName) {
+        await safeInit('SourceCopyName', () => NLM.SourceCopyName.init());
+      }
+    }
+
+    if (settings.geminiSourceJumpEnabled !== false && NLM.GeminiSourceJump) {
+      await safeInit('GeminiSourceJump', () => NLM.GeminiSourceJump.init());
     }
 
     if (settings.mermaidEnabled !== false) {
@@ -131,6 +136,25 @@
     // 提问吸顶预览条 (长回答向上滚动时吸附在视窗正顶部)
     if (NLM.PinnedQuestion) {
       await safeInit('PinnedQuestion', () => NLM.PinnedQuestion.init());
+    }
+
+    // 对话沉淀为来源模块 (Save Chat as Source)
+    if (NLM.SaveChatAsSource) {
+      await safeInit('SaveChatAsSource', () => NLM.SaveChatAsSource.init());
+    }
+
+    // 首页笔记本深度管理模块 (Notebook Manager: 搜索、分类、克隆与合并)
+    if (NLM.NotebookManager) {
+      await safeInit('NotebookManager', () => NLM.NotebookManager.init());
+    }
+
+    // 输出语言快切模块 (Output Language)
+    if (NLM.OutputLanguage) {
+      await safeInit('OutputLanguage', () => NLM.OutputLanguage.init());
+    }
+
+    if (NLM.StudioToolkitModal) {
+      await safeInit('StudioToolkitModal', () => NLM.StudioToolkitModal.init());
     }
 
     // 监听设置变更以动态启用/禁用模块
@@ -192,8 +216,13 @@
       }
 
       if (changes.sourceCitationEnabled) {
-        if (changes.sourceCitationEnabled.newValue !== false) safeChange('SourceCitation', () => NLM.SourceCitation.init());
-        else safeChange('SourceCitation', () => NLM.SourceCitation.destroy());
+        if (changes.sourceCitationEnabled.newValue !== false) {
+          safeChange('SourceCitation', () => NLM.SourceCitation.init());
+          if (NLM.SourceCopyName) safeChange('SourceCopyName', () => NLM.SourceCopyName.init());
+        } else {
+          safeChange('SourceCitation', () => NLM.SourceCitation.destroy());
+          if (NLM.SourceCopyName) safeChange('SourceCopyName', () => NLM.SourceCopyName.destroy());
+        }
       }
 
       if (changes.mermaidEnabled) {
@@ -216,7 +245,167 @@
         if (changes.usageBarEnabled.newValue !== false) safeChange('UsageTracker', () => NLM.UsageTracker.init());
         else safeChange('UsageTracker', () => NLM.UsageTracker.destroy());
       }
+      if (changes.geminiSourceJumpEnabled && NLM.GeminiSourceJump) {
+        if (changes.geminiSourceJumpEnabled.newValue !== false) safeChange('GeminiSourceJump', () => NLM.GeminiSourceJump.init());
+        else safeChange('GeminiSourceJump', () => NLM.GeminiSourceJump.destroy());
+      }
     });
+
+    // === Clipper 跨扩展桥接协议 (Bridge Listener) ===
+    chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+      if (!msg) return;
+
+      if (msg.action === 'NLM_GET_NOTEBOOKS') {
+        const cards = document.querySelectorAll('project-card, .project-card, .notebook-card, a[href*="/notebook/"]');
+        const list = [];
+        cards.forEach((c, idx) => {
+          const title = c.querySelector('.project-title, .title, [class*="title"]')?.textContent?.trim() || `笔记本 #${idx + 1}`;
+          const href = c.getAttribute('href') || c.querySelector('a')?.getAttribute('href') || '';
+          const match = href.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+          const id = match ? match[1] : ('nb-' + idx);
+          const icon = c.querySelector('.project-icon, [class*="emoji"]')?.textContent?.trim() || '📓';
+          const metaText = c.textContent || '';
+          const countMatch = metaText.match(/(\d+)\s*(?:个来源|来源|sources)/i);
+          const sourceCount = countMatch ? parseInt(countMatch[1], 10) : 0;
+          list.push({ id, title, icon, sourceCount, maxSources: 50 });
+        });
+
+        // 处于具体笔记本页面时补充当前笔记本
+        const currentMatch = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+        if (currentMatch) {
+          const currentId = currentMatch[1];
+          const titleEl = document.querySelector('.notebook-title, input[aria-label*="笔记本标题"], input[aria-label*="Title"], h1');
+          const currentTitle = titleEl?.value || titleEl?.textContent?.trim() || document.title.replace(/\s*[-–|]\s*NotebookLM.*$/i, '').trim() || '当前笔记本';
+          const sourceCards = document.querySelectorAll('.source-item, [class*="source-card"], mat-list-item');
+          const currentSourceCount = sourceCards.length || 0;
+
+          const existingIndex = list.findIndex(nb => nb.id === currentId);
+          if (existingIndex >= 0) {
+            list[existingIndex].title = currentTitle;
+            list[existingIndex].sourceCount = currentSourceCount;
+          } else {
+            list.unshift({
+              id: currentId,
+              title: currentTitle,
+              icon: '📓',
+              sourceCount: currentSourceCount,
+              maxSources: 50
+            });
+          }
+        }
+
+        if (list.length > 0) {
+          chrome.storage.local.get(['nlm_user_notebooks'], (storeRes) => {
+            const existing = storeRes.nlm_user_notebooks || [];
+            const map = new Map();
+            list.forEach(item => map.set(item.id, item));
+            existing.forEach(item => {
+              if (!map.has(item.id)) map.set(item.id, item);
+            });
+            const merged = Array.from(map.values());
+            chrome.storage.local.set({ nlm_user_notebooks: merged });
+          });
+        }
+        sendResponse({ success: true, notebooks: list });
+        return true;
+      }
+
+      if (msg.action === 'NLM_GET_SOURCES') {
+        const sources = (NLM.SourceImporter && typeof NLM.SourceImporter.getExistingSourceTitles === 'function')
+          ? NLM.SourceImporter.getExistingSourceTitles()
+          : (NLM.SourceDOM?.getVisibleSources ? NLM.SourceDOM.getVisibleSources().map(s => s.title) : []);
+        sendResponse({ success: true, sources });
+        return true;
+      }
+
+      if (msg.action === 'NLM_ADD_YOUTUBE_BATCH') {
+        if (NLM.SourceImporter && typeof NLM.SourceImporter.batchAddYouTubeUrls === 'function') {
+          NLM.SourceImporter.batchAddYouTubeUrls(msg.items).then(res => {
+            sendResponse(res);
+          }).catch(err => {
+            console.error(LOG, 'NLM_ADD_YOUTUBE_BATCH 执行异常:', err);
+            sendResponse({ success: false, error: err.message });
+          });
+          return true;
+        } else {
+          sendResponse({ success: false, error: '未激活来源自动化模块' });
+        }
+      }
+
+      if (msg.action === 'NLM_ADD_SOURCE') {
+        const uploader = (NLM.SourceImporter && typeof NLM.SourceImporter.addSinglePastedText === 'function')
+          ? (title, content) => NLM.SourceImporter.addSinglePastedText(title, content)
+          : (NLM.SourceMerger && typeof NLM.SourceMerger.autoUploadMergedText === 'function'
+            ? (title, content) => NLM.SourceMerger.autoUploadMergedText(null, title, content)
+            : null);
+
+        if (uploader) {
+          uploader(msg.title, msg.content).then(success => {
+            if (success && NLM.DOM && typeof NLM.DOM.showToast === 'function') {
+              NLM.DOM.showToast(`✓ 已自动接收剪藏来源：${msg.title}`, window.innerWidth / 2, 100, true);
+            }
+            sendResponse({ success: !!success });
+          }).catch(err => {
+            console.error(LOG, 'NLM_ADD_SOURCE 执行异常:', err);
+            sendResponse({ success: false, error: err.message });
+          });
+          return true;
+        } else {
+          sendResponse({ success: false, error: '未激活来源上传模块' });
+        }
+      }
+
+      if (msg.action === 'OPEN_MERMAID_STUDIO' || msg.action === 'openMermaidStudio') {
+        chrome.runtime.sendMessage({ action: 'OPEN_MERMAID_TAB' });
+        sendResponse({ success: true });
+        return true;
+      }
+    });
+
+    function syncHomepageNotebooks() {
+      setTimeout(() => {
+        const isNotebookPage = window.location.pathname.includes('/notebook/');
+        if (!isNotebookPage) {
+          const cards = document.querySelectorAll('project-card, .project-card, .notebook-card, a[href*="/notebook/"]');
+          if (cards.length > 0) {
+            const list = Array.from(cards).map((c, idx) => {
+              const title = c.querySelector('.project-title, .title, [class*="title"]')?.textContent?.trim() || `笔记本 #${idx + 1}`;
+              const href = c.getAttribute('href') || c.querySelector('a')?.getAttribute('href') || '';
+              const match = href.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+              const id = match ? match[1] : ('nb-' + idx);
+              const icon = c.querySelector('.project-icon, [class*="emoji"]')?.textContent?.trim() || '📓';
+              const metaText = c.textContent || '';
+              const countMatch = metaText.match(/(\d+)\s*(?:个来源|来源|sources)/i);
+              const sourceCount = countMatch ? parseInt(countMatch[1], 10) : 0;
+              return { id, title, icon, sourceCount, maxSources: 50 };
+            });
+            chrome.storage.local.set({ nlm_user_notebooks: list });
+          }
+        } else {
+          const match = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+          if (match) {
+            const id = match[1];
+            chrome.storage.local.set({ nlm_last_notebook_id: id });
+            const titleEl = document.querySelector('.notebook-title, input[aria-label*="笔记本标题"], input[aria-label*="Title"], h1');
+            const title = titleEl?.value || titleEl?.textContent?.trim() || document.title.replace(/\s*[-–|]\s*NotebookLM.*$/i, '').trim() || '当前笔记本';
+            const sourceCards = document.querySelectorAll('.source-item, [class*="source-card"], mat-list-item');
+            const sourceCount = sourceCards.length || 0;
+            chrome.storage.local.get(['nlm_user_notebooks'], (res) => {
+              const currentList = res.nlm_user_notebooks || [];
+              const idx = currentList.findIndex(n => n.id === id);
+              const nbObj = { id, title, icon: '📓', sourceCount, maxSources: 50 };
+              if (idx >= 0) {
+                currentList[idx] = nbObj;
+              } else {
+                currentList.unshift(nbObj);
+              }
+              chrome.storage.local.set({ nlm_user_notebooks: currentList });
+            });
+          }
+        }
+      }, 1800);
+    }
+    syncHomepageNotebooks();
 
     console.log(LOG, '✅ 全部模块初始化完成');
   } catch (err) {

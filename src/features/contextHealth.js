@@ -25,11 +25,14 @@
   let observer = null;
   let lastWarnedThreshold = false;
 
-  // 用户可配置项
+  let officialMaxChars = 500000;
+
+  // 用户可配置项（默认直接对齐官方单来源 50 万字配额标准）
   let config = {
-    colorBase: 'turns',      // 'turns' (以轮数为准) 或 'chars' (以字数为准)
-    maxTurns: 20,            // 默认 20 轮封顶
-    maxChars: 30000,         // 默认 30000 字封顶
+    colorBase: 'chars',      // 默认按字数/字符负荷优先（对齐官方单来源上限）
+    maxTurns: 50,            // 默认建议 50 轮
+    maxChars: 500000,        // 默认 500,000 字（官方单来源 50 万字上限标准）
+    isCustom: false          // 是否已开启个性化自定义，默认 false（即采用官方标准）
   };
 
   // 当前统计数据
@@ -56,9 +59,31 @@
       if (saved) {
         config = { ...config, ...saved };
       }
+      // 异步检测并对齐官方配额上限 (RPC: ZwVcOc)
+      checkOfficialQuota();
     } catch (e) {
       console.warn(LOG, '加载全局配置失败:', e);
     }
+  }
+
+  /**
+   * 自动探测 Google 原生账户配额上限 (ZwVcOc)
+   */
+  async function checkOfficialQuota() {
+    try {
+      if (NLM.Rpc && NLM.Rpc.getAccountLimits) {
+        const limits = await NLM.Rpc.getAccountLimits();
+        if (limits && limits.maxCharsPerSource) {
+          officialMaxChars = limits.maxCharsPerSource;
+          // 若用户未进行个性化修改，自动与官方实际配额保持强绑定
+          if (!config.isCustom) {
+            config.maxChars = officialMaxChars;
+            config.colorBase = 'chars';
+            updateUI();
+          }
+        }
+      }
+    } catch (e) {}
   }
 
   /**
@@ -113,6 +138,8 @@
     const valChars = configPanel.querySelector('#valChars');
     const rangeChars = configPanel.querySelector('#rangeChars');
     const radios = configPanel.querySelectorAll('input[name="nlmColorBase"]');
+    const officialBadge = configPanel.querySelector('#nlmOfficialBadge');
+    const resetBtn = configPanel.querySelector('#btnResetOfficial');
 
     if (valTurns && rangeTurns) {
       valTurns.textContent = `${config.maxTurns} 轮`;
@@ -126,6 +153,12 @@
       radios.forEach(r => {
         r.checked = (r.value === config.colorBase);
       });
+    }
+    if (officialBadge) {
+      officialBadge.style.display = config.isCustom ? 'none' : 'inline-flex';
+    }
+    if (resetBtn) {
+      resetBtn.style.display = config.isCustom ? 'inline-flex' : 'none';
     }
   }
 
@@ -179,11 +212,12 @@
   }
 
   /**
-   * 格式化字数显示（如 10.8w 或 3,500）
+   * 格式化字数显示（如 50w 或 3,500）
    */
   function formatCharCount(chars) {
     if (chars >= 10000) {
-      return (chars / 10000).toFixed(1) + 'w';
+      const w = chars / 10000;
+      return (w % 1 === 0 ? w.toFixed(0) : w.toFixed(1)) + 'w';
     }
     return chars.toLocaleString();
   }
@@ -240,7 +274,32 @@
 
     const rect = capsuleEl ? capsuleEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 100 };
     if (showProgress) {
-      NLM.DOM.showToast('⚡ 正在回溯加载全部历史对话，确保无遗漏...', rect.left, rect.top - 8, true);
+      NLM.DOM.showToast('正在加载历史对话...', rect.left, rect.top - 8, true);
+    }
+
+    const match = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+    const notebookId = match ? match[1] : null;
+    if (notebookId && NLM.Rpc?.getChatHistory) {
+      try {
+        const history = await NLM.Rpc.getChatHistory(notebookId);
+        if (Array.isArray(history) && history.length > 0) {
+          const turns = Math.ceil(history.length / 2);
+          const chars = history.reduce((acc, cur) => acc + (cur.text || '').length, 0);
+          currentStats.turns = turns;
+          currentStats.chars = chars;
+          currentStats.percentage = config.colorBase === 'chars'
+            ? Math.min(100, Math.round((chars / config.maxChars) * 100))
+            : Math.min(100, Math.round((turns / config.maxTurns) * 100));
+          currentStats.statusLevel = currentStats.percentage >= 90 ? 'danger' : (currentStats.percentage >= 60 ? 'warning' : 'healthy');
+          window.__NLM_IS_FULLY_LOADED = true;
+          isLoadingAllHistory = false;
+          capsuleEl?.classList.remove('nlm-loading');
+          updateUI();
+          return true;
+        }
+      } catch (e) {
+        console.warn(LOG, 'RPC 快速拉取全量对话失败，回退至 DOM 模拟滚动:', e);
+      }
     }
 
     const originalScrollTop = sc.scrollTop;
@@ -306,7 +365,7 @@
     const rect = capsuleEl ? capsuleEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 100 };
     const success = await ensureFullHistoryLoaded(true);
     if (success) {
-      NLM.DOM.showToast(`✅ 全量载入完成，共统计 ${currentStats.turns} 轮对话 (${formatCharCount(currentStats.chars)} 字)`, rect.left, rect.top - 8, false);
+      NLM.DOM.showToast(`已加载 ${currentStats.turns} 轮对话 (${formatCharCount(currentStats.chars)} 字)`, rect.left, rect.top - 8, true);
       toggleConfigPanel();
     }
   }
@@ -534,7 +593,7 @@
         lastHealthDisplay = 'none';
       }
     }
-    posTimer = requestAnimationFrame(updatePositions);
+    posTimer = setTimeout(updatePositions, 350);
   }
 
   /**
@@ -622,8 +681,20 @@
       NLM.DOM.showToast(`✓ 全部 ${currentStats.turns} 轮对话已成功沉淀为来源！正在清空当前会话...`, rect.left, rect.top - 8, true);
       await new Promise(r => setTimeout(r, 1000));
 
-      // 5. 确认来源已保存后，安全清空当前对话记录
-      const clearSuccess = await clearChatHistoryViaDOM();
+      // 5. 确认来源已保存后，安全清空当前对话记录（优先 RPC J7Gthc 静默清空，兜底 DOM 模拟）
+      let clearSuccess = false;
+      const nbMatch = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+      if (nbMatch && NLM.Rpc?.deleteChatHistory) {
+        try {
+          const res = await NLM.Rpc.deleteChatHistory(nbMatch[1]);
+          clearSuccess = Boolean(res?.success);
+        } catch (rpcErr) {
+          console.warn(LOG, 'RPC 清空对话失败，回退至 DOM 模拟:', rpcErr);
+        }
+      }
+      if (!clearSuccess) {
+        clearSuccess = await clearChatHistoryViaDOM();
+      }
       if (clearSuccess) {
         window.__NLM_IS_FULLY_LOADED = true;
         currentStats = { turns: 0, chars: 0, percentage: 0, statusLevel: 'healthy' };
@@ -641,11 +712,25 @@
   }
 
   /**
-   * 专有高可靠 DOM 注入引擎：直接将 Markdown 插入到来源面板 (基于真实 outerHTML 架构)
+   * 专有高可靠注入引擎：直接将 Markdown 插入到来源面板 (优先 RPC 瞬时静默入库，兜底 DOM 模拟)
    */
   async function uploadChatToSourcesDirect(sourceTitle, content) {
     try {
-      console.log(LOG, '开始执行上传对话到来源...');
+      const match = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+      const notebookId = match ? match[1] : null;
+
+      if (notebookId && NLM.Rpc?.addTextSource) {
+        try {
+          console.log(LOG, '优先使用 RPC 静默归档对话到来源...');
+          await NLM.Rpc.addTextSource(notebookId, sourceTitle, content);
+          console.log(LOG, '✓ RPC 静默归档对话成功！');
+          return true;
+        } catch (rpcErr) {
+          console.warn(LOG, 'RPC 归档失败，回退至 DOM 模拟:', rpcErr);
+        }
+      }
+
+      console.log(LOG, '开始执行 DOM 模拟上传对话到来源...');
 
       // Step 1: 寻找并点击“添加来源”按钮
       const addBtn = document.querySelector('button.add-source-button, button[aria-label="添加来源"], button[mattooltip="添加来源"]') ||
@@ -894,20 +979,20 @@
         <div class="nlm-config-divider"></div>
 
         <!-- 参数调节区 -->
-        <div class="nlm-config-item">
-          <label class="nlm-config-label">颜色指示基准：</label>
-          <div class="nlm-radio-group">
-            <label><input type="radio" name="nlmColorBase" value="turns" ${config.colorBase === 'turns' ? 'checked' : ''}> 按轮数优先</label>
-            <label><input type="radio" name="nlmColorBase" value="chars" ${config.colorBase === 'chars' ? 'checked' : ''}> 按字数优先</label>
+        <div class="nlm-config-item" style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+          <span style="font-size:12px; font-weight:600; color:#374151;">配额标准：</span>
+          <div>
+            <span id="nlmOfficialBadge" class="nlm-val-badge" style="background:#e8f0fe; color:#1a73e8; border:1px solid #c2e7ff; ${config.isCustom ? 'display:none;' : 'display:inline-flex;'}">✓ 默认上限 (${formatCharCount(officialMaxChars)}字)</span>
+            <button type="button" id="btnResetOfficial" style="font-size:11px; padding:2px 8px; border-radius:10px; border:1px solid #dadce0; background:#fff; cursor:pointer; color:#1a73e8; ${config.isCustom ? 'display:inline-flex;' : 'display:none;'}">恢复默认上限</button>
           </div>
         </div>
 
         <div class="nlm-config-item">
-          <div class="nlm-range-header">
-            <span>建议封顶轮数：</span>
-            <span class="nlm-val-badge" id="valTurns">${config.maxTurns} 轮</span>
+          <label class="nlm-config-label">指示基准：</label>
+          <div class="nlm-radio-group">
+            <label><input type="radio" name="nlmColorBase" value="chars" ${config.colorBase === 'chars' ? 'checked' : ''}> 按字数优先 (推荐)</label>
+            <label><input type="radio" name="nlmColorBase" value="turns" ${config.colorBase === 'turns' ? 'checked' : ''}> 按轮数优先</label>
           </div>
-          <input type="range" class="nlm-range-slider" id="rangeTurns" min="5" max="100" step="1" value="${config.maxTurns}">
         </div>
 
         <div class="nlm-config-item">
@@ -915,7 +1000,15 @@
             <span>建议封顶字数：</span>
             <span class="nlm-val-badge" id="valChars">${formatCharCount(config.maxChars)} 字</span>
           </div>
-          <input type="range" class="nlm-range-slider" id="rangeChars" min="5000" max="200000" step="5000" value="${config.maxChars}">
+          <input type="range" class="nlm-range-slider" id="rangeChars" min="10000" max="1000000" step="10000" value="${config.maxChars}">
+        </div>
+
+        <div class="nlm-config-item">
+          <div class="nlm-range-header">
+            <span>建议封顶轮数：</span>
+            <span class="nlm-val-badge" id="valTurns">${config.maxTurns} 轮</span>
+          </div>
+          <input type="range" class="nlm-range-slider" id="rangeTurns" min="5" max="200" step="5" value="${config.maxTurns}">
         </div>
       </div>
     `;
@@ -936,11 +1029,26 @@
       await executeArchiveAndClear();
     };
 
+    const resetOfficialBtn = configPanel.querySelector('#btnResetOfficial');
+    if (resetOfficialBtn) {
+      resetOfficialBtn.onclick = async () => {
+        config.isCustom = false;
+        config.maxChars = officialMaxChars || 500000;
+        config.colorBase = 'chars';
+        config.maxTurns = 50;
+        await saveConfig();
+        updateUI();
+        syncPanelSliders();
+      };
+    }
+
     configPanel.querySelectorAll('input[name="nlmColorBase"]').forEach(radio => {
       radio.onchange = async (e) => {
+        config.isCustom = true;
         config.colorBase = e.target.value;
         await saveConfig();
         updateUI();
+        syncPanelSliders();
       };
     });
 
@@ -957,14 +1065,18 @@
     rangeTurns.oninput = (e) => {
       const val = parseInt(e.target.value, 10);
       valTurns.textContent = `${val} 轮`;
+      config.isCustom = true;
       config.maxTurns = val;
       updateUI();
+      syncPanelSliders();
       triggerSave();
     };
     rangeTurns.onchange = async (e) => {
+      config.isCustom = true;
       config.maxTurns = parseInt(e.target.value, 10);
       await saveConfig();
       updateUI();
+      syncPanelSliders();
     };
 
     const rangeChars = configPanel.querySelector('#rangeChars');
@@ -972,14 +1084,18 @@
     rangeChars.oninput = (e) => {
       const val = parseInt(e.target.value, 10);
       valChars.textContent = `${formatCharCount(val)} 字`;
+      config.isCustom = true;
       config.maxChars = val;
       updateUI();
+      syncPanelSliders();
       triggerSave();
     };
     rangeChars.onchange = async (e) => {
+      config.isCustom = true;
       config.maxChars = parseInt(e.target.value, 10);
       await saveConfig();
       updateUI();
+      syncPanelSliders();
     };
 
     setTimeout(() => {
@@ -1002,6 +1118,7 @@
     setupStorageListener();
     createHealthElement();
     updatePositions();
+    window.addEventListener('resize', updatePositions);
     updateUI();
     NLM.PanelManager?.register('contextHealth', { close: closeConfigPanel });
 
@@ -1024,7 +1141,8 @@
     closeConfigPanel();
     NLM.PanelManager?.unregister('contextHealth');
     if (observer) observer.disconnect();
-    if (posTimer) cancelAnimationFrame(posTimer);
+    if (posTimer) clearTimeout(posTimer);
+    window.removeEventListener('resize', updatePositions);
     if (healthContainer) healthContainer.remove();
     else if (capsuleEl) capsuleEl.remove();
     healthContainer = null;

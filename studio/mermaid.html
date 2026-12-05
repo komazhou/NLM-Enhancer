@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mermaid Studio - NLM Enhancer</title>
+  <link rel="stylesheet" href="mermaid.css">
+</head>
+<body class="theme-light">
+  <header class="studio-header">
+    <div class="header-left">
+      <div class="brand">
+        <span class="brand-icon">📊</span>
+        <span class="brand-title">Mermaid Studio</span>
+        <span class="brand-badge">NLM 独立画板</span>
+      </div>
+      <div class="header-divider"></div>
+      <div class="preset-selector-group">
+        <label for="templateSelect" class="preset-label">模板预设:</label>
+        <select id="templateSelect" class="studio-select">
+          <option value="" disabled selected>选择图表模板...</option>
+          <option value="visio_flowchart">🎯 Visio 标准业务流程图</option>
+          <option value="formula_experiment">📊 科学实验与公式解耦图</option>
+          <option value="architecture">🏗️ 微服务分布式架构图</option>
+          <option value="sequence">⏱️ OAuth2.0 鉴权认证时序图</option>
+          <option value="state">🔄 状态机流转模型图</option>
+          <option value="mindmap">🧠 NLM 全功能思维导图</option>
+          <option value="class">📦 类图与实体模型</option>
+          <option value="gantt">📅 项目计划甘特图</option>
+          <option value="er">🗄️ 数据库实体关系 (ER)</option>
+          <option value="blank">📝 新建空白图表</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="theme-selector-group">
+        <label for="themeSelect" class="theme-label">渲染主题:</label>
+        <select id="themeSelect" class="studio-select">
+          <option value="pure_white" selected>纯白学术 (Pure White)</option>
+          <option value="default">默认浅色 (Default)</option>
+          <option value="neutral">中性简约 (Neutral)</option>
+          <option value="forest">清爽自然 (Forest)</option>
+          <option value="dark">极夜深色 (Dark)</option>
+          <option value="base">素雅基底 (Base)</option>
+        </select>
+      </div>
+      <div class="header-divider"></div>
+      <div class="zoom-toolbar">
+        <button id="btnZoomOut" class="tool-btn icon-only" title="缩小 (Alt + -)">−</button>
+        <span id="zoomLevelText" class="zoom-indicator">100%</span>
+        <button id="btnZoomIn" class="tool-btn icon-only" title="放大 (Alt + +)">+</button>
+        <button id="btnZoomReset" class="tool-btn icon-only" title="重置视角 (100%)">⟲</button>
+      </div>
+      <div class="header-divider"></div>
+      <div class="action-buttons">
+        <button id="btnCopyCode" class="action-btn secondary" title="复制 Mermaid 源代码">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          <span>复制代码</span>
+        </button>
+        <button id="btnCopySvg" class="action-btn secondary" title="复制 SVG 矢量代码">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          <span>复制 SVG</span>
+        </button>
+        <button id="btnCopyPng" class="action-btn secondary" title="复制 2x 超清 PNG 图片到剪贴板">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><circle cx="15.5" cy="15.5" r="1.5"></circle><polyline points="21 19 18 16 13 21"></polyline><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          <span>复制 PNG</span>
+        </button>
+        <button id="btnExportSvg" class="action-btn secondary" title="下载 SVG 矢量图文件">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>保存 SVG</span>
+        </button>
+        <button id="btnExportPng" class="action-btn primary" title="导出 2x 超清 PNG 图片">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+          <span>导出高清 PNG</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="studio-main">
+    <section class="editor-pane">
+      <div class="pane-header">
+        <div class="pane-title">
+          <span>📝 源码编辑</span>
+          <span class="editor-status" id="editorStatus">实时同步中</span>
+        </div>
+        <div class="pane-actions">
+          <button id="btnClearCode" class="pane-btn" title="清空代码">清空</button>
+          <button id="btnFormatCode" class="pane-btn" title="整理代码缩进">整理格式</button>
+        </div>
+      </div>
+
+      <!-- 视觉与排版微调栏 (字体、阴影、布局引擎、线条走位) -->
+      <div class="style-tuner-panel">
+        <div class="style-tuner-header">
+          <div class="tuner-title-group">
+            <span class="tuner-title">🎨 视觉样式与字体微调</span>
+            <span class="tuner-tag">实时生效</span>
+          </div>
+          <button type="button" id="btnToggleGuide" class="guide-toggle-btn" title="查看数学公式、上下标与特殊符号编写指南">💡 公式与符号指南</button>
+        </div>
+
+        <div class="style-tuner-grid">
+          <div class="style-field">
+            <label for="fontSelect">🔤 全局字体</label>
+            <select id="fontSelect" class="tuner-select">
+              <option value="SimSun, 'Times New Roman', serif">中英学术 (宋体+Times)</option>
+              <option value="SimSun, serif">标准宋体 (论文/专利)</option>
+              <option value="SimHei, Arial, sans-serif">现代黑体 (无衬线)</option>
+              <option value="'Microsoft YaHei', sans-serif">微软雅黑 (演示汇报)</option>
+            </select>
+          </div>
+
+          <div class="style-field">
+            <label for="shadowSelect">🌓 节点阴影</label>
+            <select id="shadowSelect" class="tuner-select">
+              <option value="none">关闭阴影 (纯净矢量)</option>
+              <option value="true">开启阴影 (立体层次)</option>
+            </select>
+          </div>
+
+          <div class="style-field">
+            <label for="rendererSelect">⚙️ 布局引擎</label>
+            <select id="rendererSelect" class="tuner-select">
+              <option value="elk">ELK 高级正交引擎 (推荐)</option>
+              <option value="dagre">Dagre 经典默认引擎</option>
+            </select>
+          </div>
+
+          <div class="style-field">
+            <label for="curveSelect">〰️ 线条走位</label>
+            <select id="curveSelect" class="tuner-select">
+              <option value="stepBefore">stepBefore (阶梯直角·先竖后横)</option>
+              <option value="stepAfter">stepAfter (阶梯直角·先横后竖)</option>
+              <option value="step">step (阶梯折角·中间拐折)</option>
+              <option value="basis">basis (平滑曲线·柔和过渡)</option>
+              <option value="linear">linear (直线折线·直接相连)</option>
+              <option value="ortho">ortho (ELK 专用严格正交)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 数学公式与上下标指南面板 (可折叠) -->
+        <div id="formulaGuidePanel" class="formula-guide-panel" style="display: none;">
+          <div class="guide-header">
+            <span class="guide-title">📐 公式、上下标与特殊符号指南</span>
+            <button type="button" id="btnCloseGuide" class="guide-close-btn" title="收起指南">✕</button>
+          </div>
+          <div class="guide-body">
+            <div class="guide-section">
+              <div class="guide-sec-title">✨ HTML 标准上下标语法（支持换行）:</div>
+              <div class="guide-code-box">
+                <code>λ&lt;sub&gt;ε&lt;/sub&gt; = Δλ&lt;sub&gt;total&lt;/sub&gt; - (K&lt;sub&gt;T&lt;/sub&gt; / S&lt;sub&gt;T&lt;/sub&gt;) • ΔT</code>
+                <button type="button" class="copy-snippet-btn" data-copy="λ<sub>ε</sub> = Δλ<sub>total</sub> - (K<sub>T</sub> / S<sub>T</sub>) • ΔT">复制</button>
+              </div>
+              <div class="guide-code-box">
+                <code>x&lt;sup&gt;2&lt;/sup&gt; + y&lt;sup&gt;2&lt;/sup&gt; = r&lt;sup&gt;2&lt;/sup&gt;</code>
+                <button type="button" class="copy-snippet-btn" data-copy="x<sup>2</sup> + y<sup>2</sup> = r<sup>2</sup>">复制</button>
+              </div>
+            </div>
+            <div class="guide-section">
+              <div class="guide-sec-title">🔤 常用 Unicode 符号（点击直接插入编辑器）:</div>
+              <div class="symbol-chips">
+                <span class="symbol-chip" data-sym="λ" title="点击插入 λ">λ</span>
+                <span class="symbol-chip" data-sym="ε" title="点击插入 ε">ε</span>
+                <span class="symbol-chip" data-sym="Δ" title="点击插入 Δ">Δ</span>
+                <span class="symbol-chip" data-sym="α" title="点击插入 α">α</span>
+                <span class="symbol-chip" data-sym="β" title="点击插入 β">β</span>
+                <span class="symbol-chip" data-sym="θ" title="点击插入 θ">θ</span>
+                <span class="symbol-chip" data-sym="π" title="点击插入 π">π</span>
+                <span class="symbol-chip" data-sym="Σ" title="点击插入 Σ">Σ</span>
+                <span class="symbol-chip" data-sym="Ω" title="点击插入 Ω">Ω</span>
+                <span class="symbol-chip" data-sym="μ" title="点击插入 μ">μ</span>
+                <span class="symbol-chip" data-sym="•" title="点击插入 •">•</span>
+                <span class="symbol-chip" data-sym="±" title="点击插入 ±">±</span>
+                <span class="symbol-chip" data-sym="≠" title="点击插入 ≠">≠</span>
+                <span class="symbol-chip" data-sym="≈" title="点击插入 ≈">≈</span>
+                <span class="symbol-chip" data-sym="≤" title="点击插入 ≤">≤</span>
+                <span class="symbol-chip" data-sym="≥" title="点击插入 ≥">≥</span>
+                <span class="symbol-chip" data-sym="∞" title="点击插入 ∞">∞</span>
+                <span class="symbol-chip" data-sym="₀" title="点击插入 ₀">₀</span>
+                <span class="symbol-chip" data-sym="₁" title="点击插入 ₁">₁</span>
+                <span class="symbol-chip" data-sym="₂" title="点击插入 ₂">₂</span>
+                <span class="symbol-chip" data-sym="ₜ" title="点击插入 ₜ">ₜ</span>
+                <span class="symbol-chip" data-sym="ᵢ" title="点击插入 ᵢ">ᵢ</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="editor-body">
+        <textarea id="mermaidCodeInput" spellcheck="false" placeholder="在此输入或粘贴 Mermaid 语法代码..."></textarea>
+      </div>
+    </section>
+
+    <div class="pane-resizer" id="paneResizer"></div>
+
+    <section class="preview-pane">
+      <div class="pane-header">
+        <div class="pane-title">
+          <span>🎨 实时预览与画布</span>
+        </div>
+        <div class="canvas-tips">
+          <span>💡 滚轮缩放 / 拖动画布平移</span>
+        </div>
+      </div>
+      <div class="preview-viewport" id="previewViewport">
+        <div class="diagram-canvas" id="diagramCanvas">
+          <div class="diagram-render-target" id="diagramTarget"></div>
+        </div>
+      </div>
+      <div class="error-banner" id="errorBanner" style="display: none;">
+        <span class="error-icon">⚠️</span>
+        <span class="error-msg" id="errorMsgText">语法解析错误</span>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="studio-toast" style="display: none;"></div>
+
+  <script src="../lib/mermaid.min.js"></script>
+  <script src="presets.js"></script>
+  <script src="exporter.js"></script>
+  <script src="mermaid.js"></script>
+</body>
+</html>

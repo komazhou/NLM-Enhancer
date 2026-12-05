@@ -1,0 +1,74 @@
+/**
+ * NLM Enhancer - Gemini 来源直达跳转按钮样式
+ */
+
+.nlm-gemini-source-jump {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 6px;
+  margin: 0 4px;
+  color: var(--mat-sys-on-surface-variant, #5f6368);
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  z-index: 10;
+  pointer-events: auto;
+  outline: none;
+  border: 1px solid transparent;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.nlm-gemini-source-jump svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+  display: block;
+}
+
+.nlm-gemini-source-jump:hover {
+  background-color: rgba(26, 115, 232, 0.08);
+  color: #1a73e8;
+  border-color: rgba(26, 115, 232, 0.2);
+}
+
+.nlm-gemini-source-jump:active {
+  transform: scale(0.92);
+  background-color: rgba(26, 115, 232, 0.16);
+}
+
+/* 深色模式适配 */
+@media (prefers-color-scheme: dark) {
+  .nlm-gemini-source-jump {
+    color: #9aa0a6;
+  }
+  .nlm-gemini-source-jump:hover {
+    background-color: rgba(138, 180, 248, 0.12);
+    color: #8ab4f8;
+    border-color: rgba(138, 180, 248, 0.25);
+  }
+  .nlm-gemini-source-jump:active {
+    background-color: rgba(138, 180, 248, 0.2);
+  }
+}
+
+body.dark-theme .nlm-gemini-source-jump,
+[data-theme="dark"] .nlm-gemini-source-jump,
+.theme-dark .nlm-gemini-source-jump {
+  color: #9aa0a6;
+}
+
+body.dark-theme .nlm-gemini-source-jump:hover,
+[data-theme="dark"] .nlm-gemini-source-jump:hover,
+.theme-dark .nlm-gemini-source-jump:hover {
+  background-color: rgba(138, 180, 248, 0.12);
+  color: #8ab4f8;
+  border-color: rgba(138, 180, 248, 0.25);
+}

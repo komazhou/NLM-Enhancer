@@ -20,26 +20,76 @@ NLM.Timeline = (() => {
   let resizeObserver = null;
   let isInitialized = false;
 
+  let cachedRpcTurns = null;
+  let lastLoadedNotebookId = null;
+  let isFetchingRpc = false;
+
   /**
-   * 查找所有对话轮次的容器元素
+   * 通过 RPC 异步预拉取全量会话的所有用户提问
+   */
+  async function fetchRpcTurns() {
+    const match = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+    const notebookId = match ? match[1] : null;
+    if (!notebookId || !NLM.Rpc?.getChatHistory) return;
+    if (lastLoadedNotebookId === notebookId && cachedRpcTurns) return;
+    if (isFetchingRpc) return;
+
+    isFetchingRpc = true;
+    try {
+      const history = await NLM.Rpc.getChatHistory(notebookId);
+      if (Array.isArray(history) && history.length > 0) {
+        const userTurns = [];
+        let uIdx = 0;
+        for (const item of history) {
+          if (item.role === 'user' || item.type === 'user') {
+            userTurns.push({
+              index: uIdx++,
+              text: (item.text || '').substring(0, 60).trim(),
+              fullText: item.text || ''
+            });
+          }
+        }
+        cachedRpcTurns = userTurns;
+        lastLoadedNotebookId = notebookId;
+        renderDots();
+      }
+    } catch (e) {
+      console.warn(LOG, 'RPC 预取全量对话轮次失败:', e);
+    } finally {
+      isFetchingRpc = false;
+    }
+  }
+
+  /**
+   * 聚合 RPC 全量轮次与当前 DOM 节点
    */
   function findConversationTurns() {
-    const messages = NLM.DOM.findAllMessages();
-    const turns = [];
-    
-    messages.forEach((msg, index) => {
-      // 【核心修改】：仅筛选 type 为 'user' 的消息，完全忽略 NotebookLM 的回答
-      if (msg.type === 'user') {
-        turns.push({
-          index: index,
-          element: msg.element,
-          text: (msg.text || '').substring(0, 60).trim() || NLM.i18n.get('timelineQuestion', [String(turns.length + 1)]),
-          type: msg.type
-        });
-      }
-    });
+    const domMessages = (NLM.DOM.findAllMessages ? NLM.DOM.findAllMessages() : []).filter(m => m.type === 'user');
 
-    return turns;
+    if (cachedRpcTurns && cachedRpcTurns.length > 0) {
+      return cachedRpcTurns.map((rpcTurn, rpcIdx) => {
+        const matchedDom = domMessages.find(dm => {
+          const dText = dm.text || '';
+          return dText.includes(rpcTurn.text.slice(0, 20)) || rpcTurn.text.includes(dText.slice(0, 20));
+        });
+
+        return {
+          index: rpcIdx,
+          element: matchedDom ? matchedDom.element : null,
+          text: rpcTurn.text || NLM.i18n.get('timelineQuestion', [String(rpcIdx + 1)]),
+          fullText: rpcTurn.fullText,
+          isVirtual: !matchedDom
+        };
+      });
+    }
+
+    return domMessages.map((msg, index) => ({
+      index: index,
+      element: msg.element,
+      text: (msg.text || '').substring(0, 60).trim() || NLM.i18n.get('timelineQuestion', [String(index + 1)]),
+      fullText: msg.text || '',
+      isVirtual: false
+    }));
   }
 
   /**
@@ -60,41 +110,156 @@ NLM.Timeline = (() => {
     document.body.appendChild(timelineBar);
   }
 
+  let dragRafId = null;
+
   /**
-   * 动态更新时间轴位置，贴近聊天主体内容区
+   * 确保对面板进行尺寸监听
+   */
+  function ensureObserved() {
+    if (!resizeObserver) return;
+    const chatPanel = document.querySelector('section.chat-panel, .chat-panel, chat-panel');
+    const studioPanel = document.querySelector('section.studio-panel, .studio-panel, studio-panel');
+    if (chatPanel && !chatPanel.__nlm_observed) {
+      chatPanel.__nlm_observed = true;
+      resizeObserver.observe(chatPanel);
+    }
+    if (studioPanel && !studioPanel.__nlm_observed) {
+      studioPanel.__nlm_observed = true;
+      resizeObserver.observe(studioPanel);
+    }
+  }
+
+  /**
+   * 精确获取官方分界线 X 坐标与容器几何数据
+   */
+  function getDividerGeometry() {
+    const chatArea = document.querySelector('section.chat-panel, .chat-panel, chat-panel, .chat-panel-content') || document.body;
+    const studio = document.querySelector('section.studio-panel, .studio-panel, studio-panel, .studio-panel-content');
+    let splitX = 0;
+    let top = 56;
+    let height = window.innerHeight - 120;
+
+    if (chatArea && typeof chatArea.getBoundingClientRect === 'function') {
+      const cRect = chatArea.getBoundingClientRect();
+      if (cRect.right > 100) splitX = Math.round(cRect.right);
+      if (cRect.top > 0) top = Math.round(cRect.top);
+      if (cRect.height > 100) height = Math.round(cRect.height);
+    }
+
+    if (studio && studio.offsetWidth > 0) {
+      const sRect = studio.getBoundingClientRect();
+      if (sRect.left > 100) {
+        splitX = splitX > 0 ? Math.min(splitX, Math.round(sRect.left)) : Math.round(sRect.left);
+      }
+    }
+
+    // 精确探测底部输入框位置：排除页面上方任何误匹配的输入框，仅在处于下半屏时作为底边界
+    const chatInput = NLM.DOM && typeof NLM.DOM.findChatInput === 'function' ? NLM.DOM.findChatInput() : null;
+    if (chatInput && typeof chatInput.getBoundingClientRect === 'function') {
+      const inputRect = chatInput.getBoundingClientRect();
+      if (inputRect.top > top + 250) {
+        height = Math.max(160, Math.round(inputRect.top - top));
+      }
+    }
+
+    return { splitX, top, height };
+  }
+
+  /**
+   * 动态更新时间轴位置：
+   * 向左微调避开分界线，悬浮在分界线与微型工具栏之间，并驱动导航条同步！
    */
   function updatePosition() {
     if (!timelineBar) return;
-    
-    const chatArea = document.querySelector('section.chat-panel');
-    // 获取输入框的最外层容器
-    const omnibar = document.querySelector('omnibar') || document.querySelector('.omnibar-container');
+
     const isInNotebook = window.location.pathname.includes('/notebook/');
     const hasDialog = NLM.DOM.isDialogOrModalVisible && NLM.DOM.isDialogOrModalVisible();
 
-    if (chatArea && isInNotebook && !hasDialog) {
-      const chatRect = chatArea.getBoundingClientRect();
-      
-      // 与对话面板右边缘保持 1px 的间距
-      timelineBar.style.left = `${chatRect.right + 1}px`;
-      timelineBar.style.top = `${chatRect.top}px`;
-      
-      if (omnibar) {
-        const omnibarRect = omnibar.getBoundingClientRect();
-        // 精确计算高度：输入框顶部坐标 - 面板顶部坐标
-        const calculatedHeight = omnibarRect.top - chatRect.top;
-        // 使用 Math.max 确保在页面极端缩放时高度不会出现负值
-        timelineBar.style.height = `${Math.max(0, calculatedHeight)}px`;
-      } else {
-        // 兼容处理：如果找不到输入框，则回退到与面板等高
-        timelineBar.style.height = `${chatRect.height}px`;
+    if (!isInNotebook || hasDialog) {
+      timelineBar.style.display = 'none';
+      if (NLM.TimelineSearch && typeof NLM.TimelineSearch.updatePosition === 'function') {
+        NLM.TimelineSearch.updatePosition(-1);
       }
-      
-      timelineBar.style.transform = 'none'; 
+      return;
+    }
+
+    ensureObserved();
+
+    const { splitX, top, height } = getDividerGeometry();
+    if (splitX > 0 && height > 0) {
+      const barWidth = 8;
+      // 圆点向左微调，居于分界线与微型工具栏之间，留出 8px 安全缓冲至分界线
+      const dotBarLeft = splitX - 16;
+      const centerY = Math.round(top + height / 2);
+
+      timelineBar.style.left = `${dotBarLeft}px`;
+      timelineBar.style.top = `${centerY}px`;
+      timelineBar.style.width = `${barWidth}px`;
+      timelineBar.style.height = 'auto';
+      timelineBar.style.maxHeight = `${Math.max(160, height - 30)}px`;
+      timelineBar.style.transform = 'translateY(-50%)';
       timelineBar.style.display = 'flex';
+
+      // 实时驱动微型导航工具栏同步更新（位于圆点左侧 6px 间隙处，共享相同 centerY）
+      if (NLM.TimelineSearch && typeof NLM.TimelineSearch.updatePosition === 'function') {
+        NLM.TimelineSearch.updatePosition(dotBarLeft, centerY);
+      }
     } else {
       timelineBar.style.display = 'none';
+      if (NLM.TimelineSearch && typeof NLM.TimelineSearch.updatePosition === 'function') {
+        NLM.TimelineSearch.updatePosition(-1);
+      }
     }
+  }
+
+  function handleDraggingMouseMove(e) {
+    if ((e.buttons & 1) === 1) { // 鼠标左键按住拖拽中，RAF 节流确保 60fps 平滑跟踪
+      if (!dragRafId) {
+        dragRafId = requestAnimationFrame(() => {
+          dragRafId = null;
+          updatePosition();
+        });
+      }
+    }
+  }
+
+  function handleMouseUp() {
+    requestAnimationFrame(updatePosition);
+  }
+
+  /**
+   * 点击尚未渲染至 DOM 的历史圆点时，自动唤醒回溯加载并定位
+   */
+  function jumpToVirtualTurn(turn) {
+    const sc = NLM.DOM.findChatScrollContainer();
+    if (!sc) return;
+
+    if (NLM.DOM?.showToast) {
+      NLM.DOM.showToast(NLM.i18n.get('exportPreloadTitle') || '正在为您回溯加载历史对话...', window.innerWidth / 2, 100, true);
+    }
+
+    sc.scrollTo({ top: 0, behavior: 'smooth' });
+    sc.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true }));
+    sc.dispatchEvent(new Event('scroll', { bubbles: true }));
+
+    let attempts = 0;
+    const checkTimer = setInterval(() => {
+      attempts++;
+      const currentDomMsgs = (NLM.DOM.findAllMessages ? NLM.DOM.findAllMessages() : []).filter(m => m.type === 'user');
+      const matched = currentDomMsgs.find(dm => {
+        const dText = dm.text || '';
+        return dText.includes(turn.text.slice(0, 20)) || turn.text.includes(dText.slice(0, 20));
+      });
+
+      if (matched) {
+        clearInterval(checkTimer);
+        matched.element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        matched.element.classList.add('nlm-highlight-flash');
+        setTimeout(() => matched.element.classList.remove('nlm-highlight-flash'), 1500);
+      } else if (attempts >= 10) {
+        clearInterval(checkTimer);
+      }
+    }, 400);
   }
 
   /**
@@ -102,6 +267,12 @@ NLM.Timeline = (() => {
    */
   function renderDots() {
     if (!timelineBar) return;
+
+    const match = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+    const notebookId = match ? match[1] : null;
+    if (notebookId && (!cachedRpcTurns || lastLoadedNotebookId !== notebookId)) {
+      fetchRpcTurns();
+    }
 
     const turns = findConversationTurns();
     timelineBar.innerHTML = '';
@@ -115,13 +286,31 @@ NLM.Timeline = (() => {
     }
     timelineBar.style.display = '';
 
-    updatePosition();
+    // 根据轮次数动态计算自适应间距与圆点尺寸，确保长对话优雅居中不溢出
+    let dotGap = 8;
+    let dotSize = 6;
+    if (turns.length > 70) {
+      dotGap = 2;
+      dotSize = 3;
+    } else if (turns.length > 45) {
+      dotGap = 4;
+      dotSize = 4;
+    } else if (turns.length > 25) {
+      dotGap = 6;
+      dotSize = 5;
+    }
+    timelineBar.style.gap = `${dotGap}px`;
+    timelineBar.style.overflowY = turns.length > 70 ? 'auto' : 'visible';
+    timelineBar.style.scrollbarWidth = 'none';
 
     turns.forEach((turn) => {
       const dot = document.createElement('div');
-      // 因为已经过滤了只剩下 user，所以强制赋予 nlm-dot-user 类名即可
       dot.className = `nlm-timeline-dot nlm-dot-user`;
       dot.dataset.index = turn.index;
+      if (dotSize !== 6) {
+        dot.style.width = `${dotSize}px`;
+        dot.style.height = `${dotSize}px`;
+      }
 
       // 悬停显示预览（向左气泡，绝不遮挡时间轴及上下圆点）
       dot.addEventListener('mouseenter', (e) => {
@@ -129,7 +318,6 @@ NLM.Timeline = (() => {
         tooltip.classList.remove('nlm-hidden');
         const rect = dot.getBoundingClientRect();
         
-        // 精确使用 right 定位，使气泡完全向左侧舒展
         const rightOffset = window.innerWidth - rect.left + 12;
         tooltip.style.right = `${rightOffset}px`;
         tooltip.style.left = 'auto';
@@ -141,13 +329,15 @@ NLM.Timeline = (() => {
         tooltip.classList.add('nlm-hidden');
       });
 
-      // 点击跳转
+      // 点击跳转：已在 DOM 则秒级滚动，未在 DOM 则自动唤醒回溯加载
       dot.addEventListener('click', () => {
-        turn.element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-        // 高亮闪烁效果
-        turn.element.classList.add('nlm-highlight-flash');
-        setTimeout(() => turn.element.classList.remove('nlm-highlight-flash'), 1500);
+        if (turn.element) {
+          turn.element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          turn.element.classList.add('nlm-highlight-flash');
+          setTimeout(() => turn.element.classList.remove('nlm-highlight-flash'), 1500);
+        } else {
+          jumpToVirtualTurn(turn);
+        }
       });
 
       timelineBar.appendChild(dot);
@@ -169,12 +359,14 @@ NLM.Timeline = (() => {
     const scrollTop = window.scrollY || document.documentElement.scrollTop;
     const viewportCenter = scrollTop + window.innerHeight / 3;
 
-    let activeIndex = 0;
+    let activeIndex = -1;
     turns.forEach((turn, i) => {
-      const rect = turn.element.getBoundingClientRect();
-      const elementTop = rect.top + scrollTop;
-      if (elementTop <= viewportCenter) {
-        activeIndex = i;
+      if (turn.element) {
+        const rect = turn.element.getBoundingClientRect();
+        const elementTop = rect.top + scrollTop;
+        if (elementTop <= viewportCenter) {
+          activeIndex = i;
+        }
       }
     });
 
@@ -188,6 +380,7 @@ NLM.Timeline = (() => {
     if (isInitialized) return;
 
     createTimeline();
+    fetchRpcTurns();
     renderDots();
 
     // 监听 DOM 变化以捕获新消息
@@ -209,20 +402,43 @@ NLM.Timeline = (() => {
       scrollTimer = requestAnimationFrame(updatePosition);
     }, { passive: true });
 
+    // 监听拖拽实时鼠标移动与释放联动
+    window.addEventListener('mousemove', handleDraggingMouseMove, { passive: true });
+    window.addEventListener('mouseup', handleMouseUp, { passive: true });
+
+    // 监听主面板与 Studio 侧边栏的尺寸动态变动
+    if (window.ResizeObserver) {
+      resizeObserver = new ResizeObserver(() => {
+        updatePosition();
+      });
+      ensureObserved();
+    }
+
     isInitialized = true;
     console.log(LOG, '已启动');
   }
 
   function destroy() {
     if (observer) observer.disconnect();
-    if (resizeObserver) resizeObserver.disconnect();
+    if (resizeObserver) {
+      resizeObserver.disconnect();
+      resizeObserver = null;
+    }
+    if (dragRafId) {
+      cancelAnimationFrame(dragRafId);
+      dragRafId = null;
+    }
+    window.removeEventListener('mousemove', handleDraggingMouseMove);
+    window.removeEventListener('mouseup', handleMouseUp);
     if (timelineBar) timelineBar.remove();
     if (tooltip) tooltip.remove();
     timelineBar = null;
     tooltip = null;
     observer = null;
+    cachedRpcTurns = null;
+    lastLoadedNotebookId = null;
     isInitialized = false;
   }
 
-  return { init, destroy, refresh: renderDots };
+  return { init, destroy, refresh: renderDots, updatePosition };
 })();

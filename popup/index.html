@@ -30,18 +30,32 @@
       </div>
     </header>
 
-    <!-- 工具箱 (移至顶部) -->
-    <div class="settings-section tools-section">
+    <!-- 平台切换并列标签栏 (Platform Tabs) -->
+    <div class="platform-tabs" role="tablist">
+      <button class="platform-tab active" data-tab="notebooklm" role="tab" aria-selected="true">
+        <span class="tab-icon">📓</span>
+        <span data-i18n="tabNotebookLM">NotebookLM</span>
+      </button>
+      <button class="platform-tab" data-tab="gemini" role="tab" aria-selected="false">
+        <span class="tab-icon">✨</span>
+        <span data-i18n="tabGemini">Gemini</span>
+      </button>
+    </div>
+
+    <!-- NotebookLM 设置面板 -->
+    <div class="tab-panel active" id="tab-panel-notebooklm" role="tabpanel">
+      <!-- 工具箱 (移至顶部) -->
+      <div class="settings-section tools-section">
       <h2 class="section-title" data-i18n="sectionTools"></h2>
       
-      <div class="tool-card" id="tool-localRemoval">
-        <div class="tool-icon">🎬</div>
+      <div class="tool-card" id="tool-mermaidStudio">
+        <div class="tool-icon">📊</div>
         <div class="tool-body">
-          <div class="tool-name" data-i18n="toolLocalRemoval"></div>
-          <div class="tool-desc" data-i18n="toolLocalRemovalDesc"></div>
+          <div class="tool-name" data-i18n="toolMermaidStudio"></div>
+          <div class="tool-desc" data-i18n="toolMermaidStudioDesc"></div>
         </div>
-        <button class="tool-btn" id="btn-openLocalRemoval">
-          <span data-i18n="btnOpen"></span>
+        <button class="tool-btn" id="btn-openMermaidStudio">
+          <span data-i18n="btnOpenMermaidStudio"></span>
         </button>
       </div>
     </div>
@@ -259,22 +273,6 @@
         <textarea id="mermaidPrefixInput" rows="3" placeholder="例如: %%{init: {'theme': 'default'}}%%" style="width: 100%; min-height: 60px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-color); font-family: monospace; font-size: 11px; resize: vertical; box-sizing: border-box;"></textarea>
       </div>
 
-      <div class="setting-item" id="setting-videoWatermark">
-        <div class="setting-info">
-          <span class="setting-icon">🎬</span>
-          <div>
-            <div class="setting-name" data-i18n="featureVideoWatermark"></div>
-            <div class="setting-desc" data-i18n="featureVideoWatermarkDesc"></div>
-            <div class="setting-notice" style="font-size: 11px; color: #10b981; margin-top: 4px; display: flex; align-items: center; gap: 3px;">
-              <span>💡 官方 Notebook 现已原生支持【移除水印】，推荐使用官方原生设置</span>
-            </div>
-          </div>
-        </div>
-        <label class="toggle">
-          <input type="checkbox" data-key="videoWatermarkEnabled">
-          <span class="toggle-slider"></span>
-        </label>
-      </div>
 
       <div class="setting-item" id="setting-batchDelete">
         <div class="setting-info">
@@ -337,6 +335,74 @@
         </label>
       </div>
     </div>
+    </div> <!-- /#tab-panel-notebooklm -->
+
+    <!-- Gemini 设置面板 -->
+    <div class="tab-panel" id="tab-panel-gemini" role="tabpanel">
+      <!-- Gemini 增强功能独立专区 (gemini.google.com) -->
+      <div class="settings-section">
+        <h2 class="section-title" data-i18n="sectionGeminiFeatures"></h2>
+
+        <div class="setting-item" id="setting-geminiMaster">
+          <div class="setting-info">
+            <span class="setting-icon">✨</span>
+            <div>
+              <div class="setting-name" data-i18n="featureGeminiMaster"></div>
+              <div class="setting-desc" data-i18n="featureGeminiMasterDesc"></div>
+            </div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" data-key="geminiEnabled">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Gemini 子功能独立设置组 -->
+        <div class="sub-setting-items" id="gemini-sub-settings-group">
+          <div class="setting-item" id="setting-geminiTitleBar">
+            <div class="setting-info">
+              <span class="setting-icon">📌</span>
+              <div>
+                <div class="setting-name" data-i18n="featureGeminiTitleBar"></div>
+                <div class="setting-desc" data-i18n="featureGeminiTitleBarDesc"></div>
+              </div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="geminiTitleBarEnabled">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item" id="setting-geminiNotebookSearch">
+            <div class="setting-info">
+              <span class="setting-icon">🔍</span>
+              <div>
+                <div class="setting-name" data-i18n="featureGeminiNotebookSearch"></div>
+                <div class="setting-desc" data-i18n="featureGeminiNotebookSearchDesc"></div>
+              </div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="geminiNotebookSearchEnabled">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item" id="setting-geminiQuoteReply">
+            <div class="setting-info">
+              <span class="setting-icon">💬</span>
+              <div>
+                <div class="setting-name" data-i18n="featureGeminiQuoteReply"></div>
+                <div class="setting-desc" data-i18n="featureGeminiQuoteReplyDesc"></div>
+              </div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="geminiQuoteReplyEnabled">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div> <!-- /#tab-panel-gemini -->
 
 
 

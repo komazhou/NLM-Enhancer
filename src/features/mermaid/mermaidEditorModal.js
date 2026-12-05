@@ -423,7 +423,7 @@ flowchart TB
           </div>
 
           <div class="nlm-mermaid-guide-section">
-            <div class="nlm-mermaid-guide-sec-title">🔤 方式二：Unicode 原生特殊符号（免标签·点击即拷）</div>
+            <div class="nlm-mermaid-guide-sec-title">🔤 方式二：常用 Unicode 符号（点击复制）</div>
             <div class="nlm-mermaid-guide-desc">直接粘贴，在任何环境与导出中均保持纯文本矢量：</div>
             <div class="nlm-mermaid-symbol-chips">
               <span class="nlm-symbol-chip" data-sym="λ" title="点击复制 λ">λ</span>

@@ -1,6 +1,12 @@
 /**
- * NLM Enhancer Background Script (v1.9.1)
+ * NLM Enhancer Background Script (v1.9.7)
  */
+
+try {
+  importScripts('src/utils/nlmRpcCore.js', 'src/utils/nlmRpc.js', 'src/utils/nlmRpcCollections.js', 'src/utils/nlmRpcStudio.js');
+} catch (e) {
+  console.warn('[NLM BG] Failed to import nlmRpc:', e);
+}
 
 // NotebookLM CSP 解除：移除 CSP 头以允许扩展脚本安全运行离线渲染
 chrome.declarativeNetRequest.updateDynamicRules({
@@ -39,10 +45,241 @@ chrome.declarativeNetRequest.updateDynamicRules({
   ]
 });
 
+function setupContextMenus() {
+  if (!chrome.contextMenus) return;
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({ id: 'nlm-send-page', title: '发送当前网页到 NotebookLM', contexts: ['page'] });
+    chrome.contextMenus.create({ id: 'nlm-send-link', title: '发送此链接到 NotebookLM', contexts: ['link'] });
+    chrome.contextMenus.create({ id: 'nlm-send-selection', title: '发送选中文本到 NotebookLM', contexts: ['selection'] });
+  });
+}
+
+function flashBadge(text, color) {
+  chrome.action.setBadgeBackgroundColor({ color });
+  chrome.action.setBadgeText({ text });
+  setTimeout(() => chrome.action.setBadgeText({ text: '' }), 2500);
+}
+
+async function resolveTargetNotebookId() {
+  const store = await chrome.storage.local.get(['nlm_last_notebook_id']);
+  if (store.nlm_last_notebook_id) return store.nlm_last_notebook_id;
+  const nlmTabs = await chrome.tabs.query({ url: ['https://notebooklm.google.com/notebook/*', 'https://notebook.google.com/notebook/*'] });
+  for (const t of nlmTabs) {
+    const m = (t.url || '').match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+    if (m) return m[1];
+  }
+  const list = await NLM.Rpc?.listNotebooks?.();
+  return list?.[0]?.id || null;
+}
+
+if (chrome.contextMenus?.onClicked) {
+  chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+    try {
+      const nbId = await resolveTargetNotebookId();
+      if (!nbId) throw new Error('未找到可用笔记本');
+      if (info.menuItemId === 'nlm-send-selection' && info.selectionText) {
+        const title = (tab?.title ? `[摘录] ${tab.title}` : '网页划词摘录').slice(0, 120);
+        await NLM.Rpc.addTextSource(nbId, title, info.selectionText);
+      } else {
+        const targetUrl = info.menuItemId === 'nlm-send-link' ? info.linkUrl : (info.pageUrl || tab?.url);
+        if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) throw new Error('无效 URL');
+        await NLM.Rpc.addUrls(nbId, [targetUrl]);
+      }
+      flashBadge('✓', '#10b981');
+    } catch (err) {
+      console.error('[NLM BG] 右键发送失败:', err);
+      flashBadge('!', '#ef4444');
+    }
+  });
+}
+
 chrome.runtime.onInstalled.addListener((details) => {
+  setupContextMenus();
   if (details.reason === 'update') {
     const currentVersion = chrome.runtime.getManifest().version;
     chrome.storage.local.set({ nlmPendingUpdate: currentVersion });
+  }
+});
+
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg.action === 'OPEN_MERMAID_TAB') {
+    const url = msg.code
+      ? chrome.runtime.getURL('studio/mermaid.html?code=' + encodeURIComponent(msg.code))
+      : chrome.runtime.getURL('studio/mermaid.html');
+    chrome.tabs.create({ url });
+    sendResponse({ success: true });
+    return true;
+  }
+
+  if (msg.action === 'GN_OPEN_TAB') {
+    chrome.tabs.create({ url: msg.url || 'https://notebooklm.google.com/' });
+    sendResponse({ success: true });
+    return true;
+  }
+
+  if (msg.action === 'GN_FIND_NLM_TAB') {
+    chrome.tabs.query({ url: ['https://notebooklm.google.com/*', 'https://notebook.google.com/*'] }).then(tabs => {
+      if (tabs && tabs.length > 0) {
+        const active = tabs.find(t => t.active) || tabs[0];
+        sendResponse({ tab: { id: active.id, title: active.title, url: active.url } });
+      } else {
+        sendResponse({ tab: null });
+      }
+    }).catch(err => {
+      sendResponse({ tab: null, error: err.message });
+    });
+    return true;
+  }
+
+  if (msg.action === 'GN_GET_SOURCES') {
+    if (!msg.tabId) {
+      sendResponse({ sources: [] });
+      return true;
+    }
+    chrome.tabs.sendMessage(msg.tabId, { action: 'NLM_GET_SOURCES' }, (res) => {
+      sendResponse({ sources: res?.sources || [] });
+    });
+    return true;
+  }
+
+  if (msg.action === 'NLM_EXEC_RPC') {
+    (async () => {
+      try {
+        console.log('[NLM BG] Executing RPC:', msg.method, msg.args);
+        const fn = NLM.Rpc && NLM.Rpc[msg.method];
+        if (typeof fn !== 'function') throw new Error(`Unknown RPC method: ${msg.method}`);
+        const result = await fn(...(msg.args || []));
+        console.log('[NLM BG] RPC success:', msg.method, Array.isArray(result) ? `(${result.length} items)` : typeof result);
+        sendResponse({ success: true, data: result });
+      } catch (err) {
+        console.error('[NLM BG] RPC execution failed:', msg.method, err);
+        sendResponse({ success: false, error: err.message || String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (msg.action === 'GN_PUSH_SOURCE') {
+    (async () => {
+      try {
+        if (msg.notebookId && NLM.Rpc && typeof NLM.Rpc.addTextSource === 'function') {
+          await NLM.Rpc.addTextSource(msg.notebookId, msg.title, msg.content);
+          sendResponse({ success: true, silent: true });
+          return;
+        }
+
+        let tabs = await chrome.tabs.query({ url: ['https://notebooklm.google.com/*', 'https://notebook.google.com/*'] });
+        let targetTab = msg.tabId ? tabs.find(t => t.id === msg.tabId) : (tabs[0] || null);
+        if (!targetTab) {
+          targetTab = await chrome.tabs.create({ url: 'https://notebooklm.google.com/' });
+          await new Promise(r => setTimeout(r, 3500));
+        }
+        chrome.tabs.sendMessage(targetTab.id, {
+          action: 'NLM_ADD_SOURCE',
+          title: msg.title,
+          content: msg.content
+        }, (res) => {
+          sendResponse(res || { success: true });
+        });
+      } catch (err) {
+        sendResponse({ success: false, error: err.message });
+      }
+    })();
+    return true;
+  }
+
+  if (msg.action === 'GN_PUSH_BATCH_YOUTUBE') {
+    (async () => {
+      try {
+        if (msg.notebookId && NLM.Rpc && typeof NLM.Rpc.addUrls === 'function') {
+          await NLM.Rpc.addUrls(msg.notebookId, msg.items);
+          sendResponse({ success: true, count: msg.items.length, silent: true });
+          return;
+        }
+
+        let tabs = await chrome.tabs.query({ url: ['https://notebooklm.google.com/*', 'https://notebook.google.com/*'] });
+        let targetTab = tabs && tabs.length > 0 ? tabs[0] : null;
+        if (!targetTab) {
+          targetTab = await chrome.tabs.create({ url: 'https://notebooklm.google.com/' });
+          await new Promise(r => setTimeout(r, 3500));
+        }
+        chrome.tabs.sendMessage(targetTab.id, {
+          action: 'NLM_ADD_YOUTUBE_BATCH',
+          items: msg.items
+        }, (res) => {
+          sendResponse(res || { success: true });
+        });
+      } catch (err) {
+        sendResponse({ success: false, error: err.message });
+      }
+    })();
+    return true;
+  }
+
+  if (msg.action === 'NLM_LIST_OPEN_TABS') {
+    (async () => {
+      try {
+        const granted = await chrome.permissions.contains({ permissions: ['tabs'] });
+        if (!granted) {
+          sendResponse({ success: true, needsPermission: true, tabs: [] });
+          return;
+        }
+        const allTabs = await chrome.tabs.query({ currentWindow: true });
+        const filtered = allTabs
+          .filter(t => /^https?:\/\//i.test(t.url || '') && !/notebook(lm)?\.google\.com/i.test(t.url))
+          .map(t => ({ id: t.id, title: t.title || t.url, url: t.url }));
+        sendResponse({ success: true, needsPermission: false, tabs: filtered });
+      } catch (err) {
+        sendResponse({ success: false, error: err.message });
+      }
+    })();
+    return true;
+  }
+
+  if (msg.action === 'NLM_OPEN_TABS_GRANT') {
+    chrome.tabs.create({ url: chrome.runtime.getURL('popup/index.html?grant=tabs') });
+    sendResponse({ success: true });
+    return true;
+  }
+
+  if (msg.action === 'NLM_FETCH_SITEMAP') {
+    (async () => {
+      try {
+        const resp = await fetch(msg.url);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const xml = await resp.text();
+        const matches = Array.from(xml.matchAll(/<loc>\s*(https?:\/\/[^<\s]+)\s*<\/loc>/gi));
+        const urls = Array.from(new Set(matches.map(m => m[1]))).slice(0, 100);
+        sendResponse({ success: true, urls });
+      } catch (err) {
+        sendResponse({ success: false, error: err.message });
+      }
+    })();
+    return true;
+  }
+
+  if (msg.action === 'GN_FETCH_NOTEBOOKS') {
+    (async () => {
+      try {
+        if (NLM.Rpc && typeof NLM.Rpc.listNotebooks === 'function') {
+          const list = await NLM.Rpc.listNotebooks();
+          if (list && list.length > 0) {
+            chrome.storage.local.set({ nlm_user_notebooks: list });
+            sendResponse({ success: true, notebooks: list });
+            return;
+          }
+        }
+
+        chrome.storage.local.get(['nlm_user_notebooks'], (storeRes) => {
+          sendResponse({ success: true, notebooks: storeRes.nlm_user_notebooks || [] });
+        });
+      } catch (err) {
+        chrome.storage.local.get(['nlm_user_notebooks'], (storeRes) => {
+          sendResponse({ success: true, notebooks: storeRes.nlm_user_notebooks || [] });
+        });
+      }
+    })();
+    return true;
   }
 });
 

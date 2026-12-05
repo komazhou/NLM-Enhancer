@@ -1,0 +1,520 @@
+/* NLM Enhancer - 笔记本快速切换与管理弹窗样式 (Notebook Switcher Modal) */
+
+.nlm-switcher-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 10vh;
+  box-sizing: border-box;
+  animation: nlmFadeIn 0.18s ease-out;
+}
+
+@keyframes nlmFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes nlmSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.nlm-switcher-modal {
+  width: 92%;
+  max-width: 620px;
+  max-height: 75vh;
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  border-radius: 16px;
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.25), 0 8px 20px -6px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  animation: nlmSlideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  color: #1f2937;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* 顶部搜索与操作栏 */
+.nlm-switcher-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+.nlm-switcher-search-box {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.nlm-switcher-search-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 15px;
+  color: #6b7280;
+  pointer-events: none;
+}
+
+.nlm-switcher-search-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 34px 0 38px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  font-size: 14px;
+  color: #111827;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.nlm-switcher-search-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+
+.nlm-switcher-clear-btn {
+  position: absolute;
+  right: 10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: #9ca3af;
+  color: #ffffff;
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.nlm-switcher-clear-btn:hover {
+  background: #6b7280;
+}
+
+.nlm-switcher-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nlm-switcher-action-btn {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.nlm-switcher-action-btn:hover {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+  color: #111827;
+}
+
+.nlm-switcher-create-btn {
+  background: rgba(59, 130, 246, 0.08);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: #2563eb;
+}
+
+.nlm-switcher-create-btn:hover {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+
+.nlm-switcher-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.nlm-switcher-close-btn:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+/* 列表主体区域 */
+.nlm-switcher-body {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 52vh;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.nlm-switcher-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.nlm-switcher-body::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+
+.nlm-switcher-body::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* 加载态 */
+.nlm-switcher-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 16px;
+  color: #6b7280;
+  font-size: 13px;
+  gap: 12px;
+}
+
+.nlm-switcher-spinner {
+  width: 26px;
+  height: 26px;
+  border: 3px solid #e5e7eb;
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: nlmSpin 0.75s linear infinite;
+}
+
+@keyframes nlmSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* 空状态 */
+.nlm-switcher-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  text-align: center;
+  color: #6b7280;
+}
+
+.nlm-switcher-empty .nlm-empty-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.nlm-switcher-empty .nlm-empty-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.nlm-switcher-empty-create {
+  margin-top: 14px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #3b82f6;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.nlm-switcher-empty-create:hover {
+  background: #dbeafe;
+}
+
+/* 列表项 */
+.nlm-switcher-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nlm-switcher-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.nlm-switcher-item:hover,
+.nlm-switcher-item.selected {
+  background: #eff6ff;
+}
+
+.nlm-switcher-item.current {
+  border-left: 3px solid #10b981;
+  background: #f0fdf4;
+}
+
+.nlm-switcher-item.current:hover,
+.nlm-switcher-item.current.selected {
+  background: #dcfce7;
+}
+
+.nlm-switcher-item-icon {
+  font-size: 18px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nlm-switcher-item-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nlm-switcher-item-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nlm-switcher-item.selected .nlm-switcher-item-title {
+  color: #1d4ed8;
+}
+
+.nlm-switcher-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.nlm-switcher-item-match-source,
+.nlm-switcher-item-match-chat {
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 2px 7px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 95%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 2px 0;
+  box-sizing: border-box;
+}
+
+.nlm-switcher-item-match-source {
+  color: #0369a1;
+  background: rgba(2, 132, 199, 0.1);
+  border: 1px solid rgba(2, 132, 199, 0.2);
+}
+
+.nlm-switcher-item-match-source mark {
+  background: transparent;
+  color: #0284c7;
+  font-weight: 700;
+}
+
+.nlm-switcher-item-match-chat {
+  color: #7c3aed;
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+}
+
+.nlm-switcher-item-match-chat mark {
+  background: transparent;
+  color: #6d28d9;
+  font-weight: 700;
+}
+
+.nlm-switcher-item-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.nlm-switcher-item-arrow {
+  font-size: 13px;
+  color: #9ca3af;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.nlm-switcher-item:hover .nlm-switcher-item-arrow,
+.nlm-switcher-item.selected .nlm-switcher-item-arrow {
+  opacity: 1;
+  transform: translateX(0);
+  color: #3b82f6;
+}
+
+/* 底部操作与快捷键提示 */
+.nlm-switcher-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  border-top: 1px solid #e5e7eb;
+  background: #f9fafb;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.nlm-switcher-shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.nlm-switcher-shortcuts .nlm-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+  font-size: 10px;
+  font-family: inherit;
+  color: #374151;
+  font-weight: 600;
+}
+
+.nlm-switcher-shortcuts .nlm-tip {
+  margin-left: 8px;
+  color: #9ca3af;
+}
+
+.nlm-switcher-count {
+  font-weight: 500;
+  color: #4b5563;
+  flex-shrink: 0;
+}
+
+/* 暗色主题自适应支持 */
+@media (prefers-color-scheme: dark) {
+  .nlm-switcher-modal {
+    background: #1e2022;
+    border-color: #374151;
+    color: #f3f4f6;
+  }
+  .nlm-switcher-header {
+    background: #181a1b;
+    border-bottom-color: #374151;
+  }
+  .nlm-switcher-search-input {
+    background: #282a2d;
+    border-color: #4b5563;
+    color: #f9fafb;
+  }
+  .nlm-switcher-search-input:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.25);
+  }
+  .nlm-switcher-action-btn {
+    background: #282a2d;
+    border-color: #4b5563;
+    color: #e5e7eb;
+  }
+  .nlm-switcher-action-btn:hover {
+    background: #374151;
+    color: #ffffff;
+  }
+  .nlm-switcher-create-btn {
+    background: rgba(96, 165, 250, 0.15);
+    border-color: rgba(96, 165, 250, 0.4);
+    color: #93c5fd;
+  }
+  .nlm-switcher-close-btn {
+    color: #9ca3af;
+  }
+  .nlm-switcher-close-btn:hover {
+    background: #282a2d;
+    color: #f3f4f6;
+  }
+  .nlm-switcher-item:hover,
+  .nlm-switcher-item.selected {
+    background: rgba(59, 130, 246, 0.16);
+  }
+  .nlm-switcher-item.selected .nlm-switcher-item-title {
+    color: #93c5fd;
+  }
+  .nlm-switcher-item.current {
+    background: rgba(16, 185, 129, 0.12);
+  }
+  .nlm-switcher-item.current:hover,
+  .nlm-switcher-item.current.selected {
+    background: rgba(16, 185, 129, 0.22);
+  }
+  .nlm-switcher-item-title {
+    color: #f9fafb;
+  }
+  .nlm-switcher-footer {
+    background: #181a1b;
+    border-top-color: #374151;
+    color: #9ca3af;
+  }
+  .nlm-switcher-shortcuts .nlm-kbd {
+    background: #282a2d;
+    border-color: #4b5563;
+    color: #d1d5db;
+  }
+}

@@ -102,8 +102,16 @@ NLM.ChatAutocomplete = (() => {
     let currentItems = [];
     let activeIndex = 0;
     let isAttached = false;
+    let renderRequestId = 0;
+    let debounceTimer = null;
+    let isComposing = false;
 
     function close() {
+      renderRequestId++;
+      if (debounceTimer) {
+        clearTimeout(debounceTimer);
+        debounceTimer = null;
+      }
       if (dropdownEl) {
         dropdownEl.remove();
         dropdownEl = null;
@@ -135,8 +143,17 @@ NLM.ChatAutocomplete = (() => {
       });
     }
 
-    async function handleInput(e) {
-      const input = e.target;
+    function scheduleInputCheck(input) {
+      if (debounceTimer) {
+        clearTimeout(debounceTimer);
+      }
+      const delay = isComposing ? 180 : 100;
+      debounceTimer = setTimeout(() => {
+        processInput(input);
+      }, delay);
+    }
+
+    async function processInput(input) {
       if (!isChatInput(input)) {
         close();
         return;
@@ -164,13 +181,43 @@ NLM.ChatAutocomplete = (() => {
       await render(input, triggerInfo);
     }
 
+    function handleInput(e) {
+      const input = e.target;
+      if (!isChatInput(input)) {
+        close();
+        return;
+      }
+      scheduleInputCheck(input);
+    }
+
+    function handleCompositionStart() {
+      isComposing = true;
+    }
+
+    function handleCompositionEnd(e) {
+      isComposing = false;
+      const input = e.target;
+      if (isChatInput(input)) {
+        scheduleInputCheck(input);
+      }
+    }
+
     async function render(input, triggerInfo) {
+      const thisRequestId = ++renderRequestId;
+      let items = [];
       try {
-        currentItems = await fetchItems(triggerInfo.trigger, triggerInfo.query);
+        items = await fetchItems(triggerInfo.trigger, triggerInfo.query);
       } catch (err) {
         console.warn(LOG, `[${id}] 获取项目失败:`, err);
-        currentItems = [];
+        items = [];
       }
+
+      // 关键竞态锁：如果在此请求处理期间又有新输入发起或已关闭，直接丢弃过期回包
+      if (thisRequestId !== renderRequestId) {
+        return;
+      }
+
+      currentItems = items;
 
       if (!dropdownEl) {
         dropdownEl = document.createElement('div');
@@ -258,6 +305,8 @@ NLM.ChatAutocomplete = (() => {
       if (isAttached) return;
       document.addEventListener('input', handleInput, true);
       document.addEventListener('keydown', handleKeydown, true);
+      document.addEventListener('compositionstart', handleCompositionStart, true);
+      document.addEventListener('compositionend', handleCompositionEnd, true);
       isAttached = true;
     }
 
@@ -265,6 +314,8 @@ NLM.ChatAutocomplete = (() => {
       close();
       document.removeEventListener('input', handleInput, true);
       document.removeEventListener('keydown', handleKeydown, true);
+      document.removeEventListener('compositionstart', handleCompositionStart, true);
+      document.removeEventListener('compositionend', handleCompositionEnd, true);
       isAttached = false;
     }
 

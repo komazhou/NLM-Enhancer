@@ -1,0 +1,405 @@
+/* ==========================================================================
+   Gemini Chat Title Floating Bar (左上角固定会话标题浮动框)
+   ========================================================================== */
+
+.nlm-gemini-title-bar {
+  position: fixed;
+  top: 14px;
+  left: 280px; /* 默认随动基准，JS 启动后毫秒级对齐红线 */
+  z-index: 99;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(720px, calc(100vw - 360px));
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
+  color: #1f1f1f;
+  font-family: 'Google Sans', Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 13.5px;
+  line-height: 1.4;
+  user-select: none;
+  transition: left 0.18s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s ease, background 0.2s ease;
+  pointer-events: auto;
+}
+
+/* 深色模式适配 (Gemini Dark Theme) */
+@media (prefers-color-scheme: dark) {
+  .nlm-gemini-title-bar {
+    background: rgba(30, 31, 35, 0.82);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    color: #e3e3e3;
+  }
+}
+
+body.dark-theme .nlm-gemini-title-bar,
+[data-theme="dark"] .nlm-gemini-title-bar,
+html[theme="dark"] .nlm-gemini-title-bar {
+  background: rgba(30, 31, 35, 0.82);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  color: #e3e3e3;
+}
+
+.nlm-gemini-title-bar:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08), 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+/* 图标 */
+.nlm-gemini-title-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: #4285f4;
+}
+
+.nlm-gemini-title-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* 标题文本展示 */
+.nlm-gemini-title-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: background 0.15s ease;
+}
+
+.nlm-gemini-title-text:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-gemini-title-text:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+/* 按钮操作组 */
+.nlm-gemini-title-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.nlm-gemini-title-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.65;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.nlm-gemini-title-btn:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.nlm-gemini-title-btn:active {
+  transform: scale(0.92);
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-gemini-title-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.nlm-gemini-title-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+/* 归属笔记本专属胶囊标签 */
+.nlm-gemini-nb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 2px 6px;
+  margin-left: 4px;
+  border-radius: 12px;
+  background: rgba(26, 115, 232, 0.08);
+  border: 1px solid rgba(26, 115, 232, 0.22);
+  color: #1a73e8;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  user-select: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nlm-gemini-nb-badge:hover {
+  background: rgba(26, 115, 232, 0.16);
+  border-color: rgba(26, 115, 232, 0.38);
+  box-shadow: 0 1px 4px rgba(26, 115, 232, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-gemini-nb-badge {
+    background: rgba(168, 199, 250, 0.12);
+    border-color: rgba(168, 199, 250, 0.28);
+    color: #a8c7fa;
+  }
+  .nlm-gemini-nb-badge:hover {
+    background: rgba(168, 199, 250, 0.2);
+    border-color: rgba(168, 199, 250, 0.48);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+}
+
+body.dark-theme .nlm-gemini-nb-badge,
+[data-theme="dark"] .nlm-gemini-nb-badge,
+html[theme="dark"] .nlm-gemini-nb-badge {
+  background: rgba(168, 199, 250, 0.12);
+  border-color: rgba(168, 199, 250, 0.28);
+  color: #a8c7fa;
+}
+
+body.dark-theme .nlm-gemini-nb-badge:hover,
+[data-theme="dark"] .nlm-gemini-nb-badge:hover,
+html[theme="dark"] .nlm-gemini-nb-badge:hover {
+  background: rgba(168, 199, 250, 0.2);
+  border-color: rgba(168, 199, 250, 0.48);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.nlm-gemini-nb-badge-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.nlm-gemini-nb-badge-icon svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+.nlm-gemini-nb-badge-title {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.nlm-gemini-nb-badge-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  color: inherit;
+  opacity: 0.65;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  margin-left: 2px;
+}
+
+.nlm-gemini-nb-badge:hover .nlm-gemini-nb-badge-link {
+  opacity: 1;
+  transform: translate(1px, -1px);
+}
+
+.nlm-gemini-nb-badge-link svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+/* 隐藏状态 */
+.nlm-gemini-hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   原生质感重命名模态弹窗 (Native-like Rename Modal)
+   ========================================================================== */
+
+.nlm-gemini-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  animation: nlm-fade-in 0.15s ease-out;
+}
+
+.nlm-gemini-rename-box {
+  width: min(440px, 90vw);
+  padding: 24px;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+  color: #1f1f1f;
+  font-family: 'Google Sans', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+  animation: nlm-scale-in 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-gemini-rename-box {
+    background: #282a2f;
+    color: #e3e3e3;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+}
+
+body.dark-theme .nlm-gemini-rename-box,
+[data-theme="dark"] .nlm-gemini-rename-box {
+  background: #282a2f;
+  color: #e3e3e3;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.nlm-gemini-rename-title {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0 0 16px 0;
+}
+
+.nlm-gemini-rename-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  border: 1px solid #747775;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nlm-gemini-rename-input:focus {
+  border-color: #0b57d0;
+  box-shadow: 0 0 0 2px rgba(11, 87, 208, 0.2);
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-gemini-rename-input {
+    border-color: #8e918f;
+  }
+  .nlm-gemini-rename-input:focus {
+    border-color: #a8c7fa;
+    box-shadow: 0 0 0 2px rgba(168, 199, 250, 0.25);
+  }
+}
+
+.nlm-gemini-rename-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.nlm-gemini-btn {
+  padding: 8px 18px;
+  border-radius: 18px;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.nlm-gemini-btn-secondary {
+  background: transparent;
+  color: #0b57d0;
+}
+
+.nlm-gemini-btn-secondary:hover {
+  background: rgba(11, 87, 208, 0.08);
+}
+
+.nlm-gemini-btn-primary {
+  background: #0b57d0;
+  color: #ffffff;
+}
+
+.nlm-gemini-btn-primary:hover {
+  background: #0842a0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-gemini-btn-secondary {
+    color: #a8c7fa;
+  }
+  .nlm-gemini-btn-secondary:hover {
+    background: rgba(168, 199, 250, 0.1);
+  }
+  .nlm-gemini-btn-primary {
+    background: #a8c7fa;
+    color: #041e49;
+  }
+  .nlm-gemini-btn-primary:hover {
+    background: #d3e3fd;
+  }
+}
+
+/* 轻量悬浮 Toast */
+.nlm-gemini-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10000;
+  padding: 10px 20px;
+  border-radius: 24px;
+  background: rgba(31, 31, 31, 0.92);
+  color: #ffffff;
+  font-family: 'Google Sans', Roboto, sans-serif;
+  font-size: 13.5px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  animation: nlm-toast-in 0.2s ease-out;
+  pointer-events: none;
+}
+
+@keyframes nlm-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes nlm-scale-in {
+  from { transform: scale(0.94); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes nlm-toast-in {
+  from { transform: translate(-50%, 12px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}

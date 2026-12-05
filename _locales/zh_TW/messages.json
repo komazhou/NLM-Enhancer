@@ -435,6 +435,27 @@
   "modalFormatAnkiDesc": {
     "message": "專業記憶算法優化"
   },
+  "modalFormatObsidianName": {
+    "message": "Obsidian 筆記"
+  },
+  "modalFormatObsidianDesc": {
+    "message": "結構化 Markdown，含 Frontmatter 屬性與 Callout 標註"
+  },
+  "modalFormatCanvasName": {
+    "message": "Obsidian Canvas 畫布"
+  },
+  "modalFormatCanvasDesc": {
+    "message": "生成可視化的 .canvas 思維導圖"
+  },
+  "btnExportObsidian": {
+    "message": "Obsidian"
+  },
+  "btnExportCanvas": {
+    "message": "Canvas 畫布"
+  },
+  "toastCanvasExportSuccess": {
+    "message": "已生成 Obsidian Canvas 畫布檔案"
+  },
   "modalRecommendedTip": {
     "message": "配合推薦模板效果更佳"
   },
@@ -534,37 +555,37 @@
     }
   },
   "updateFeature1": {
-    "message": "對話健康度監控與用量指示條"
+    "message": "Gemini 與 NotebookLM 雙向筆記本連動"
   },
   "updateFeature1Desc": {
-    "message": "輸入框底部對稱佈局健康度與用量監控，支援智慧多級防擠壓摺疊；一鍵回溯全量載入並存入來源，支援安全本機備份。"
+    "message": "Gemini 頂部直觀展示當前對話綁定的筆記本並支援一鍵跳轉；移動對話彈窗新增即時搜尋過濾。"
   },
   "updateFeature2": {
-    "message": "長回答提問吸頂與平滑定位"
+    "message": "NotebookLM 來源卡片直達跳轉"
   },
   "updateFeature2Desc": {
-    "message": "長篇深度回答向上捲動時，提問內容自動吸頂懸浮在視窗正頂部；點擊即可平滑飛躍回溯該輪問答卡片。"
+    "message": "側邊欄 Gemini 對話來源卡片追加直達按鈕，無需展開抽屜即可一鍵在新分頁中打開對話。"
   },
   "updateFeature3": {
-    "message": "Mermaid 預覽互動與原位編輯重磅最佳化"
+    "message": "雙端底層原生 RPC 架構升級"
   },
   "updateFeature3Desc": {
-    "message": "支援專利級 SVG 純白黑線與 Visio 風格渲染、連按兩下圖上文字即可原地直接編輯（無需手寫程式碼）、像素級自動邊緣裁剪與 2x/4x 高清匯出。"
+    "message": "依託 Google 原生 batchexecute RPC 體系，實現毫秒級純背景靜默同步與純粹功能互動體驗。"
   },
   "updateFeature4": {
-    "message": "來源重新命名、多標籤與去重清理"
+    "message": ""
   },
   "updateFeature4Desc": {
-    "message": "支援多重彩色標籤並存與清單純名還原；提供前後綴/取代/序號命名模式與相似度深度掃描，一鍵告別重複知識來源。"
+    "message": ""
   },
   "updateFeature5": {
-    "message": "輸入草稿保護與快捷鍵自訂"
+    "message": ""
   },
   "updateFeature5Desc": {
-    "message": "輸入框內容自動定時暫存、重新整理後自動恢復；支援 Ctrl+Enter 傳送（Enter 換行）與 AI 生成中上捲防強制拉底。"
+    "message": ""
   },
   "updateBtn": {
-    "message": "好的"
+    "message": "知道了"
   },
   "wmOptTitle": {
     "message": "參數配置"
@@ -698,7 +719,7 @@
     "message": "來源管理"
   },
   "featureBatchDeleteDesc": {
-    "message": "在側邊欄源資料面板中添加來源管理入口，支持批量刪除、搜尋、智能去重、批量重命名、匯出清單和同步 Drive。"
+    "message": "在側邊欄源資料面板中添加來源管理入口，支持批量刪除、搜尋過濾、重複文件查找、批量重命名、匯出清單和同步 Drive。"
   },
   "batchDeleteBtnText": {
     "message": "來源整理"
@@ -1153,5 +1174,50 @@
         "content": "$1"
       }
     }
+  },
+  "geminiSearchNotebooksPlaceholder": {
+    "message": "搜尋筆記本..."
+  },
+  "geminiNoMatchingNotebooks": {
+    "message": "找不到相符的筆記本"
+  },
+  "geminiOpenSourceChat": {
+    "message": "在 Gemini 中打開對話"
+  },
+  "geminiOpenExternalLink": {
+    "message": "在新分頁中打開原始連結"
+  },
+  "sectionGeminiFeatures": {
+    "message": "✨ Gemini 增強 (gemini.google.com)"
+  },
+  "featureGeminiMaster": {
+    "message": "啟用 Gemini 增強"
+  },
+  "featureGeminiMasterDesc": {
+    "message": "開啟或關閉在 gemini.google.com 上的所有增強功能"
+  },
+  "featureGeminiTitleBar": {
+    "message": "固定會話標題"
+  },
+  "featureGeminiTitleBarDesc": {
+    "message": "頂部固定顯示對話標題並支援原生雲端重新命名"
+  },
+  "featureGeminiNotebookSearch": {
+    "message": "筆記本選擇器搜尋"
+  },
+  "featureGeminiNotebookSearchDesc": {
+    "message": "移動對話至筆記本視窗中提供快速搜尋與過濾"
+  },
+  "featureGeminiQuoteReply": {
+    "message": "選中文本引用回覆"
+  },
+  "featureGeminiQuoteReplyDesc": {
+    "message": "選中文本彈出懸浮工具列，快捷引用或複製"
+  },
+  "tabNotebookLM": {
+    "message": "NotebookLM"
+  },
+  "tabGemini": {
+    "message": "Gemini"
   }
 }

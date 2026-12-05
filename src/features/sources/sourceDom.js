@@ -589,9 +589,47 @@ NLM.SourceDOM = (() => {
     return 'text';
   }
 
+  async function tryRpcBatchDelete(titles, onProgress) {
+    const currentMatch = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+    const currentNotebookId = currentMatch ? currentMatch[1] : null;
+    if (!currentNotebookId || !NLM.Rpc?.deleteSources) return false;
+
+    try {
+      if (onProgress) onProgress(1, titles.length, '正在获取来源数据...');
+      const allSources = await NLM.Rpc.getNotebookSources(currentNotebookId);
+      if (!allSources || allSources.length === 0) return false;
+
+      const matchedIds = allSources.filter(s => {
+        const sTitle = (s.title || '').trim();
+        return titles.some(t => {
+          const cleanT = t.trim();
+          return sTitle === cleanT || 
+                 (cleanT.endsWith('...') && sTitle.startsWith(cleanT.slice(0, -3))) ||
+                 (sTitle.endsWith('...') && cleanT.startsWith(sTitle.slice(0, -3)));
+        });
+      }).map(s => s.id);
+
+      if (matchedIds.length === 0) return false;
+
+      if (onProgress) onProgress(matchedIds.length, titles.length, `正在删除 ${matchedIds.length} 个来源...`);
+      await NLM.Rpc.deleteSources(matchedIds, currentNotebookId);
+      console.log(LOG, `✓ 删除完成，成功删除 ${matchedIds.length} 个来源`);
+      if (onProgress) onProgress(titles.length, titles.length, '删除完成');
+      await new Promise(r => setTimeout(r, 500));
+      return true;
+    } catch (rpcErr) {
+      console.warn(LOG, 'RPC 批量删除受阻，优雅回退至 DOM 模拟:', rpcErr);
+      return false;
+    }
+  }
+
   async function executeBatchDeleteSequence(panel, titles, onProgress) {
     const total = titles.length;
     console.log(LOG, '开始执行批量删除序列...');
+
+    // 优先尝试官方私有 RPC 瞬时静默删除通道 (tGMBJ)
+    const rpcSuccess = await tryRpcBatchDelete(titles, onProgress);
+    if (rpcSuccess) return;
 
     const scrollContainer = findScrollContainer(panel);
     let current = 0;

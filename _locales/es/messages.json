@@ -417,6 +417,27 @@
   "modalFormatAnkiDesc": {
     "message": "Optimizado para aprendizaje SRS"
   },
+  "modalFormatObsidianName": {
+    "message": "Notas de Obsidian"
+  },
+  "modalFormatObsidianDesc": {
+    "message": "Markdown estructurado con Frontmatter y bloques Callout"
+  },
+  "modalFormatCanvasName": {
+    "message": "Lienzo de Obsidian Canvas"
+  },
+  "modalFormatCanvasDesc": {
+    "message": "Genera un lienzo de mapa mental visual (archivo .canvas)"
+  },
+  "btnExportObsidian": {
+    "message": "Obsidian"
+  },
+  "btnExportCanvas": {
+    "message": "Lienzo Canvas"
+  },
+  "toastCanvasExportSuccess": {
+    "message": "Archivo de Obsidian Canvas generado con éxito"
+  },
   "modalRecommendedTip": {
     "message": "Mejor con la plantilla recomendada"
   },
@@ -508,7 +529,7 @@
     "message": "Abrir"
   },
   "updateTitle": {
-    "message": "🚀 NLM Enhancer Actualización de nueva versión (v[VERSION])",
+    "message": "🚀 NLM Enhancer Actualizado (v[VERSION])",
     "placeholders": {
       "VERSION": {
         "content": "$1"
@@ -516,34 +537,34 @@
     }
   },
   "updateFeature1": {
-    "message": "Salud de Conversación y Barra de Uso AI"
+    "message": "Vinculación bidireccional Gemini y NotebookLM"
   },
   "updateFeature1Desc": {
-    "message": "Diseño simétrico debajo del campo de entrada con reducción anticolisión adaptable; carga completa del historial, guardado en fuentes y copia de seguridad local segura."
+    "message": "Muestra el cuaderno vinculado en la cabecera de Gemini con acceso directo y búsqueda en tiempo real al mover chats."
   },
   "updateFeature2": {
-    "message": "Fijación de Pregunta y Salto Suave"
+    "message": "Acceso directo a fuentes en NotebookLM"
   },
   "updateFeature2Desc": {
-    "message": "Al desplazarse por respuestas largas, las preguntas se fijan automáticamente en la parte superior de la vista. Haz clic para regresar suavemente a la tarjeta de preguntas y respuestas."
+    "message": "Botón en las tarjetas de fuentes de Gemini en la barra lateral para abrir directamente en una nueva pestaña."
   },
   "updateFeature3": {
-    "message": "Vista Previa de Mermaid y Edición en el Lugar"
+    "message": "Actualización de arquitectura RPC nativa"
   },
   "updateFeature3Desc": {
-    "message": "Líneas en blanco y negro estándar de patentes y renderizado estilo Visio, doble clic en el texto para editar directamente (sin código), recorte automático y exportación HD."
+    "message": "Sincronización silenciosa en milisegundos y experiencia de usuario fluida con Google RPC nativo."
   },
   "updateFeature4": {
-    "message": "Renombrado de Fuentes, Multietiquetas y Limpieza de Duplicados"
+    "message": ""
   },
   "updateFeature4Desc": {
-    "message": "Gestión multietiqueta con nombres limpios; modos de prefijo/sufijo/reemplazo/numeración y escaneo profundo de similitud para eliminar fuentes duplicadas."
+    "message": ""
   },
   "updateFeature5": {
-    "message": "Protección de Borradores y Atajos Personalizados"
+    "message": ""
   },
   "updateFeature5Desc": {
-    "message": "Guardado automático de borradores de entrada y restauración al recargar; soporte para Ctrl+Enter para enviar y prevención de desplazamiento forzado durante la generación de AI."
+    "message": ""
   },
   "updateBtn": {
     "message": "Entendido"
@@ -1085,5 +1106,38 @@
   },
   "promptVaultAutocompleteFooter": {
     "message": "↑↓ Navegar, Enter/Tab Seleccionar, Esc Cancelar"
+  },
+  "sectionGeminiFeatures": {
+    "message": "✨ Mejoras de Gemini (gemini.google.com)"
+  },
+  "featureGeminiMaster": {
+    "message": "Habilitar mejoras de Gemini"
+  },
+  "featureGeminiMasterDesc": {
+    "message": "Activar o desactivar todas las funciones en gemini.google.com"
+  },
+  "featureGeminiTitleBar": {
+    "message": "Barra de título fija"
+  },
+  "featureGeminiTitleBarDesc": {
+    "message": "Fijar título del chat arriba con soporte de cambio de nombre en la nube"
+  },
+  "featureGeminiNotebookSearch": {
+    "message": "Búsqueda de selector de libreta"
+  },
+  "featureGeminiNotebookSearchDesc": {
+    "message": "Búsqueda y filtrado rápido al mover chats a libretas"
+  },
+  "featureGeminiQuoteReply": {
+    "message": "Citar texto seleccionado"
+  },
+  "featureGeminiQuoteReplyDesc": {
+    "message": "Barra flotante al seleccionar texto para citar o copiar rápidamente"
+  },
+  "tabNotebookLM": {
+    "message": "NotebookLM"
+  },
+  "tabGemini": {
+    "message": "Gemini"
   }
 }

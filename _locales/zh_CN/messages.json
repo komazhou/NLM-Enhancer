@@ -435,6 +435,27 @@
   "modalFormatAnkiDesc": {
     "message": "专业记忆算法优化"
   },
+  "modalFormatObsidianName": {
+    "message": "Obsidian 笔记"
+  },
+  "modalFormatObsidianDesc": {
+    "message": "结构化 Markdown，含 Frontmatter 属性与 Callout 标注"
+  },
+  "modalFormatCanvasName": {
+    "message": "Obsidian Canvas 画布"
+  },
+  "modalFormatCanvasDesc": {
+    "message": "生成可视化的 .canvas 思维导图"
+  },
+  "btnExportObsidian": {
+    "message": "Obsidian"
+  },
+  "btnExportCanvas": {
+    "message": "Canvas 画布"
+  },
+  "toastCanvasExportSuccess": {
+    "message": "已生成 Obsidian Canvas 画布文件"
+  },
   "modalRecommendedTip": {
     "message": "配合推荐模板效果更佳"
   },
@@ -517,19 +538,19 @@
     "message": "⚠ 自动获取失败，请点击下方选择本地视频"
   },
   "sectionTools": {
-    "message": "🎬 去水印"
+    "message": "📊 图表工作室"
   },
-  "toolLocalRemoval": {
-    "message": "视频去水印"
+  "toolMermaidStudio": {
+    "message": "Mermaid 图表工作台"
   },
-  "toolLocalRemovalDesc": {
-    "message": "视频去广告，其他待完善"
+  "toolMermaidStudioDesc": {
+    "message": "全屏独立画板：架构图/时序图/流程图可视化微调、预设模板库与 2x 矢量高清导出"
   },
-  "btnOpen": {
-    "message": "本地去水印"
+  "btnOpenMermaidStudio": {
+    "message": "打开工作台"
   },
   "updateTitle": {
-    "message": "🚀 NLM Enhancer 新版本升级 (v[VERSION])",
+    "message": "版本更新 (v[VERSION])",
     "placeholders": {
       "VERSION": {
         "content": "$1"
@@ -537,37 +558,37 @@
     }
   },
   "updateFeature1": {
-    "message": "对话健康度监控与用量指示条"
+    "message": "Gemini 与 NotebookLM 双向笔记本联动"
   },
   "updateFeature1Desc": {
-    "message": "输入框底部对称布局健康度与用量监控，支持智能多级防挤压折叠；一键回溯全量加载并存入来源，支持安全本地备份。"
+    "message": "Gemini 顶部直观展示当前对话绑定的笔记本并支持一键跳转；移动对话弹窗新增即时搜索过滤。"
   },
   "updateFeature2": {
-    "message": "长回答提问吸顶与平滑定位"
+    "message": "NotebookLM 来源卡片直达跳转"
   },
   "updateFeature2Desc": {
-    "message": "长篇深度回答向上滚动时，提问内容自动吸顶悬浮在视窗正顶部；点击即可平滑飞跃回溯该轮问答卡片。"
+    "message": "侧边栏 Gemini 对话来源卡片追加直达按钮，无需展开抽屉即可一键在新标签页中打开对话。"
   },
   "updateFeature3": {
-    "message": "Mermaid 预览交互与原位编辑重磅优化"
+    "message": "双端底层原生 RPC 架构升级"
   },
   "updateFeature3Desc": {
-    "message": "支持专利级 SVG 纯白黑线与 Visio 风格渲染、双击图上文字即可原地直接编辑（无需手写代码）、像素级自动边缘裁剪与 2x/4x 高清导出。"
+    "message": "依托 Google 原生 batchexecute RPC 体系，实现毫秒级纯后台静默同步与纯粹功能交互体验。"
   },
   "updateFeature4": {
-    "message": "来源重命名、多标签与去重清理"
+    "message": ""
   },
   "updateFeature4Desc": {
-    "message": "支持多重彩色标签并存与列表纯名还原；提供前后缀/替换/序号命名模式与相似度深度扫描，一键告别重复知识来源。"
+    "message": ""
   },
   "updateFeature5": {
-    "message": "输入草稿保护与快捷键自定义"
+    "message": ""
   },
   "updateFeature5Desc": {
-    "message": "输入框内容自动定时暂存、刷新后自动恢复；支持 Ctrl+Enter 发送（Enter 换行）与 AI 生成中上滚防强制拉底。"
+    "message": ""
   },
   "updateBtn": {
-    "message": "好的"
+    "message": "知道了"
   },
   "wmOptTitle": {
     "message": "参数配置"
@@ -701,7 +722,7 @@
     "message": "来源管理"
   },
   "featureBatchDeleteDesc": {
-    "message": "在侧边栏源资料面板中添加来源管理入口，支持批量删除、搜索、智能去重、批量重命名、导出清单和同步 Drive。"
+    "message": "在侧边栏源资料面板中添加来源管理入口，支持批量删除、搜索过滤、重复文件查找、批量重命名、导出清单和同步 Drive。"
   },
   "batchDeleteBtnText": {
     "message": "来源整理"
@@ -852,16 +873,16 @@
     "message": "快速扫描 (推荐)"
   },
   "dupScanFastDesc": {
-    "message": "基于智能标题相似度算法，无需发起 API 请求。能精确捕捉 95% 以上的重复及多版本文件（速度极快）。"
+    "message": "比对标题相似度查找重复或多版本文件，直接在本地计算，无需额外网络请求。"
   },
   "dupScanDeepMode": {
-    "message": "深度扫描"
+    "message": "全文内容比对"
   },
   "dupScanDeepDesc": {
-    "message": "同时比对源文件正文内容。由于 Google API 协议动态变化，该功能暂未开放。"
+    "message": "同时比对源文件正文内容。该功能暂未开放。"
   },
   "dupScanDeepDisabledTip": {
-    "message": "由于 Google API 协议复杂，深度扫描暂不可用"
+    "message": "暂未开放"
   },
   "dupScanThresholdLabel": {
     "message": "标题相似度阈值"
@@ -1249,5 +1270,89 @@
         "content": "$1"
       }
     }
+  },
+  "btnSaveChatAsSource": {
+    "message": "保存为来源"
+  },
+  "btnSaveAnswerAsSource": {
+    "message": "存为来源"
+  },
+  "btnSaveAnswerAsSourceDesc": {
+    "message": "将此问答对沉淀为当前笔记本新来源"
+  },
+  "btnSaveFullChatAsSource": {
+    "message": "整场对话存为来源"
+  },
+  "savingChatAsSource": {
+    "message": "正在将对话沉淀为新来源..."
+  },
+  "saveChatSuccess": {
+    "message": "✓ 已成功沉淀为来源！"
+  },
+  "saveChatFailed": {
+    "message": "❌ 沉淀为来源失败，请重试"
+  },
+  "notebookSwitcherTitle": {
+    "message": "快速切换笔记本"
+  },
+  "notebookSwitcherSearchPlaceholder": {
+    "message": "搜索笔记本... (按 ↑↓ 选择，Enter 打开，Esc 退出)"
+  },
+  "notebookSwitcherCreate": {
+    "message": "新建"
+  },
+  "notebookSwitcherHome": {
+    "message": "主页"
+  },
+  "notebookSwitcherCurrent": {
+    "message": "当前"
+  },
+  "notebookSwitcherEmpty": {
+    "message": "未找到匹配的笔记本"
+  },
+  "geminiSearchNotebooksPlaceholder": {
+    "message": "搜索笔记本..."
+  },
+  "geminiNoMatchingNotebooks": {
+    "message": "未找到匹配的笔记本"
+  },
+  "geminiOpenSourceChat": {
+    "message": "在 Gemini 中打开对话"
+  },
+  "geminiOpenExternalLink": {
+    "message": "在新标签页中打开原始链接"
+  },
+  "sectionGeminiFeatures": {
+    "message": "✨ Gemini 增强 (gemini.google.com)"
+  },
+  "featureGeminiMaster": {
+    "message": "启用 Gemini 增强"
+  },
+  "featureGeminiMasterDesc": {
+    "message": "开启或关闭在 gemini.google.com 上的所有增强功能"
+  },
+  "featureGeminiTitleBar": {
+    "message": "固定会话标题"
+  },
+  "featureGeminiTitleBarDesc": {
+    "message": "顶部固定显示对话标题并支持原生云端重命名"
+  },
+  "featureGeminiNotebookSearch": {
+    "message": "笔记本选择器搜索"
+  },
+  "featureGeminiNotebookSearchDesc": {
+    "message": "移动对话至笔记本弹窗中提供快速搜索与过滤"
+  },
+  "featureGeminiQuoteReply": {
+    "message": "选中文本引用回复"
+  },
+  "featureGeminiQuoteReplyDesc": {
+    "message": "选中文本弹出悬浮工具栏，快捷引用或复制"
+  },
+  "tabNotebookLM": {
+    "message": "NotebookLM"
+  },
+  "tabGemini": {
+    "message": "Gemini"
   }
 }

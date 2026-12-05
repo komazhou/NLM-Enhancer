@@ -81,7 +81,7 @@ NLM.UsageTracker = (() => {
     barContainer = document.createElement('div');
     barContainer.className = 'nlm-usage-bar-container';
     barContainer.innerHTML = `
-      <div class="nlm-usage-capsule" role="button" tabindex="0" title="点击查看 Gemini Notebook 官方完整用量和限额">
+      <div class="nlm-usage-capsule" role="button" tabindex="0" title="点击查看账号用量和限额">
         <div class="nlm-usage-pill-icon">⚡</div>
         <span class="nlm-usage-label">日</span>
         <span class="nlm-usage-value">--%</span>
@@ -171,7 +171,7 @@ NLM.UsageTracker = (() => {
     // 3. 更新悬停详细浮标提示
     const capsuleEl = barContainer.querySelector('.nlm-usage-capsule');
     if (capsuleEl) {
-      capsuleEl.title = `Gemini Notebook 官方用量监控\n• 日用量: ${cur}% (${resetEl?.textContent || '每日重置'})\n• 周用量: ${weekly}% (${weeklyResetEl?.textContent || '每周重置'})\n点击打开官方完整限额面板`;
+      capsuleEl.title = `账号用量监控\n• 日用量: ${cur}% (${resetEl?.textContent || '每日重置'})\n• 周用量: ${weekly}% (${weeklyResetEl?.textContent || '每周重置'})\n点击打开用量与限额面板`;
     }
   }
 
@@ -214,7 +214,7 @@ NLM.UsageTracker = (() => {
         lastTrackerDisplay = 'none';
       }
     }
-    posTimer = requestAnimationFrame(updatePosition);
+    posTimer = setTimeout(updatePosition, 350);
   }
 
   /**
@@ -506,6 +506,7 @@ NLM.UsageTracker = (() => {
     await loadCachedData();
     createBarElement();
     updatePosition();
+    window.addEventListener('resize', updatePosition);
     setupObserver();
     isInitialized = true;
     console.log(LOG, '✅ 官方 AI 用量监控进度条已成功挂载 (高性能防死循环版本)');
@@ -517,7 +518,8 @@ NLM.UsageTracker = (() => {
   function destroy() {
     if (barContainer) barContainer.remove();
     barContainer = null;
-    if (posTimer) cancelAnimationFrame(posTimer);
+    if (posTimer) clearTimeout(posTimer);
+    window.removeEventListener('resize', updatePosition);
     if (observerDebounce) clearTimeout(observerDebounce);
     if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
     if (dialogObserver) {

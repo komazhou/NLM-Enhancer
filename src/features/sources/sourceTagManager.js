@@ -26,6 +26,42 @@ NLM.SourceTagManager = (() => {
     { bg: 'rgba(13, 148, 136, 0.15)', text: '#2dd4bf', border: 'rgba(13, 148, 136, 0.45)', dot: '#0d9488' },
   ];
 
+  let lastInteractedSourceCard = null;
+  document.addEventListener('click', (e) => {
+    const card = e.target.closest('.source-item, mat-list-item, [class*="source-card"]');
+    if (card) {
+      lastInteractedSourceCard = card;
+    }
+  }, true);
+
+  /**
+   * 自动探测并校准 Google 原生重命名弹窗
+   * 当用户未刷新页面点击原生“重命名”菜单时，将云端新标题同步填充至输入框，杜绝显示旧名字
+   */
+  function syncNativeRenameDialog() {
+    const dialog = document.querySelector('div.dialog-container[role="dialog"], mat-dialog-container, .mat-mdc-dialog-container');
+    if (!dialog || dialog.dataset.nlmSynced === 'true') return;
+    if (dialog.closest('.nlm-merge-wizard-overlay') || dialog.closest('.nlm-tag-modal-overlay') || dialog.closest('.nlm-update-notice-overlay')) return;
+
+    const input = dialog.querySelector('input.title-input, input[formcontrolname="title"], input.mat-mdc-input-element, input');
+    if (!input || !lastInteractedSourceCard) return;
+
+    const realTitle = lastInteractedSourceCard.dataset.nlmRealTitle;
+    if (realTitle && input.value && input.value !== realTitle && realTitle.includes(input.value)) {
+      dialog.dataset.nlmSynced = 'true';
+      input.value = realTitle;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
+    const dialogObserver = new MutationObserver(() => {
+      syncNativeRenameDialog();
+    });
+    dialogObserver.observe(document.documentElement, { childList: true, subtree: true });
+  }
+
   function getTagColor(tagName, optionalIndex) {
     if (!tagName) return HIGH_CONTRAST_PALETTE[0];
 
@@ -131,8 +167,98 @@ NLM.SourceTagManager = (() => {
     return stats;
   }
 
+  /**
+   * 将 DOM 中可能被省略号截断的标题，精准映射回 RPC 全量来源中的完整真实标题与元数据
+   */
+  function findMatchedRpcSource(rpcSources, title) {
+    if (!Array.isArray(rpcSources) || !title) return null;
+    const raw = title.trim();
+    const ct = raw.toLowerCase();
+
+    // 1. 严格全等匹配
+    let matched = rpcSources.find(s => (s.title || '').trim().toLowerCase() === ct);
+    if (matched) return matched;
+
+    // 2. 剥离末尾各类省略号 (..., … 等)
+    const cleanPrefix = ct.replace(/(\.{2,}|…|\.\.\.)$/, '').trim();
+    if (cleanPrefix.length >= 3) {
+      matched = rpcSources.find(s => {
+        const st = (s.title || '').trim().toLowerCase();
+        return st.startsWith(cleanPrefix);
+      });
+      if (matched) return matched;
+    }
+
+    // 3. 剥离原有标签后的纯正文前缀匹配
+    const baseTitle = stripAllTagsFromTitle(raw).replace(/(\.{2,}|…|\.\.\.)$/, '').trim().toLowerCase();
+    if (baseTitle.length >= 3) {
+      matched = rpcSources.find(s => {
+        const stBase = stripAllTagsFromTitle(s.title || '').trim().toLowerCase();
+        return stBase.startsWith(baseTitle) || stBase.includes(baseTitle);
+      });
+      if (matched) return matched;
+    }
+
+    return null;
+  }
+
+  /**
+   * 同步更新 DOM 中的卡片标题与视觉属性 (0ms 本地即时响应)
+   */
+  function updateDomCardTitle(panel, originalTitle, newTitle) {
+    const targetItem = NLM.SourceDOM.findItemByTitle(panel, originalTitle) ||
+                       NLM.SourceDOM.findItemByTitleGlobally(originalTitle);
+    if (!targetItem) return;
+
+    targetItem.dataset.nlmRealTitle = newTitle;
+    delete targetItem.dataset.nlmRenderedTags;
+
+    const titleEl = targetItem.querySelector('.source-title, .gemini-chat-group-title, [class*="source-title"], [class*="group-title"]');
+    if (titleEl) {
+      titleEl.textContent = newTitle;
+      titleEl.title = newTitle;
+      titleEl.setAttribute('aria-label', newTitle);
+    }
+
+    const stretchedBtn = targetItem.querySelector('.source-stretched-button[aria-label]');
+    if (stretchedBtn) {
+      stretchedBtn.setAttribute('aria-label', newTitle);
+    }
+  }
+
   async function renameSource(panel, originalTitle, newTitle) {
     if (originalTitle === newTitle) return true;
+
+    // 优先尝试原生 RPC (b7Wfje): 静默、秒级、无界面闪烁
+    const match = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+    const notebookId = match ? match[1] : null;
+
+    if (notebookId && NLM.Rpc?.renameSource && NLM.Rpc?.getNotebookSources) {
+      try {
+        const allRpcSources = await NLM.Rpc.getNotebookSources(notebookId);
+        const target = findMatchedRpcSource(allRpcSources, originalTitle);
+
+        if (target && target.id) {
+          // 若原标题被省略号截断，基于全真名重构真实 newTitle，杜绝文件名永久损坏！
+          let realNewTitle = newTitle;
+          if (newTitle.endsWith('...') || newTitle.endsWith('…')) {
+            const allTags = extractAllTagsFromTitle(newTitle);
+            const fullBase = stripAllTagsFromTitle(target.title);
+            const tagPrefix = allTags.length > 0 ? allTags.map(t => `[${t}]`).join('') + ' ' : '';
+            realNewTitle = `${tagPrefix}${fullBase}`;
+          }
+
+          const res = await NLM.Rpc.renameSource(notebookId, target.id, realNewTitle);
+          if (res === true || res?.success) {
+            const confirmedTitle = res?.title || realNewTitle;
+            updateDomCardTitle(panel, originalTitle, confirmedTitle);
+            return true;
+          }
+        }
+      } catch (rpcErr) {
+        console.warn(LOG, 'RPC 重命名异常，回退至 DOM 模拟模式:', rpcErr);
+      }
+    }
 
     const existingDialogs = document.querySelectorAll('div.dialog-container[role="dialog"], mat-dialog-container, .mat-mdc-dialog-container');
     for (const d of existingDialogs) {
@@ -360,17 +486,47 @@ NLM.SourceTagManager = (() => {
     return true;
   }
 
-  function showTagManagerModal(panel, preSelected) {
+  async function showTagManagerModal(panel, preSelected) {
     const targetPanel = panel || NLM.SourceDOM.findPanelContainer();
     let visibleSelected = preSelected;
     if (!visibleSelected || visibleSelected.length === 0) {
-      const allCards = NLM.SourceDOM.findSourceItems(targetPanel).filter(c => !c.classList.contains('nlm-source-hidden') && c.style.display !== 'none');
-      visibleSelected = allCards.map(c => ({ title: NLM.SourceDOM.extractSourceTitle(c) })).filter(s => s.title && s.title !== '未命名来源');
+      if (NLM.BatchDelete && typeof NLM.BatchDelete.getVisibleSelectedSources === 'function') {
+        const checked = NLM.BatchDelete.getVisibleSelectedSources(targetPanel);
+        if (checked && checked.length > 0) {
+          visibleSelected = checked;
+        }
+      }
+      if (!visibleSelected || visibleSelected.length === 0) {
+        const allCards = NLM.SourceDOM.findSourceItems(targetPanel).filter(c => !c.classList.contains('nlm-source-hidden') && c.style.display !== 'none');
+        visibleSelected = allCards.map(c => ({ title: NLM.SourceDOM.extractSourceTitle(c) })).filter(s => s.title && s.title !== '未命名来源');
+      }
     }
 
     if (visibleSelected.length === 0) {
       alert('未找到可操作的来源，请先添加源资料。');
       return;
+    }
+
+    // 预拉取 RPC 全量来源，将 DOM 中被省略号截断的标题恢复为完整真实全名
+    const match = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+    const notebookId = match ? match[1] : null;
+    let rpcSources = null;
+    if (notebookId && NLM.Rpc?.getNotebookSources) {
+      try {
+        rpcSources = await NLM.Rpc.getNotebookSources(notebookId);
+        if (Array.isArray(rpcSources) && rpcSources.length > 0) {
+          visibleSelected = visibleSelected.map(item => {
+            const matched = findMatchedRpcSource(rpcSources, item.title);
+            return {
+              ...item,
+              title: matched ? matched.title : item.title,
+              id: matched ? matched.id : null
+            };
+          });
+        }
+      } catch (e) {
+        console.warn(LOG, '预拉取 RPC 全量来源标题失败:', e);
+      }
     }
 
     const modal = document.createElement('div');
@@ -671,22 +827,67 @@ NLM.SourceTagManager = (() => {
       }
 
       closeModal();
-      await new Promise(r => setTimeout(r, 350));
+      await new Promise(r => setTimeout(r, 200));
+
+      const match = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+      const notebookId = match ? match[1] : null;
+
+      // 预取 RPC 全量来源映射表，避免在循环中重复请求网络
+      let rpcSources = null;
+      if (notebookId && NLM.Rpc?.renameSource && NLM.Rpc?.getNotebookSources) {
+        try {
+          rpcSources = await NLM.Rpc.getNotebookSources(notebookId);
+        } catch (e) {
+          console.warn(LOG, '预拉取 RPC 来源清单失败，将按需或回退 DOM 处理:', e);
+        }
+      }
 
       let successCount = 0;
       for (let i = 0; i < validTasks.length; i++) {
         const { oldTitle, newTitle } = validTasks[i];
         NLM.SourceDOM.showFloatingProgress(i + 1, validTasks.length, newTitle, 'direct');
-        
-        let ok = await renameSource(targetPanel, oldTitle, newTitle);
+
+        let ok = false;
+        // 尝试通过预取的 RPC 来源列表进行极速改名 (b7Wfje: 零弹窗、零闪烁)
+        if (notebookId && Array.isArray(rpcSources) && NLM.Rpc?.renameSource) {
+          const matchedSource = findMatchedRpcSource(rpcSources, oldTitle);
+
+          if (matchedSource && matchedSource.id) {
+            // 若原标题被省略号截断，基于全真名重构真实 newTitle，杜绝文件名永久损坏！
+            let realNewTitle = newTitle;
+            if (newTitle.endsWith('...') || newTitle.endsWith('…')) {
+              const allTags = extractAllTagsFromTitle(newTitle);
+              const fullBase = stripAllTagsFromTitle(matchedSource.title);
+              const tagPrefix = allTags.length > 0 ? allTags.map(t => `[${t}]`).join('') + ' ' : '';
+              realNewTitle = `${tagPrefix}${fullBase}`;
+            }
+
+            try {
+              const res = await NLM.Rpc.renameSource(notebookId, matchedSource.id, realNewTitle);
+              if (res === true || res?.success) {
+                ok = true;
+                const confirmedTitle = res?.title || realNewTitle;
+                updateDomCardTitle(targetPanel, oldTitle, confirmedTitle);
+                matchedSource.title = confirmedTitle;
+              }
+            } catch (err) {
+              console.warn(LOG, `RPC 改名 [${oldTitle}] 失败，尝试回退 DOM:`, err);
+            }
+          }
+        }
+
+        // 若 RPC 无法匹配或失败，优雅回退到原有的 DOM 模拟点击
         if (!ok) {
-          console.log(LOG, `第 ${i + 1} 项重命名首试未成功，启动二次重试: "${oldTitle}"`);
-          await new Promise(r => setTimeout(r, 400));
           ok = await renameSource(targetPanel, oldTitle, newTitle);
+          if (!ok) {
+            console.log(LOG, `第 ${i + 1} 项重命名首试未成功，启动二次重试: "${oldTitle}"`);
+            await new Promise(r => setTimeout(r, 300));
+            ok = await renameSource(targetPanel, oldTitle, newTitle);
+          }
         }
 
         if (ok) successCount++;
-        await new Promise(r => setTimeout(r, 300));
+        await new Promise(r => setTimeout(r, ok ? 50 : 200));
       }
 
       NLM.SourceDOM.hideFloatingProgress();
@@ -703,7 +904,8 @@ NLM.SourceTagManager = (() => {
       }
 
       if (NLM.DOM && typeof NLM.DOM.showToast === 'function') {
-        NLM.DOM.showToast(NLM.i18n.get('tagSuccessToast', [successCount.toString()]) || `✓ 成功更新了 ${successCount} 个来源的标签`);
+        const baseMsg = NLM.i18n.get('tagSuccessToast', [successCount.toString()]) || `✓ 成功更新了 ${successCount} 个来源`;
+        NLM.DOM.showToast(`${baseMsg}（已同步至 Google 云端）`, window.innerWidth / 2, 80, true);
       }
     };
   }

@@ -18,9 +18,49 @@ NLM.BatchDelete = (() => {
   let isInitialized = false;
 
   /**
-   * 触发 Google Drive 原生同步刷新
+   * 触发 Google Drive 原生同步刷新 (优先 RPC 静默同步，兜底 DOM 模拟点击)
    */
   async function batchSyncDriveSources(panel) {
+    const currentMatch = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+    const currentNotebookId = currentMatch ? currentMatch[1] : null;
+
+    if (currentNotebookId && NLM.Rpc?.syncDriveSources && NLM.Rpc?.getNotebookSources) {
+      try {
+        if (NLM.DOM?.showToast) {
+          NLM.DOM.showToast('正在检测 Google Drive 文档更新状态...', window.innerWidth / 2, 100, true);
+        }
+        const sources = await NLM.Rpc.getNotebookSources(currentNotebookId);
+        const driveSources = sources.filter(s => s.typeCode === 2 || s.typeCode === 4 || s.typeCode === 5 || s.typeCode === 6);
+        let targetIds = (driveSources.length > 0 ? driveSources : sources).map(s => s.id);
+
+        if (NLM.Rpc.checkDriveStaleness && targetIds.length > 0) {
+          const status = await NLM.Rpc.checkDriveStaleness(currentNotebookId, targetIds);
+          if (status.staleIds.length === 0 && status.freshIds.length > 0) {
+            const msg = `✓ 全部 ${status.freshIds.length} 个 Drive 文档均为最新，无需同步`;
+            if (NLM.DOM?.showToast) NLM.DOM.showToast(msg, window.innerWidth / 2, 100, true);
+            else alert(msg);
+            return;
+          }
+          if (status.staleIds.length > 0) {
+            targetIds = status.staleIds;
+            if (NLM.DOM?.showToast) {
+              NLM.DOM.showToast(`发现 ${targetIds.length} 个已更新 Drive 文档，正在精准同步...`, window.innerWidth / 2, 100, true);
+            }
+          }
+        }
+
+        const res = await NLM.Rpc.syncDriveSources(currentNotebookId, targetIds);
+        if (res && res.success) {
+          const msg = `✓ Google Drive 来源已成功同步刷新 (${res.count} 个)`;
+          if (NLM.DOM?.showToast) NLM.DOM.showToast(msg, window.innerWidth / 2, 100, true);
+          else alert(msg);
+          return;
+        }
+      } catch (err) {
+        console.warn(LOG, 'RPC Drive 同步失败，回退至 DOM 模拟:', err);
+      }
+    }
+
     const syncButtons = Array.from(panel.querySelectorAll('button')).filter(btn => {
       const tooltip = (btn.getAttribute('mattooltip') || btn.getAttribute('data-tooltip') || btn.getAttribute('aria-label') || '').toLowerCase();
       const icon = btn.querySelector('mat-icon, .google-symbols, .material-symbols-outlined, svg');
@@ -33,12 +73,12 @@ NLM.BatchDelete = (() => {
     });
 
     if (syncButtons.length === 0) {
-      alert(NLM.i18n.get('sourceOrganizerSyncNoDrive'));
+      alert(NLM.i18n.get('sourceOrganizerSyncNoDrive') || '未检测到可同步的 Google Drive 来源');
       return;
     }
 
     syncButtons.forEach(btn => NLM.SourceDOM.simulateClick(btn));
-    alert(NLM.i18n.get('sourceOrganizerSyncStarted'));
+    alert(NLM.i18n.get('sourceOrganizerSyncStarted') || '已触发 Google Drive 来源同步');
   }
 
   /**
@@ -145,406 +185,88 @@ NLM.BatchDelete = (() => {
   }
 
   /**
-   * 动态渲染多选批量删除/二次整理主弹窗
+   * 弹出来源管理与批量删除模态窗 (委派给独立视图组件 SourceDeleteModal)
    */
   function showDeleteSourcesModal(panel, sources) {
-    const existing = document.querySelector('.nlm-delete-sources-modal-overlay');
-    if (existing) existing.remove();
+    if (NLM.SourceDeleteModal?.show) {
+      NLM.SourceDeleteModal.show(panel, sources);
+    } else {
+      console.error(LOG, 'NLM.SourceDeleteModal 未就绪');
+    }
+  }
 
-    const overlay = document.createElement('div');
-    overlay.className = 'nlm-delete-sources-modal-overlay';
-    
-    let selectedSet = new Set(sources.map(s => s.title));
+  /**
+   * 批量导出当前笔记本全部来源正文 (RPC 优先，优雅降级清单导出)
+   */
+  async function exportAllSourcesFullText(panel) {
+    const currentMatch = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+    const notebookId = currentMatch ? currentMatch[1] : null;
 
-    const dynamicExts = new Set();
-    sources.forEach(s => {
-      const title = (s.title || '').trim().toLowerCase();
-      const extMatch = title.match(/\.([a-zA-Z0-9]+)$/);
-      if (extMatch && extMatch[1] !== 'pdf') {
-        dynamicExts.add(extMatch[1]);
-      }
-    });
+    if (!notebookId || !NLM.Rpc?.exportAllSources) {
+      exportSourceListToClipboard(panel);
+      return;
+    }
 
-    let filterOptionsHtml = `
-      <div class="nlm-filter-option active" data-type="all">${NLM.i18n.get('batchDeleteFilterAll')}</div>
-      <div class="nlm-filter-option" data-type="pdf">${NLM.i18n.get('batchDeleteFilterPDF')}</div>
-      <div class="nlm-filter-option" data-type="drive">${NLM.i18n.get('batchDeleteFilterDrive')}</div>
-      <div class="nlm-filter-option" data-type="link">${NLM.i18n.get('batchDeleteFilterLink')}</div>
-      <div class="nlm-filter-option" data-type="youtube">${NLM.i18n.get('batchDeleteFilterYoutube')}</div>
-    `;
+    const cleanTitle = NLM.ExportParser?.getCleanNotebookTitle ? NLM.ExportParser.getCleanNotebookTitle('笔记本') : 'NotebookLM';
+    if (NLM.DOM?.showToast) {
+      NLM.DOM.showToast('⌛ 正在打包拉取全部来源正文...', window.innerWidth / 2, 100, true);
+    }
 
-    dynamicExts.forEach(ext => {
-      filterOptionsHtml += `<div class="nlm-filter-option" data-type="ext-${ext}">${ext.toUpperCase()}</div>`;
-    });
-
-    overlay.innerHTML = `
-      <div class="nlm-delete-sources-modal">
-        <div class="nlm-delete-sources-modal-header">
-          <div class="nlm-delete-sources-modal-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="title-icon">
-              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-              <path d="M12 11v6"></path>
-              <path d="M9 14h6"></path>
-            </svg>
-            <span>${NLM.i18n.get('featureBatchDelete')}</span>
-          </div>
-          <button class="nlm-delete-sources-modal-close" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-          </button>
-        </div>
-        <div class="nlm-delete-sources-modal-body">
-          <div class="nlm-search-container">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="search" class="nlm-search-input" placeholder="${NLM.i18n.get('batchDeleteSearchPlaceholder')}">
-            <button class="nlm-filter-btn" type="button" title="${NLM.i18n.get('batchDeleteFilterTitle')}">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="filter-icon">
-                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
-              </svg>
-            </button>
-            <div class="nlm-filter-dropdown nlm-hidden">
-              ${filterOptionsHtml}
-            </div>
-          </div>
-          
-          <div class="nlm-organizer-actions-bar">
-            <button class="nlm-org-btn nlm-org-btn-dedup" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-              </svg>
-              <span>${NLM.i18n.get('sourceOrganizerDeduplicate')}</span>
-            </button>
-            <button class="nlm-org-btn nlm-org-btn-sync" type="button" style="display: none;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
-                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-              </svg>
-              <span>${NLM.i18n.get('sourceOrganizerSync')}</span>
-            </button>
-            <button class="nlm-org-btn nlm-org-btn-rename" type="button" style="display: none;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
-                <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-              </svg>
-              <span>${NLM.i18n.get('sourceOrganizerRename')}</span>
-            </button>
-            <button class="nlm-org-btn nlm-org-btn-export" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
-                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/>
-              </svg>
-              <span>${NLM.i18n.get('sourceOrganizerExport')}</span>
-            </button>
-            <button class="nlm-org-btn nlm-org-btn-merge" type="button" style="display: none;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
-                <path d="M8 6L12 2L16 6"/>
-                <path d="M12 2V8"/>
-                <path d="M4 14C4 14 4 10 8 10"/>
-                <path d="M20 14C20 14 20 10 16 10"/>
-                <path d="M8 10H16"/>
-                <path d="M4 14V20C4 21 5 22 6 22H18C19 22 20 21 20 20V14"/>
-              </svg>
-              <span>${NLM.i18n.get('sourceOrganizerMerge')}</span>
-            </button>
-          </div>
-
-          <div class="nlm-select-all-container">
-            <input type="checkbox" id="nlm-select-all-sources" class="nlm-modal-checkbox nlm-select-all-cb" checked>
-            <label for="nlm-select-all-sources" class="nlm-select-all-label">${NLM.i18n.get('batchDeleteSelectedCount', [sources.length.toString(), sources.length.toString()])}</label>
-          </div>
-          <div class="nlm-sources-list">
-            ${sources.map((s, idx) => {
-              const isImg = s.icon.startsWith('http');
-              const iconHtml = isImg 
-                ? `<img class="source-item-img-icon" src="${s.icon}" alt="">`
-                : `<span class="google-symbols source-item-icon">${s.icon}</span>`;
-              return `
-                <div class="nlm-source-list-item" data-title="${s.title.replace(/"/g, '&quot;')}">
-                  <input type="checkbox" id="nlm-src-cb-${idx}" class="nlm-modal-checkbox nlm-item-cb" checked>
-                  <label for="nlm-src-cb-${idx}" class="nlm-source-item-label">
-                    ${iconHtml}
-                    <div class="source-item-info">
-                      <span class="source-item-title" title="${s.title.replace(/"/g, '&quot;')}">${s.title}</span>
-                    </div>
-                  </label>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-        <div class="nlm-delete-sources-modal-footer">
-          <button class="nlm-btn-destructive nlm-confirm-delete-btn" type="button">
-            ${NLM.i18n.get('batchDeleteConfirmBtn', [sources.length.toString()])}
-          </button>
-        </div>
-      </div>
-    `;
-
-    document.body.appendChild(overlay);
-
-    const closeBtn = overlay.querySelector('.nlm-delete-sources-modal-close');
-    const searchInput = overlay.querySelector('.nlm-search-input');
-    const selectAllCb = overlay.querySelector('.nlm-select-all-cb');
-    const selectAllLabel = overlay.querySelector('.nlm-select-all-label');
-    const listItems = Array.from(overlay.querySelectorAll('.nlm-source-list-item'));
-    const confirmDeleteBtn = overlay.querySelector('.nlm-confirm-delete-btn');
-
-    const filterBtn = overlay.querySelector('.nlm-filter-btn');
-    const filterDropdown = overlay.querySelector('.nlm-filter-dropdown');
-    const filterOptions = Array.from(overlay.querySelectorAll('.nlm-filter-option'));
-    let activeFilterType = 'all';
-
-    const dedupBtn = overlay.querySelector('.nlm-org-btn-dedup');
-    const syncBtn = overlay.querySelector('.nlm-org-btn-sync');
-    const exportBtn = overlay.querySelector('.nlm-org-btn-export');
-    const mergeBtn = overlay.querySelector('.nlm-org-btn-merge');
-
-    const closeModal = () => overlay.remove();
-    closeBtn.onclick = closeModal;
-    overlay.onclick = (e) => { if (e.target === overlay) closeModal(); };
-
-    // 智能去重
-    let dupScanContainer = null;
-    dedupBtn.onclick = () => {
-      const mainBody = overlay.querySelector('.nlm-delete-sources-modal-body');
-      const mainFooter = overlay.querySelector('.nlm-delete-sources-modal-footer');
-      mainBody.style.display = 'none';
-      mainFooter.style.display = 'none';
-
-      if (dupScanContainer) dupScanContainer.remove();
-      dupScanContainer = document.createElement('div');
-      dupScanContainer.className = 'nlm-dup-scan-container';
-      dupScanContainer.style.cssText = `
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-        min-height: 0;
-        padding: 20px 24px;
-        box-sizing: border-box;
-      `;
-
-      overlay.querySelector('.nlm-delete-sources-modal').appendChild(dupScanContainer);
-
-      const threshold = 0.90;
-      const groups = NLM.SourceDeduplicator.computeDuplicateGroups(sources, threshold);
-
-      NLM.SourceDeduplicator.renderDupResultsView(dupScanContainer, groups, sources, mainBody, mainFooter, {
-        onBack: (updatedGroups) => {
-          selectedSet.clear();
-          listItems.forEach(item => {
-            const cb = item.querySelector('.nlm-item-cb');
-            if (cb) cb.checked = false;
-          });
-
-          updatedGroups.forEach(g => {
-            g.items.forEach(it => {
-              if (it.action === 'remove') {
-                const title = it.source.title;
-                const cb = overlay.querySelector(`#nlm-src-cb-${it.originalIndex}`);
-                selectedSet.add(title);
-                if (cb) cb.checked = true;
-              }
-            });
-          });
-          updateSelectAllState();
-        },
-        onClean: async (titlesToDelete) => {
-          closeModal();
-          try {
-            await NLM.SourceDOM.executeBatchDeleteSequence(panel, titlesToDelete, (current, total, title) => {
-              NLM.SourceDOM.showFloatingProgress(current, total, title);
-            });
-          } catch (err) {
-            console.error(LOG, '清理重复文件出错:', err);
-            alert('部分删除失败，请刷新网页重试。');
-          } finally {
-            NLM.SourceDOM.hideFloatingProgress();
-          }
-        }
-      });
-    };
-
-    // 同步 Drive
-    syncBtn.onclick = async () => {
-      await batchSyncDriveSources(panel);
-    };
-
-    // 导出清单
-    exportBtn.onclick = () => {
-      const visibleSelectedTitles = listItems
-        .filter(item => item.style.display !== 'none')
-        .filter(item => item.querySelector('.nlm-item-cb').checked)
-        .map(item => item.dataset.title);
-
-      if (visibleSelectedTitles.length === 0) {
-        alert('请先勾选需要导出的可见来源。');
+    try {
+      const sourcesData = await NLM.Rpc.exportAllSources(notebookId);
+      if (!sourcesData || sourcesData.length === 0) {
+        alert('当前笔记本暂无可导出的来源。');
         return;
       }
 
-      const visibleSelectedSet = new Set(visibleSelectedTitles);
-      const selectedSources = sources.filter(s => visibleSelectedSet.has(s.title));
-      
-      let md = `# NotebookLM Sources Export\n\n`;
-      selectedSources.forEach((s, idx) => {
-        md += `${idx + 1}. [${s.title}] (${s.icon})\n`;
+      const dateStr = new Date().toLocaleString();
+      let fullMd = `# ${cleanTitle} - 全部来源汇编\n\n`;
+      fullMd += `* 导出时间：${dateStr}\n`;
+      fullMd += `* 来源总数：${sourcesData.length} 篇\n\n---\n\n`;
+
+      sourcesData.forEach((s, idx) => {
+        fullMd += `## ${idx + 1}. ${s.title}\n\n`;
+        fullMd += `${s.content || '(无正文或非文本格式)'}\n\n`;
+        fullMd += `---\n\n`;
       });
 
-      navigator.clipboard.writeText(md).then(() => {
-        alert(NLM.i18n.get('sourceOrganizerExportSuccess', [selectedSources.length.toString()]));
-      }).catch(err => {
-        console.error(LOG, '复制到剪贴板失败:', err);
-        alert('复制失败，请在控制台查看输出。');
-        console.log(md);
-      });
-    };
-
-    // 合并来源
-    mergeBtn.onclick = () => {
-      const visibleSelectedTitles = listItems
-        .filter(item => item.style.display !== 'none')
-        .filter(item => item.querySelector('.nlm-item-cb').checked)
-        .map(item => item.dataset.title);
-
-      if (visibleSelectedTitles.length < 2) {
-        alert('请至少勾选 2 个来源进行合并。');
-        return;
+      const safeFilename = NLM.ExportParser?.sanitizeFilename ? NLM.ExportParser.sanitizeFilename(cleanTitle) : 'sources';
+      const dateFile = new Date().toISOString().slice(0, 10);
+      if (NLM.ExportParser?.downloadBlob) {
+        NLM.ExportParser.downloadBlob(fullMd, `${safeFilename}_全部来源正文_${dateFile}.md`, 'text/markdown;charset=utf-8');
       }
-
-      const selectedSources = sources.filter(s => visibleSelectedTitles.includes(s.title));
-      closeModal();
-      NLM.SourceMerger.startMergeFlow(panel, selectedSources);
-    };
-
-    function applyFilters() {
-      const q = searchInput.value.trim().toLowerCase();
-      listItems.forEach((item, idx) => {
-        const title = item.dataset.title.toLowerCase();
-        const source = sources[idx];
-        const type = NLM.SourceDOM.getSourceType(source);
-
-        const matchesQuery = title.includes(q);
-        const matchesType = activeFilterType === 'all' || type === activeFilterType;
-
-        if (matchesQuery && matchesType) {
-          item.style.display = '';
-        } else {
-          item.style.display = 'none';
-        }
-      });
-      updateSelectAllState();
+      if (NLM.DOM?.showToast) {
+        NLM.DOM.showToast(`✓ 已成功打包导出 ${sourcesData.length} 篇来源正文`, window.innerWidth / 2, 100, true);
+      }
+    } catch (err) {
+      console.warn(LOG, '导出全部来源正文异常，降级复制清单:', err);
+      exportSourceListToClipboard(panel);
     }
+  }
 
-    searchInput.oninput = applyFilters;
-
-    filterBtn.onclick = (e) => {
-      e.stopPropagation();
-      filterDropdown.classList.toggle('nlm-hidden');
-    };
-
-    overlay.addEventListener('click', (e) => {
-      if (!filterBtn.contains(e.target) && !filterDropdown.contains(e.target)) {
-        filterDropdown.classList.add('nlm-hidden');
-      }
-    });
-
-    filterOptions.forEach(opt => {
-      opt.onclick = (e) => {
-        e.stopPropagation();
-        filterOptions.forEach(o => o.classList.remove('active'));
-        opt.classList.add('active');
-        activeFilterType = opt.dataset.type;
-        if (activeFilterType !== 'all') {
-          filterBtn.classList.add('active');
-        } else {
-          filterBtn.classList.remove('active');
-        }
-        applyFilters();
-        filterDropdown.classList.add('nlm-hidden');
-      };
-    });
-
-    listItems.forEach(item => {
-      const cb = item.querySelector('.nlm-item-cb');
-      const title = item.dataset.title;
-      cb.onchange = () => {
-        if (cb.checked) {
-          selectedSet.add(title);
-        } else {
-          selectedSet.delete(title);
-        }
-        updateSelectAllState();
-      };
-    });
-
-    selectAllCb.onchange = () => {
-      const checked = selectAllCb.checked;
-      listItems.forEach(item => {
-        if (item.style.display !== 'none') {
-          const cb = item.querySelector('.nlm-item-cb');
-          cb.checked = checked;
-          const title = item.dataset.title;
-          if (checked) {
-            selectedSet.add(title);
-          } else {
-            selectedSet.delete(title);
-          }
-        }
-      });
-      updateSelectAllState();
-    };
-
-    function updateSelectAllState() {
-      const visibleItems = listItems.filter(item => item.style.display !== 'none');
-      const visibleCbs = visibleItems.map(item => item.querySelector('.nlm-item-cb'));
-      const visibleCheckedCount = visibleCbs.filter(cb => cb.checked).length;
-      const visibleTotalCount = visibleItems.length;
-
-      if (visibleTotalCount === 0 || visibleCheckedCount === 0) {
-        selectAllCb.checked = false;
-        selectAllCb.indeterminate = false;
-      } else if (visibleCheckedCount === visibleTotalCount) {
-        selectAllCb.checked = true;
-        selectAllCb.indeterminate = false;
-      } else {
-        selectAllCb.checked = false;
-        selectAllCb.indeterminate = true;
-      }
-
-      selectAllLabel.textContent = NLM.i18n.get('batchDeleteSelectedCount', [visibleCheckedCount.toString(), visibleTotalCount.toString()]);
-      confirmDeleteBtn.textContent = NLM.i18n.get('batchDeleteConfirmBtn', [visibleCheckedCount.toString()]);
-      
-      if (visibleCheckedCount > 0) {
-        confirmDeleteBtn.removeAttribute('disabled');
-      } else {
-        confirmDeleteBtn.setAttribute('disabled', 'true');
-      }
-
-      if (mergeBtn) {
-        mergeBtn.style.display = visibleCheckedCount >= 2 ? 'inline-flex' : 'none';
-      }
+  /**
+   * 复制当前勾选且可见的来源清单到剪贴板
+   */
+  function exportSourceListToClipboard(panel) {
+    const visibleSelected = getVisibleSelectedSources(panel);
+    if (visibleSelected.length === 0) {
+      alert('请先勾选需要导出的可见来源。');
+      return;
     }
-
-    confirmDeleteBtn.onclick = async () => {
-      const visibleSelectedTitles = listItems
-        .filter(item => item.style.display !== 'none')
-        .filter(item => item.querySelector('.nlm-item-cb').checked)
-        .map(item => item.dataset.title);
-
-      if (visibleSelectedTitles.length === 0) return;
-      if (!confirm(NLM.i18n.get('batchDeleteConfirm'))) return;
-
-      closeModal();
-
-      try {
-        await NLM.SourceDOM.executeBatchDeleteSequence(panel, visibleSelectedTitles, (current, total, title) => {
-          NLM.SourceDOM.showFloatingProgress(current, total, title);
-        });
-      } catch (err) {
-        console.error(LOG, '删除时遇到错误:', err);
-        alert('部分删除失败，请刷新网页重试。');
-      } finally {
-        NLM.SourceDOM.hideFloatingProgress();
+    let md = `# NotebookLM Sources Export\n\n`;
+    visibleSelected.forEach((s, idx) => {
+      md += `${idx + 1}. [${s.title}] (${s.icon})\n`;
+    });
+    navigator.clipboard.writeText(md).then(() => {
+      if (NLM.DOM?.showToast) {
+        NLM.DOM.showToast(`✓ 已成功导出 ${visibleSelected.length} 个来源并复制到剪贴板`, window.innerWidth / 2, 100, true);
+      } else {
+        alert(`已成功导出 ${visibleSelected.length} 个来源并复制到剪贴板`);
       }
-    };
+    }).catch(err => {
+      console.error(LOG, '复制到剪贴板失败:', err);
+      alert('复制失败，请在控制台查看输出。');
+    });
   }
 
   /**
@@ -560,7 +282,8 @@ NLM.BatchDelete = (() => {
       toolbar.className = 'nlm-sidebar-actions-toolbar';
       toolbar.style.display = 'inline-flex';
       toolbar.style.width = 'auto';
-      toolbar.style.gap = '4px';
+      toolbar.style.gap = '3px';
+      toolbar.style.flexWrap = 'wrap';
       toolbar.style.alignItems = 'center';
       toolbar.style.margin = '0';
       toolbar.style.boxSizing = 'border-box';
@@ -598,6 +321,25 @@ NLM.BatchDelete = (() => {
             <path d="M4 14V20C4 21 5 22 6 22H18C19 22 20 21 20 20V14"/>
           </svg>
           <span>合并</span>
+        </button>
+
+        <button class="nlm-sidebar-action-btn nlm-sidebar-btn-sync-small" type="button" title="检测并同步已更新的 Google Drive 来源" style="height: 24px; padding: 0 5px; font-size: 11px; font-weight: 500; border: 1px solid rgba(14, 165, 233, 0.4); border-radius: 6px; background: rgba(14, 165, 233, 0.08); color: #0284c7; cursor: pointer; display: flex; align-items: center; gap: 3px; box-shadow: none; line-height: 1; font-family: inherit; white-space: nowrap;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 11px; height: 11px; flex-shrink: 0;">
+            <path d="M21.5 2v6h-6"/>
+            <path d="M2.5 22v-6h6"/>
+            <path d="M2 11.5a10 10 0 0 1 18.8-4.3L21.5 8"/>
+            <path d="M22 12.5a10 10 0 0 1-18.8 4.2L2.5 16"/>
+          </svg>
+          <span>同步</span>
+        </button>
+
+        <button class="nlm-sidebar-action-btn nlm-sidebar-btn-import-small" type="button" title="批量导入 URL / Sitemap 或当前窗口标签页" style="height: 24px; padding: 0 5px; font-size: 11px; font-weight: 500; border: 1px solid rgba(13, 148, 136, 0.4); border-radius: 6px; background: rgba(13, 148, 136, 0.08); color: #0d9488; cursor: pointer; display: flex; align-items: center; gap: 3px; box-shadow: none; line-height: 1; font-family: inherit; white-space: nowrap;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 11px; height: 11px; flex-shrink: 0;">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>导入</span>
         </button>
       `;
 
@@ -642,6 +384,8 @@ NLM.BatchDelete = (() => {
       const deleteBtn = toolbar.querySelector('.nlm-sidebar-btn-delete-small');
       const exportBtn = toolbar.querySelector('.nlm-sidebar-btn-export-small');
       const mergeBtn = toolbar.querySelector('.nlm-sidebar-btn-merge-small');
+      const syncBtn = toolbar.querySelector('.nlm-sidebar-btn-sync-small');
+      const importBtn = toolbar.querySelector('.nlm-sidebar-btn-import-small');
 
       if (tagBtn) {
         tagBtn.onclick = () => NLM.SourceTagManager.showTagManagerModal(panel);
@@ -660,6 +404,37 @@ NLM.BatchDelete = (() => {
           }
 
           const titlesToDelete = visibleSelected.map(s => s.title);
+          const currentMatch = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+          const currentNotebookId = currentMatch ? currentMatch[1] : null;
+
+          if (currentNotebookId && NLM.Rpc?.deleteSources && NLM.Rpc?.getNotebookSources) {
+            try {
+              const allRpcSources = await NLM.Rpc.getNotebookSources(currentNotebookId);
+              const matchedIds = allRpcSources.filter(s => {
+                const sTitle = (s.title || '').trim().toLowerCase();
+                return titlesToDelete.some(t => {
+                  const ct = t.trim().toLowerCase();
+                  return sTitle === ct || (ct && sTitle && (sTitle.startsWith(ct) || ct.startsWith(sTitle)));
+                });
+              }).map(s => s.id);
+
+              if (matchedIds.length > 0) {
+                if (NLM.SourceDOM?.showFloatingProgress) {
+                  NLM.SourceDOM.showFloatingProgress(matchedIds.length, matchedIds.length, `正在通过 RPC 静默删除 ${matchedIds.length} 个来源...`);
+                }
+                await NLM.Rpc.deleteSources(matchedIds, currentNotebookId);
+                if (NLM.SourceDOM?.hideFloatingProgress) NLM.SourceDOM.hideFloatingProgress();
+                if (NLM.DOM?.showToast) {
+                  NLM.DOM.showToast(`✓ 已成功批量删除 ${matchedIds.length} 个来源！`, window.innerWidth / 2, 100, true);
+                }
+                NLM.SourceTagManager.injectSidebarTagBar(panel, () => applySidebarCombinedFilters(panel));
+                return;
+              }
+            } catch (rpcErr) {
+              console.warn(LOG, 'RPC 批量直删受阻，优雅回退至 DOM 模拟:', rpcErr);
+            }
+          }
+
           try {
             await NLM.SourceDOM.executeBatchDeleteSequence(panel, titlesToDelete, (current, total, title) => {
               NLM.SourceDOM.showFloatingProgress(current, total, title);
@@ -675,28 +450,7 @@ NLM.BatchDelete = (() => {
       }
 
       if (exportBtn) {
-        exportBtn.onclick = () => {
-          const visibleSelected = getVisibleSelectedSources(panel);
-          if (visibleSelected.length === 0) {
-            alert('请先勾选需要导出的可见来源。');
-            return;
-          }
-
-          let md = `# NotebookLM Sources Export\n\n`;
-          visibleSelected.forEach((s, idx) => {
-            md += `${idx + 1}. [${s.title}] (${s.icon})\n`;
-          });
-
-          navigator.clipboard.writeText(md).then(() => {
-            if (NLM.DOM && typeof NLM.DOM.showToast === 'function') {
-              NLM.DOM.showToast(`✓ 已成功导出 ${visibleSelected.length} 个来源并复制到剪贴板`);
-            }
-          }).catch(err => {
-            console.error(LOG, '复制到剪贴板失败:', err);
-            alert('复制失败，请在控制台查看输出。');
-            console.log(md);
-          });
-        };
+        exportBtn.onclick = () => exportAllSourcesFullText(panel);
       }
 
       if (mergeBtn) {
@@ -708,6 +462,14 @@ NLM.BatchDelete = (() => {
           }
           NLM.SourceMerger.startMergeFlow(panel, visibleSelected);
         };
+      }
+
+      if (syncBtn) {
+        syncBtn.onclick = () => batchSyncDriveSources(panel);
+      }
+
+      if (importBtn) {
+        importBtn.onclick = () => NLM.BatchImportModal?.show?.();
       }
     }
 
@@ -864,6 +626,8 @@ NLM.BatchDelete = (() => {
     findPanelContainer: () => NLM.SourceDOM.findPanelContainer(),
     getVisibleSources: (panel) => NLM.SourceDOM.getVisibleSources(panel),
     showDeleteSourcesModal,
-    applySidebarCombinedFilters
+    applySidebarCombinedFilters,
+    batchSyncDriveSources,
+    exportAllSourcesFullText
   };
 })();

@@ -426,7 +426,7 @@ NLM.StashCart = (() => {
         lastCartDisplay = 'none';
       }
     }
-    posTimer = requestAnimationFrame(updatePosition);
+    posTimer = setTimeout(updatePosition, 350);
   }
 
   function updateCartCount(count) {
@@ -760,6 +760,7 @@ NLM.StashCart = (() => {
     if (isInitialized) return;
     createCartBadge();
     injectStashButtons();
+    window.addEventListener('resize', updatePosition);
 
     observer = new MutationObserver(() => {
       clearTimeout(observer._debounceTimer);
@@ -778,7 +779,8 @@ NLM.StashCart = (() => {
     closeCartPanel();
     NLM.PanelManager?.unregister('stashCart');
     if (observer) { clearTimeout(observer._debounceTimer); observer.disconnect(); }
-    if (posTimer) cancelAnimationFrame(posTimer);
+    if (posTimer) clearTimeout(posTimer);
+    window.removeEventListener('resize', updatePosition);
     document.querySelectorAll('.nlm-stash-btn').forEach(btn => btn.remove());
     document.querySelectorAll('[data-has-nlm-stash]').forEach(el => delete el.dataset.hasNlmStash);
     if (cartBadge) { cartBadge.remove(); cartBadge = null; }

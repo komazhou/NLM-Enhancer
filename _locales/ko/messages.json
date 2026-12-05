@@ -417,6 +417,27 @@
   "modalFormatAnkiDesc": {
     "message": "학습 알고리즘에 최적화"
   },
+  "modalFormatObsidianName": {
+    "message": "Obsidian 노트"
+  },
+  "modalFormatObsidianDesc": {
+    "message": "Frontmatter 속성 및 Callout 블록이 포함된 구조화된 Markdown"
+  },
+  "modalFormatCanvasName": {
+    "message": "Obsidian Canvas"
+  },
+  "modalFormatCanvasDesc": {
+    "message": "시각적 마인드맵 캔버스(.canvas 파일) 생성"
+  },
+  "btnExportObsidian": {
+    "message": "Obsidian"
+  },
+  "btnExportCanvas": {
+    "message": "Canvas"
+  },
+  "toastCanvasExportSuccess": {
+    "message": "Obsidian Canvas 파일이 성공적으로 생성되었습니다"
+  },
   "modalRecommendedTip": {
     "message": "권장 템플릿 사용을 추천합니다"
   },
@@ -508,7 +529,7 @@
     "message": "열기"
   },
   "updateTitle": {
-    "message": "🚀 NLM Enhancer 새 버전 업그레이드 (v[VERSION])",
+    "message": "🚀 NLM Enhancer 신규 버전 업데이트 (v[VERSION])",
     "placeholders": {
       "VERSION": {
         "content": "$1"
@@ -516,34 +537,34 @@
     }
   },
   "updateFeature1": {
-    "message": "대화 상태 모니터링 및 AI 사용량 바"
+    "message": "Gemini와 NotebookLM 양방향 노트북 연동"
   },
   "updateFeature1Desc": {
-    "message": "입력창 하단에 대칭 배치된 상태 및 사용량 표시줄. 다단계 반응형 축소로 겹침 방지, 원클릭 전체 대화 로드 및 출처 저장, 안전한 로컬 백업 지원."
+    "message": "Gemini 상단에 연결된 노트북 표시 및 바로가기 지원. 대화 이동 모달에 실시간 검색 추가."
   },
   "updateFeature2": {
-    "message": "장문 답변 질문 상단 고정 및 부드러운 이동"
+    "message": "NotebookLM 소스 카드 바로가기"
   },
   "updateFeature2Desc": {
-    "message": "긴 답변을 위로 스크롤할 때 질문이 화면 최상단에 자동으로 고정됩니다. 클릭하면 해당 대화 카드로 부드럽게 이동합니다."
+    "message": "사이드바 Gemini 대화 소스 카드에서 서랍을 열지 않고 새 탭으로 바로 여는 버튼 추가."
   },
   "updateFeature3": {
-    "message": "Mermaid 미리보기 및 제자리 텍스트 편집 대폭 개선"
+    "message": "네이티브 RPC 아키텍처 업그레이드"
   },
   "updateFeature3Desc": {
-    "message": "특허 표준 흑백 라인 및 Visio 스타일 렌더링, 다이어그램 텍스트를 더블 클릭하여 코드 없이 즉시 수정, 픽셀 단위 여백 자르기 및 2x/4x 고해상도 내보내기 지원."
+    "message": "Google 네이티브 batchexecute RPC 기반으로 지연 없는 무음 동기화 및 안정성 제공."
   },
   "updateFeature4": {
-    "message": "출처 이름 바꾸기, 다중 태그 및 중복 정리"
+    "message": ""
   },
   "updateFeature4Desc": {
-    "message": "다중 태그 지원 및 원본 이름 깔끔 표시. 접두사/치환/번호 이름 바꾸기 모드와 유사도 정밀 스캔으로 중복 출처를 깔끔하게 정리하세요."
+    "message": ""
   },
   "updateFeature5": {
-    "message": "입력 임시 저장 및 단축키 커스텀"
+    "message": ""
   },
   "updateFeature5Desc": {
-    "message": "입력창 내용 자동 임시 저장 및 새로고침 시 복원. Ctrl+Enter 전송(Enter 줄바꿈) 및 AI 생성 중 강제 스크롤 방지 지원."
+    "message": ""
   },
   "updateBtn": {
     "message": "확인"
@@ -1085,5 +1106,38 @@
   },
   "promptVaultAutocompleteFooter": {
     "message": "↑↓ 이동, Enter/Tab 선택, Esc 취소"
+  },
+  "sectionGeminiFeatures": {
+    "message": "✨ Gemini 확장 기능 (gemini.google.com)"
+  },
+  "featureGeminiMaster": {
+    "message": "Gemini 확장 기능 활성화"
+  },
+  "featureGeminiMasterDesc": {
+    "message": "gemini.google.com의 모든 확장 기능 켜기/끄기"
+  },
+  "featureGeminiTitleBar": {
+    "message": "상단 고정 대화 제목"
+  },
+  "featureGeminiTitleBarDesc": {
+    "message": "상단에 대화 제목을 고정하고 네이티브 클라우드 이름 변경 지원"
+  },
+  "featureGeminiNotebookSearch": {
+    "message": "노트북 선택기 검색"
+  },
+  "featureGeminiNotebookSearchDesc": {
+    "message": "대화를 노트북으로 이동하는 팝업에서 빠른 검색 및 필터링"
+  },
+  "featureGeminiQuoteReply": {
+    "message": "선택한 텍스트 인용 답장"
+  },
+  "featureGeminiQuoteReplyDesc": {
+    "message": "텍스트 선택 시 플로팅 툴바를 표시하여 빠른 인용 또는 복사"
+  },
+  "tabNotebookLM": {
+    "message": "NotebookLM"
+  },
+  "tabGemini": {
+    "message": "Gemini"
   }
 }

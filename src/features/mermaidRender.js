@@ -219,9 +219,9 @@ NLM.MermaidRender = (() => {
         copyImgBtn.title = '复制高清 PNG 图片';
 
         modalBtn = document.createElement('button');
-        modalBtn.textContent = NLM.i18n.get('btnMermaidModal') || '🔍 弹窗放大';
+        modalBtn.textContent = '🎨 独立画板';
         modalBtn.className = 'nlm-mermaid-modal-btn';
-        modalBtn.title = '全屏弹窗预览与缩放微调';
+        modalBtn.title = '在独立标签页中打开 Mermaid Studio';
 
         copyBtn = document.createElement('button');
         copyBtn.textContent = NLM.i18n.get('btnMermaidCopyCode') || '📋 复制代码';
@@ -295,8 +295,10 @@ NLM.MermaidRender = (() => {
       if (modalBtn) {
         modalBtn.onclick = (e) => {
           e.stopPropagation();
-          const svg = diagram ? diagram.querySelector('svg') : null;
-          NLM.MermaidEditorModal.open(normalizedCode, svg);
+          chrome.runtime.sendMessage({
+            action: 'OPEN_MERMAID_TAB',
+            code: normalizedCode
+          });
         };
       }
 
@@ -451,17 +453,132 @@ NLM.MermaidRender = (() => {
   // === 独立悬浮触发按钮 ===
   let studioTriggerBtn = null;
   let posTimer = null;
+  let studioMenu = null;
+
+  function closeStudioMenu() {
+    if (studioMenu) {
+      studioMenu.remove();
+      studioMenu = null;
+      document.removeEventListener('click', closeStudioMenu);
+    }
+  }
+
+  function insertDiagramPrompt(promptText) {
+    const input = NLM.DOM.findChatInput();
+    if (!input) return;
+    NLM.DOM.insertTextToInput(input, promptText);
+    if (NLM.DOM?.showToast) {
+      NLM.DOM.showToast('✓ 已填入 Mermaid 图表生成提示词', window.innerWidth / 2, 100, true);
+    }
+  }
+
+  function toggleStudioMenu(e) {
+    e.stopPropagation();
+    if (studioMenu) {
+      closeStudioMenu();
+      return;
+    }
+
+    studioMenu = document.createElement('div');
+    studioMenu.className = 'nlm-mermaid-quick-menu';
+    studioMenu.innerHTML = `
+      <div class="nlm-mermaid-menu-header">
+        <span>📊 Mermaid 图表工作台</span>
+      </div>
+      <div class="nlm-mermaid-menu-item nlm-item-studio">
+        <span class="nlm-item-icon">🎨</span>
+        <div class="nlm-item-info">
+          <div class="nlm-item-title">打开全屏画板 (Studio)</div>
+          <div class="nlm-item-desc">可视化编辑、预设模板与 2x 导出</div>
+        </div>
+      </div>
+      <div class="nlm-mermaid-menu-divider"></div>
+      <div class="nlm-mermaid-menu-subtitle">⚡ 快速生成图表 (注入提示词)</div>
+      <div class="nlm-mermaid-menu-item" data-type="flowchart">
+        <span class="nlm-item-icon">🔀</span>
+        <div class="nlm-item-info">
+          <div class="nlm-item-title">业务流程图 (Flowchart)</div>
+          <div class="nlm-item-desc">梳理处理流程与条件分支</div>
+        </div>
+      </div>
+      <div class="nlm-mermaid-menu-item" data-type="architecture">
+        <span class="nlm-item-icon">🏛️</span>
+        <div class="nlm-item-info">
+          <div class="nlm-item-title">系统架构图 (Architecture)</div>
+          <div class="nlm-item-desc">分层模块与数据流拓扑</div>
+        </div>
+      </div>
+      <div class="nlm-mermaid-menu-item" data-type="sequence">
+        <span class="nlm-item-icon">⏱️</span>
+        <div class="nlm-item-info">
+          <div class="nlm-item-title">交互时序图 (Sequence)</div>
+          <div class="nlm-item-desc">主体间时序与调用流程</div>
+        </div>
+      </div>
+      <div class="nlm-mermaid-menu-item" data-type="mindmap">
+        <span class="nlm-item-icon">🧠</span>
+        <div class="nlm-item-info">
+          <div class="nlm-item-title">思维脑图 (Mindmap)</div>
+          <div class="nlm-item-desc">概念发散与核心衍生树</div>
+        </div>
+      </div>
+    `;
+
+    const rect = studioTriggerBtn.getBoundingClientRect();
+    studioMenu.style.position = 'fixed';
+    studioMenu.style.left = `${Math.max(10, Math.round(rect.left))}px`;
+    studioMenu.style.bottom = `${Math.round(window.innerHeight - rect.top + 8)}px`;
+    studioMenu.style.zIndex = '99999';
+
+    studioMenu.querySelector('.nlm-item-studio').onclick = (ev) => {
+      ev.stopPropagation();
+      closeStudioMenu();
+      chrome.runtime.sendMessage({ action: 'OPEN_MERMAID_TAB' });
+    };
+
+    const prompts = {
+      flowchart: '请根据上述知识库内容，绘制一个精美的 Mermaid 业务流程图（flowchart TD），准确梳理关键处理节点与判断分支。',
+      architecture: '请根据上述内容，绘制一个结构严谨的 Mermaid 系统架构图（flowchart TD + subgraph 分组），标明各层级模块与数据流向。',
+      sequence: '请根据上述内容，绘制一个标准的 Mermaid 交互时序图（sequenceDiagram），详细展示各参与主体（Participant）之间的异步/同步调用与交互时序。',
+      mindmap: '请根据上述知识库内容，绘制一个多层级发散的 Mermaid 思维导图（mindmap），提炼核心主题与衍生分支。'
+    };
+
+    studioMenu.querySelectorAll('.nlm-mermaid-menu-item[data-type]').forEach(item => {
+      item.onclick = (ev) => {
+        ev.stopPropagation();
+        const type = item.dataset.type;
+        if (prompts[type]) {
+          insertDiagramPrompt(prompts[type]);
+        }
+        closeStudioMenu();
+      };
+    });
+
+    document.body.appendChild(studioMenu);
+    setTimeout(() => {
+      document.addEventListener('click', closeStudioMenu);
+    }, 50);
+  }
 
   function createStudioTriggerButton() {
     if (studioTriggerBtn) return;
-    studioTriggerBtn = document.createElement('button');
+    studioTriggerBtn = document.createElement('div');
     studioTriggerBtn.className = 'nlm-prompt-trigger nlm-mermaid-trigger';
-    studioTriggerBtn.innerHTML = `📊<span class="nlm-trigger-label">Mermaid</span>`;
-    studioTriggerBtn.title = '打开独立 Mermaid 流程图工作台（支持模板预设、实时编辑微调与 2x 高清导出）';
-    studioTriggerBtn.addEventListener('click', (e) => {
+    studioTriggerBtn.innerHTML = `
+      <span class="nlm-trigger-main-action" title="打开独立 Mermaid 流程图画板">📊<span class="nlm-trigger-label">Mermaid Studio</span></span>
+      <span class="nlm-trigger-menu-arrow" title="更多图表模板与快速生成提示词">▾</span>
+    `;
+
+    studioTriggerBtn.querySelector('.nlm-trigger-main-action').addEventListener('click', (e) => {
       e.stopPropagation();
-      NLM.MermaidEditorModal.open();
+      chrome.runtime.sendMessage({ action: 'OPEN_MERMAID_TAB' });
     });
+
+    studioTriggerBtn.querySelector('.nlm-trigger-menu-arrow').addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleStudioMenu(e);
+    });
+
     document.body.appendChild(studioTriggerBtn);
   }
 
@@ -508,7 +625,7 @@ NLM.MermaidRender = (() => {
         lastStudioDisplay = 'none';
       }
     }
-    posTimer = requestAnimationFrame(updateStudioBtnPosition);
+    posTimer = setTimeout(updateStudioBtnPosition, 350);
   }
 
   function processCodeBlocks() {
@@ -545,6 +662,7 @@ NLM.MermaidRender = (() => {
     processCodeBlocks();
     createStudioTriggerButton();
     updateStudioBtnPosition();
+    window.addEventListener('resize', updateStudioBtnPosition);
 
     observer = new MutationObserver(() => {
       clearTimeout(observer._debounceTimer);
@@ -567,11 +685,13 @@ NLM.MermaidRender = (() => {
       observer = null;
     }
     NLM.PanelManager?.unregister('mermaidModal');
+    closeStudioMenu();
     if (studioTriggerBtn) {
       studioTriggerBtn.remove();
       studioTriggerBtn = null;
     }
-    if (posTimer) cancelAnimationFrame(posTimer);
+    if (posTimer) clearTimeout(posTimer);
+    window.removeEventListener('resize', updateStudioBtnPosition);
     chrome.storage.onChanged.removeListener(handleStorageChange);
     isInitialized = false;
   }
@@ -579,7 +699,7 @@ NLM.MermaidRender = (() => {
   return {
     init,
     destroy,
-    openStudio: (code) => NLM.MermaidEditorModal.open(code),
+    openStudio: (code) => chrome.runtime.sendMessage({ action: 'OPEN_MERMAID_TAB', code }),
     sanitizeMermaidCode,
     DEFAULT_CONFIG_HEADER
   };

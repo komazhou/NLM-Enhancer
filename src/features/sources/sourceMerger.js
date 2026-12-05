@@ -301,6 +301,19 @@ NLM.SourceMerger = (() => {
   }
 
   async function autoUploadMergedText(panel, sourceTitle, content) {
+    const currentMatch = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+    const currentNotebookId = currentMatch ? currentMatch[1] : null;
+
+    if (currentNotebookId && NLM.Rpc?.addTextSource) {
+      try {
+        console.log(LOG, '优先通过 RPC 静默写入合并来源...');
+        await NLM.Rpc.addTextSource(currentNotebookId, sourceTitle, content);
+        return true;
+      } catch (e) {
+        console.warn(LOG, 'RPC 写入合并来源受阻，降级为 DOM 模拟:', e);
+      }
+    }
+
     const targetPanel = panel || NLM.SourceDOM.findPanelContainer();
     await navigateBackToSourceList();
     await new Promise(r => setTimeout(r, 400));
@@ -596,25 +609,71 @@ NLM.SourceMerger = (() => {
         const shouldDeleteOriginals = deleteOriginalsCb.checked;
 
         overlay.style.display = 'none';
-        NLM.SourceDOM.showFloatingProgress(0, 100, '正在粘贴上传合并文档至 NotebookLM...', 'direct');
 
         try {
-          const success = await autoUploadMergedText(panel, targetTitle, mergedText);
+          let success = false;
+          const currentMatch = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+          const currentNotebookId = currentMatch ? currentMatch[1] : null;
+
+          if (currentNotebookId && NLM.Rpc?.addTextSource) {
+            try {
+              NLM.SourceDOM.showFloatingProgress(0, 100, '正在上传合并文档...', 'direct');
+              await NLM.Rpc.addTextSource(currentNotebookId, targetTitle, mergedText);
+              success = true;
+            } catch (rpcUploadErr) {
+              console.warn(LOG, 'RPC 合并上传失败，降级为 DOM 模拟:', rpcUploadErr);
+            }
+          }
+
+          if (!success) {
+            NLM.SourceDOM.showFloatingProgress(0, 100, '正在粘贴上传合并文档至 NotebookLM...', 'direct');
+            success = await autoUploadMergedText(panel, targetTitle, mergedText);
+          }
+
           if (success) {
             if (shouldDeleteOriginals) {
-              NLM.SourceDOM.showFloatingProgress(0, selectedSources.length, '已触发上传！正在物理删除原始来源...', 'direct');
+              NLM.SourceDOM.showFloatingProgress(0, selectedSources.length, '已完成上传！正在清理原始来源...', 'direct');
               const titlesToDelete = selectedSources.map(s => s.title);
-              try {
-                await NLM.SourceDOM.executeBatchDeleteSequence(panel, titlesToDelete, (current, total, title) => {
-                  NLM.SourceDOM.showFloatingProgress(current, total, title);
-                });
-                if (NLM.DOM && typeof NLM.DOM.showToast === 'function') {
-                  NLM.DOM.showToast(`✓ 已成功复制合并文件名，已触发上传并清理了原始文件`);
+              let deletedViaRpc = false;
+
+              if (currentNotebookId && NLM.Rpc?.deleteSources && NLM.Rpc?.getNotebookSources) {
+                try {
+                  const allRpcSources = await NLM.Rpc.getNotebookSources(currentNotebookId);
+                  const matchedIds = allRpcSources.filter(s => {
+                    const sTitle = (s.title || '').trim().toLowerCase();
+                    return titlesToDelete.some(t => {
+                      const ct = t.trim().toLowerCase();
+                      return sTitle === ct || (ct && sTitle && (sTitle.startsWith(ct) || ct.startsWith(sTitle)));
+                    });
+                  }).map(s => s.id);
+
+                  if (matchedIds.length > 0) {
+                    await NLM.Rpc.deleteSources(matchedIds, currentNotebookId);
+                    deletedViaRpc = true;
+                    if (NLM.DOM?.showToast) {
+                      NLM.DOM.showToast('✓ 已成功上传合并文档并清理原文件');
+                    }
+                  }
+                } catch (rpcDelErr) {
+                  console.warn(LOG, 'RPC 清理旧来源受阻，降级为 DOM 模拟:', rpcDelErr);
                 }
-              } catch (err) {
-                console.error(LOG, '合并清理旧来源出错:', err);
-                alert('已触发上传，但部分旧来源删除失败。请手动清理。');
               }
+
+              if (!deletedViaRpc) {
+                try {
+                  await NLM.SourceDOM.executeBatchDeleteSequence(panel, titlesToDelete, (current, total, title) => {
+                    NLM.SourceDOM.showFloatingProgress(current, total, title);
+                  });
+                  if (NLM.DOM && typeof NLM.DOM.showToast === 'function') {
+                    NLM.DOM.showToast('✓ 已成功上传合并文档并清理了原始文件');
+                  }
+                } catch (err) {
+                  console.error(LOG, '合并清理旧来源出错:', err);
+                  alert('已成功合并上传，但部分旧来源删除失败。请手动清理。');
+                }
+              }
+            } else if (NLM.DOM && typeof NLM.DOM.showToast === 'function') {
+              NLM.DOM.showToast(`✓ 已成功上传合并文档: ${targetTitle}`);
             }
 
             NLM.SourceDOM.hideFloatingProgress();
@@ -673,11 +732,59 @@ NLM.SourceMerger = (() => {
     NLM.SourceDOM.showFloatingProgress(0, selectedSources.length, '准备提取来源内容...', 'direct');
     const mergedContents = [];
 
+    const currentMatch = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+    const currentNotebookId = currentMatch ? currentMatch[1] : null;
+    let allRpcSources = null;
+
+    if (currentNotebookId && NLM.Rpc?.getNotebookSources && NLM.Rpc?.getSourceContent) {
+      try {
+        allRpcSources = await NLM.Rpc.getNotebookSources(currentNotebookId);
+      } catch (e) {
+        console.warn(LOG, '获取 RPC 来源列表失败，降级为 DOM 提取:', e);
+      }
+    }
+
+    function resolveSourceId(rawTitle) {
+      if (!rawTitle || !Array.isArray(allRpcSources)) return null;
+      let clean = rawTitle.trim();
+      clean = clean.replace(/^((?:\s*(?:\[[^\]]+\]|【[^】]+】|#[^\s_]+)\s*)+)/, '').trim();
+      const cleanLower = clean.toLowerCase();
+
+      let hit = allRpcSources.find(s => (s.title || '').trim().toLowerCase() === cleanLower);
+      if (hit) return hit.id;
+
+      const baseClean = cleanLower.replace(/\.{2,}$/, '').trim();
+      hit = allRpcSources.find(s => {
+        const st = (s.title || '').trim().toLowerCase();
+        return st === baseClean || (st && baseClean && (st.startsWith(baseClean) || baseClean.startsWith(st)));
+      });
+      if (hit) return hit.id;
+
+      const origLower = rawTitle.trim().toLowerCase();
+      hit = allRpcSources.find(s => (s.title || '').trim().toLowerCase() === origLower);
+      return hit ? hit.id : null;
+    }
+
     try {
       for (let i = 0; i < selectedSources.length; i++) {
         const src = selectedSources[i];
         NLM.SourceDOM.showFloatingProgress(i + 1, selectedSources.length, `正在提取 (${i + 1}/${selectedSources.length}): ${src.title}`, 'direct');
-        const content = await fetchSingleSourceContent(panel, src.title);
+
+        let content = '';
+        const sourceId = resolveSourceId(src.title);
+        if (sourceId && currentNotebookId) {
+          try {
+            const rpcData = await NLM.Rpc.getSourceContent(currentNotebookId, sourceId);
+            content = rpcData?.content || '';
+          } catch (rpcErr) {
+            console.warn(LOG, `RPC 静默提取 [${src.title}] 失败，降级为 DOM 模拟:`, rpcErr);
+          }
+        }
+
+        if (!content) {
+          content = await fetchSingleSourceContent(panel, src.title);
+        }
+
         mergedContents.push({ 
           title: src.title, 
           content: content || `[无法提取内容: ${src.title}]` 
