@@ -428,24 +428,30 @@ NLM.Rpc = (() => {
     if (!isServiceWorker) return dispatchToBackground('getGeminiConversationNotebook', [convId, tokenHints]);
     if (!convId) return null;
     const cleanId = convId.replace(/^c_/, '');
+    let localTitle = null;
     try {
       const stored = await chrome.storage.local.get('nlm_gemini_notebook_bindings');
       const localBinding = stored?.nlm_gemini_notebook_bindings?.[cleanId];
-      if (localBinding && (localBinding.notebookTitle || localBinding.notebookId)) {
-        return {
-          success: true,
-          convId: cleanId,
-          notebookId: localBinding.notebookId || null,
-          notebookTitle: localBinding.notebookTitle || null
-        };
+      if (localBinding?.notebookId) {
+        return { success: true, convId: cleanId, notebookId: localBinding.notebookId, notebookTitle: localBinding.notebookTitle || null };
       }
+      localTitle = localBinding?.notebookTitle || null;
     } catch (_) {}
+
+    if (localTitle) {
+      const dict = await getGeminiNotebookDictionary(tokenHints);
+      for (const [k, v] of dict.entries()) {
+        if (!k.startsWith('notebooks/') && v === localTitle) {
+          return { success: true, convId: cleanId, notebookId: k, notebookTitle: localTitle };
+        }
+      }
+    }
 
     try {
       const res = await executeGeminiRpc('hNvQHb', [`c_${cleanId}`, 10, null, 1, [1], [4], null, 1], `/app/${cleanId}`, tokenHints);
       const str = typeof res === 'string' ? res : JSON.stringify(res || {});
       const match = str.match(/notebooks\/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})/);
-      if (!match) return { success: true, convId: cleanId, notebookId: null, notebookTitle: null };
+      if (!match) return { success: true, convId: cleanId, notebookId: null, notebookTitle: localTitle };
 
       const notebookId = match[1];
       const dict = await getGeminiNotebookDictionary(tokenHints);

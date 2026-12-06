@@ -3,7 +3,7 @@
  */
 
 try {
-  importScripts('src/utils/nlmRpcCore.js', 'src/utils/nlmRpc.js', 'src/utils/nlmRpcCollections.js', 'src/utils/nlmRpcStudio.js');
+  importScripts('src/utils/nlmRpcCore.js', 'src/utils/nlmRpc.js', 'src/utils/nlmRpcCollections.js', 'src/utils/nlmRpcStudio.js', 'src/utils/nlmRpcGemini.js');
 } catch (e) {
   console.warn('[NLM BG] Failed to import nlmRpc:', e);
 }

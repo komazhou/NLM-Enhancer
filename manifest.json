@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.9.7.13",
+  "version": "1.9.7.15",
   "description": "__MSG_extDesc__",
   "default_locale": "en",
   "icons": {
@@ -122,6 +122,9 @@
         "src/utils/dom.js",
         "src/utils/nlmRpcCore.js",
         "src/utils/nlmRpc.js",
+        "src/utils/nlmRpcGemini.js",
+        "src/features/gemini/geminiNotebookBadge.js",
+        "src/features/gemini/geminiNotebookHistory.js",
         "src/features/gemini/geminiChatTitle.js",
         "src/features/gemini/geminiNotebookPickerFilter.js",
         "src/features/gemini/geminiQuoteReply.js",
@@ -129,6 +132,7 @@
       ],
       "css": [
         "src/features/gemini/geminiChatTitle.css",
+        "src/features/gemini/geminiNotebookHistory.css",
         "src/features/gemini/geminiNotebookPickerFilter.css",
         "src/features/gemini/geminiQuoteReply.css"
       ]

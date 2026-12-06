@@ -15,10 +15,8 @@ NLM.GeminiChatTitle = (() => {
   let titleTextEl = null;
   let renameBtnEl = null;
   let nbBadgeEl = null;
-  let nbTitleEl = null;
-  let nbLinkEl = null;
-  const notebookCache = new Map();
   let lastUrl = '';
+  let lastConvId = null;
   let pollIntervalId = null;
   let resizeObserver = null;
   let titleObserver = null;
@@ -29,6 +27,7 @@ NLM.GeminiChatTitle = (() => {
     chat: `<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>`,
     edit: `<svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>`,
     book: `<svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>`,
+    chevron: `<svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>`,
     jump: `<svg viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>`
   };
 
@@ -237,6 +236,7 @@ NLM.GeminiChatTitle = (() => {
       isRenaming = true;
       const tokenHints = extractPageTokenHints();
       await executeDirectPageRpc(convId, clean, tokenHints);
+      NLM.GeminiNotebookHistory?.invalidateCache?.();
       showToast('已重命名（云端已同步）');
     } catch (err) {
       console.error('[NLM Gemini] 重命名异常:', err);
@@ -298,21 +298,14 @@ NLM.GeminiChatTitle = (() => {
       <div class="nlm-gemini-title-actions">
         <button class="nlm-gemini-title-btn nlm-btn-rename" title="重命名此对话">${ICONS.edit}</button>
       </div>
-      <div class="nlm-gemini-nb-badge" style="display: none;">
-        <span class="nlm-gemini-nb-badge-icon" aria-hidden="true">${ICONS.book}</span>
-        <span class="nlm-gemini-nb-badge-title"></span>
-        <a class="nlm-gemini-nb-badge-link" target="_blank" rel="noopener noreferrer" title="在 NotebookLM 中打开">
-          ${ICONS.jump}
-        </a>
-      </div>
+      ${NLM.GeminiNotebookBadge ? NLM.GeminiNotebookBadge.buildMarkup(ICONS) : ''}
     `;
     document.body.appendChild(barContainer);
 
     titleTextEl = barContainer.querySelector('.nlm-gemini-title-text');
     renameBtnEl = barContainer.querySelector('.nlm-btn-rename');
     nbBadgeEl = barContainer.querySelector('.nlm-gemini-nb-badge');
-    nbTitleEl = barContainer.querySelector('.nlm-gemini-nb-badge-title');
-    nbLinkEl = barContainer.querySelector('.nlm-gemini-nb-badge-link');
+    NLM.GeminiNotebookBadge?.bindEvents(nbBadgeEl, { extractPageTokenHints, getConversationId });
 
     const triggerRename = (e) => { e.stopPropagation(); openRenameModal(); };
     renameBtnEl.addEventListener('click', triggerRename);
@@ -324,65 +317,21 @@ NLM.GeminiChatTitle = (() => {
    * 刷新当前对话的归属笔记本专属胶囊
    */
   async function updateNotebookBadge(convId, overrideInfo = null) {
-    if (!nbBadgeEl || !nbTitleEl || !nbLinkEl) return;
-    if (!convId) {
-      nbBadgeEl.style.display = 'none';
-      return;
-    }
-
-    if (overrideInfo) {
-      if (overrideInfo.notebookId || overrideInfo.notebookTitle) {
-        notebookCache.set(convId, overrideInfo);
-      } else {
-        notebookCache.delete(convId);
-      }
-    }
-
-    let info = notebookCache.get(convId);
-    if (!info && overrideInfo === null) {
-      nbBadgeEl.style.display = 'none';
-      try {
-        const tokenHints = extractPageTokenHints();
-        if (NLM.Rpc && typeof NLM.Rpc.getGeminiConversationNotebook === 'function') {
-          info = await NLM.Rpc.getGeminiConversationNotebook(convId, tokenHints);
-          if (info && (info.notebookId || info.notebookTitle)) {
-            notebookCache.set(convId, info);
-          } else {
-            notebookCache.set(convId, { convId, notebookId: null, notebookTitle: null });
-          }
-        }
-      } catch (err) {
-        console.warn('[NLM Gemini] 获取归属笔记本失败:', err);
-      }
-    }
-
-    if (getConversationId() !== convId) return;
-
-    if (info && (info.notebookId || info.notebookTitle)) {
-      const title = info.notebookTitle || '已关联笔记本';
-      nbTitleEl.textContent = title;
-      nbBadgeEl.setAttribute('title', `归属笔记本: ${title}${info.notebookId ? '\n点击在 NotebookLM 中打开' : ''}`);
-      if (info.notebookId) {
-        nbLinkEl.href = `https://notebooklm.google.com/notebook/${info.notebookId}`;
-        nbLinkEl.style.display = 'inline-flex';
-        nbBadgeEl.onclick = (e) => {
-          if (!e.target.closest('a')) {
-            window.open(`https://notebooklm.google.com/notebook/${info.notebookId}`, '_blank');
-          }
-        };
-      } else {
-        nbLinkEl.style.display = 'none';
-        nbBadgeEl.onclick = null;
-      }
-      nbBadgeEl.style.display = 'inline-flex';
-    } else {
-      nbBadgeEl.style.display = 'none';
-    }
-    updatePosition();
+    if (!nbBadgeEl || !NLM.GeminiNotebookBadge) return;
+    await NLM.GeminiNotebookBadge.update(nbBadgeEl, convId, {
+      overrideInfo,
+      extractPageTokenHints,
+      getConversationId,
+      onUpdated: updatePosition
+    });
   }
 
   function refreshTitle() {
     const convId = getConversationId();
+    if (convId !== lastConvId) {
+      lastConvId = convId;
+      NLM.GeminiNotebookHistory?.close?.();
+    }
     if (!convId) {
       if (barContainer) barContainer.classList.add('nlm-gemini-hidden');
       return;
@@ -451,10 +400,14 @@ NLM.GeminiChatTitle = (() => {
 
     if (/(从笔记本中移除|Remove\s+from\s+notebook)/i.test(txt)) {
       clearBindingStorage(convId);
+      NLM.GeminiNotebookHistory?.invalidateCache?.();
+      NLM.GeminiNotebookHistory?.close?.();
       updateNotebookBadge(convId, { convId, notebookId: null, notebookTitle: null });
       showToast('已从笔记本中移除');
     } else if (/(添加到笔记本|Add\s+to\s+notebook)/i.test(txt)) {
       clearBindingStorage(convId);
+      NLM.GeminiNotebookHistory?.invalidateCache?.();
+      NLM.GeminiNotebookHistory?.close?.();
       updateNotebookBadge(convId, { convId, notebookId: null, notebookTitle: null });
     }
   }
@@ -469,10 +422,11 @@ NLM.GeminiChatTitle = (() => {
         }
       });
     } catch (_) {}
-    notebookCache.delete(convId);
+    NLM.GeminiNotebookBadge?.clearCache(convId);
   }
 
   function destroy() {
+    NLM.GeminiNotebookHistory?.destroy?.();
     if (pollIntervalId) clearInterval(pollIntervalId);
     if (animFrameId) cancelAnimationFrame(animFrameId);
     window.removeEventListener('resize', updatePosition);

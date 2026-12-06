@@ -100,6 +100,7 @@
 - `gArtLc` / `v9rmvd` / `rc3d8d` / `V5N4be`：Studio 产物（音频概览、闪卡、测验等）的列举、详情读取、重命名与删除。
 - `Ljjv0c` / `QA9ei` / `e3bVqc` / `LBwxtb`：Fast / Deep Research 联网研究启动、任务轮询与候选来源一键导入。
 - `MUAZcd` (Gemini)：Gemini 对话标题云端重命名（Payload: `[null, [["title"], ["c_<convId>", newTitle]], null, "generic"]`，彻底杜绝侧边栏 DOM 模拟点击失效）。
+- `MaZiqc` (Gemini)：拉取指定笔记本下的过往对话列表（Payload: `[30, cursor, [null, null, 1, "notebooks/<notebookId>", 1]]`，`source-path: /notebook/<notebookId>`，用于顶部归属笔记本胶囊的过往对话下拉浮层）。
 
 ---
 
@@ -224,6 +225,6 @@
 3. **4 位版本号自增**：`manifest.json` 是否已自动递增第 4 位调试版本号？
 4. **语法与格式校验**：必须通过 Node.js AST 校验（`node -e "new (require('vm').Script)(fs.readFileSync(...))"`）确保零语法错误。
 5. **清单注册与双平台保护**：若新增了拆分子模块，必须在 `manifest.json` 的 `content_scripts` 中按依赖拓扑注册；且**绝对保证 NotebookLM 与 Gemini 双平台配置同时存在**。
-6. **规范闭环询问**：回复第一行是否打印了 4 位版本号？文末是否主动询问用户是否更新固化规范？
+6. **版本首行输出**：回复第一行是否打印了 4 位版本号？（规范持久化改由用户按需调用系统自带 `/learn`，不再在文末主动询问。）
 
 
