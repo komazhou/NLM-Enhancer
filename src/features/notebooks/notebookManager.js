@@ -91,6 +91,9 @@ NLM.NotebookManager = (() => {
       const list = await NLM.Rpc.listNotebooks();
       if (Array.isArray(list)) {
         list.forEach(nb => cachedNotebookMap.set(nb.id, nb));
+        try {
+          chrome?.storage?.local?.set({ nlm_notebooks_cache_v1: { list, updatedAt: Date.now() } });
+        } catch (_) {}
       }
     } catch (e) {}
   }
@@ -242,81 +245,77 @@ NLM.NotebookManager = (() => {
     }
   }
 
-  function createCardRenameBtn(id, currentTitle, card) {
-    const renameBtn = document.createElement('button');
-    renameBtn.type = 'button';
-    renameBtn.className = 'nlm-card-clone-btn nlm-card-rename-btn';
-    renameBtn.title = '重命名笔记本';
-    renameBtn.innerHTML = '<span>✏️</span>';
-
-    const stopBubble = (e) => e.stopPropagation();
-    renameBtn.addEventListener('mousedown', stopBubble);
-    renameBtn.addEventListener('pointerdown', stopBubble);
-
-    renameBtn.onclick = async (e) => {
+  function createCardActionBtn(extraClass, title, emoji, onClick) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = extraClass ? `nlm-card-clone-btn ${extraClass}` : 'nlm-card-clone-btn';
+    btn.title = title;
+    btn.innerHTML = `<span>${emoji}</span>`;
+    const stop = (e) => e.stopPropagation();
+    btn.addEventListener('mousedown', stop);
+    btn.addEventListener('pointerdown', stop);
+    btn.onclick = (e) => {
       e.preventDefault();
       e.stopPropagation();
+      onClick(btn);
+    };
+    return btn;
+  }
+
+  function createCardRenameBtn(id, currentTitle, card) {
+    return createCardActionBtn('nlm-card-rename-btn', '重命名笔记本', '✏️', async (btn) => {
       const latestTitle = extractNotebookInfo(card).title || currentTitle;
       const newTitle = prompt('请输入新的笔记本名称：', latestTitle);
       if (!newTitle || !newTitle.trim() || newTitle.trim() === latestTitle) return;
-
       const trimmed = newTitle.trim();
-      renameBtn.disabled = true;
+      btn.disabled = true;
       try {
         await NLM.Rpc.renameNotebook(id, trimmed);
         const titleEl = card.querySelector('.gds-title-l.title, .title, [class*="title"], h3, h4');
         if (titleEl) titleEl.textContent = trimmed;
-        if (NLM.DOM?.showToast) NLM.DOM.showToast(`✓ 已重命名为「${trimmed}」`, window.innerWidth / 2, 100, true);
+        NLM.DOM?.showToast?.(`✓ 已重命名为「${trimmed}」`, window.innerWidth / 2, 100, true);
       } catch (err) {
         console.error(LOG, '重命名笔记本失败:', err);
         alert(`重命名失败: ${err.message || '网络或鉴权异常'}`);
       } finally {
-        renameBtn.disabled = false;
+        btn.disabled = false;
       }
-    };
-    return renameBtn;
+    });
   }
 
-  function createCardCloneBtn(id, title) {
-    const cloneBtn = document.createElement('button');
-    cloneBtn.type = 'button';
-    cloneBtn.className = 'nlm-card-clone-btn';
-    cloneBtn.title = '复制笔记本（含全部来源）';
-    cloneBtn.innerHTML = '<span>📋</span><span>复制</span>';
+  function createCardCloneBtn(id, title, card) {
+    return createCardActionBtn('', '复制笔记本（含全部来源与配置）', '📋', () => {
+      const latestTitle = extractNotebookInfo(card).title || title;
+      NLM.NotebookCloneModal.show(id, latestTitle, {
+        openAfterClone: false,
+        onCloned: () => setTimeout(() => window.location.reload(), 600)
+      });
+    });
+  }
 
-    const stopBubble = (e) => e.stopPropagation();
-    cloneBtn.addEventListener('mousedown', stopBubble);
-    cloneBtn.addEventListener('pointerdown', stopBubble);
-
-    cloneBtn.onclick = async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const newTitle = prompt('请输入新笔记本名称：', `${title} (副本)`);
-      if (!newTitle) return;
-
-      cloneBtn.disabled = true;
-      cloneBtn.innerText = '正在复制...';
-      if (NLM.DOM?.showToast) NLM.DOM.showToast(`正在复制「${title}」...`, window.innerWidth / 2, 100, true);
-
+  function createCardDeleteBtn(id, currentTitle, card) {
+    return createCardActionBtn('nlm-card-delete-btn', '删除笔记本', '🗑️', async (btn) => {
+      const latestTitle = extractNotebookInfo(card).title || currentTitle;
+      if (!confirm(`确定永久删除笔记本「${latestTitle}」吗？此操作不可撤销。`)) return;
+      btn.disabled = true;
       try {
-        const res = await NLM.Rpc.cloneNotebook(id, newTitle.trim());
-        if (NLM.DOM?.showToast) NLM.DOM.showToast(`已复制为「${res.newNotebookTitle}」`, window.innerWidth / 2, 100, true);
-        else alert(`已复制为「${res.newNotebookTitle}」`);
-        setTimeout(() => window.location.reload(), 800);
+        await NLM.Rpc.deleteNotebook(id);
+        cachedNotebookMap.delete(id);
+        NLM.NotebookSwitcherModal?.refresh?.();
+        card.remove();
+        NLM.DOM?.showToast?.(`✓ 已删除笔记本「${latestTitle}」`, window.innerWidth / 2, 100, true);
       } catch (err) {
-        console.error(LOG, '复制笔记本失败:', err);
-        alert(`复制失败: ${err.message || '网络或鉴权异常'}`);
-        cloneBtn.disabled = false;
-        cloneBtn.innerHTML = '<span>📋</span><span>复制</span>';
+        console.error(LOG, '删除笔记本失败:', err);
+        alert(`删除失败: ${err.message || '网络或鉴权异常'}`);
+        btn.disabled = false;
       }
-    };
-    return cloneBtn;
+    });
   }
 
   function decorateCardWithActions(card) {
     const misplaced = card.querySelector('.primary-action-button .nlm-card-clone-btn');
     if (misplaced) misplaced.remove();
-    if (card.querySelector('.nlm-card-clone-btn')) return;
+    if (card.querySelector('.nlm-card-actions-rail')) return;
 
     const { id, title } = extractNotebookInfo(card);
     if (!id) return;
@@ -324,26 +323,28 @@ NLM.NotebookManager = (() => {
     const matchTag = title.match(/^[【\[](工作|学习|项目|归档)[】\]]/);
     if (matchTag) card.dataset.nlmTag = matchTag[1];
 
-    const actionContainer = card.querySelector('project-action-button') ||
-                            card.querySelector('.project-button-box') ||
-                            card.querySelector('.project-card-actions, .actions, .action-buttons') ||
-                            card;
+    const rail = document.createElement('div');
+    rail.className = 'nlm-card-actions-rail';
+    const stopBubble = (e) => e.stopPropagation();
+    rail.addEventListener('click', stopBubble);
+    rail.addEventListener('mousedown', stopBubble);
+    rail.addEventListener('pointerdown', stopBubble);
 
     const colBtn = NLM.NotebookCollections?.createCardCollectionBtn
       ? NLM.NotebookCollections.createCardCollectionBtn(id, () => applyHomepageFilters())
       : null;
     const renameBtn = createCardRenameBtn(id, title, card);
-    const cloneBtn = createCardCloneBtn(id, title);
+    const cloneBtn = createCardCloneBtn(id, title, card);
+    const deleteBtn = createCardDeleteBtn(id, title, card);
 
-    if (actionContainer.tagName && actionContainer.tagName.toLowerCase() === 'project-action-button') {
-      actionContainer.insertBefore(cloneBtn, actionContainer.firstChild);
-      actionContainer.insertBefore(renameBtn, cloneBtn);
-      if (colBtn) actionContainer.insertBefore(colBtn, renameBtn);
-    } else {
-      if (colBtn) actionContainer.appendChild(colBtn);
-      actionContainer.appendChild(renameBtn);
-      actionContainer.appendChild(cloneBtn);
-    }
+    if (colBtn) rail.appendChild(colBtn);
+    rail.appendChild(renameBtn);
+    rail.appendChild(cloneBtn);
+    rail.appendChild(deleteBtn);
+
+    const host = card.querySelector('mat-card, .mat-mdc-card, .project-button-box') || card;
+    host.classList.add('nlm-card-has-rail');
+    host.appendChild(rail);
   }
 
   function findNotebookLogoElement() {
@@ -433,9 +434,11 @@ NLM.NotebookManager = (() => {
 
   function tick() {
     if (isHomepage()) {
+      NLM.NotebookCloneModal?.removeHeaderButton?.();
       scanAndDecorate();
     } else {
       bindNotebookLogo();
+      NLM.NotebookCloneModal?.syncHeaderButton?.();
     }
   }
 
@@ -471,7 +474,11 @@ NLM.NotebookManager = (() => {
     const mergeBtn = document.getElementById('nlm-homepage-merge-btn');
     if (mergeBtn) mergeBtn.remove();
 
+    document.querySelectorAll('.nlm-card-actions-rail').forEach(r => r.remove());
+    document.querySelectorAll('.nlm-card-has-rail').forEach(el => el.classList.remove('nlm-card-has-rail'));
     document.querySelectorAll('.nlm-card-clone-btn').forEach(b => b.remove());
+    NLM.NotebookCloneModal?.removeHeaderButton?.();
+    NLM.NotebookCloneModal?.close?.();
     document.querySelectorAll('.nlm-card-source-match').forEach(b => b.remove());
     document.querySelectorAll('[data-nlm-tag]').forEach(r => delete r.dataset.nlmTag);
     document.querySelectorAll('[data-nlm-switcher-bound]').forEach(el => delete el.dataset.nlmSwitcherBound);

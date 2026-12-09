@@ -9,10 +9,36 @@ window.NLM = NLM;
 
 NLM.NotebookSwitcherModal = (() => {
   const LOG = '[NLM NotebookSwitcherModal]';
+  const CACHE_KEY = 'nlm_notebooks_cache_v1';
+  const CACHE_TTL_MS = 2 * 60 * 1000;
+  const INITIAL_RENDER_LIMIT = 80;
+
   let cachedNotebooks = null;
+  let cachedUpdatedAt = 0;
+  let isRefreshing = false;
+  let isExpanded = false;
   let activeOverlay = null;
   let selectedIndex = 0;
   let filteredList = [];
+
+  function readPersistedCache() {
+    return new Promise((resolve) => {
+      try {
+        if (!chrome?.storage?.local) return resolve(null);
+        chrome.storage.local.get(CACHE_KEY, (res) => {
+          const entry = res?.[CACHE_KEY];
+          resolve(entry && Array.isArray(entry.list) ? entry : null);
+        });
+      } catch (_) { resolve(null); }
+    });
+  }
+
+  function writePersistedCache(list, updatedAt = Date.now()) {
+    try {
+      if (!chrome?.storage?.local) return;
+      chrome.storage.local.set({ [CACHE_KEY]: { list, updatedAt } });
+    } catch (_) {}
+  }
 
   function getCurrentNotebookId() {
     const match = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
@@ -36,6 +62,9 @@ NLM.NotebookSwitcherModal = (() => {
             <button type="button" class="nlm-switcher-clear-btn" id="nlm-switcher-clear-btn" style="display:none" title="清空搜索">✕</button>
           </div>
           <div class="nlm-switcher-header-actions">
+            <button type="button" class="nlm-switcher-action-btn" id="nlm-switcher-refresh-btn" title="立即从云端同步最新列表">
+              <span>🔄</span>
+            </button>
             <button type="button" class="nlm-switcher-action-btn nlm-switcher-create-btn" id="nlm-switcher-create-btn" title="新建空白笔记本">
               <span>➕</span>
               <span>新建</span>
@@ -114,7 +143,7 @@ NLM.NotebookSwitcherModal = (() => {
       }
     });
 
-    countEl.textContent = `共 ${filteredList.length} 个笔记本`;
+    countEl.textContent = `共 ${filteredList.length} 个笔记本${isRefreshing ? ' · 同步中...' : ''}`;
 
     if (filteredList.length === 0) {
       listEl.style.display = 'none';
@@ -131,7 +160,11 @@ NLM.NotebookSwitcherModal = (() => {
     if (selectedIndex >= filteredList.length) selectedIndex = 0;
     if (selectedIndex < 0) selectedIndex = 0;
 
-    listEl.innerHTML = filteredList.map((nb, idx) => {
+    const visibleList = (!q && !isExpanded && filteredList.length > INITIAL_RENDER_LIMIT)
+      ? filteredList.slice(0, INITIAL_RENDER_LIMIT)
+      : filteredList;
+
+    const rowsHtml = visibleList.map((nb, idx) => {
       const isCurrent = (nb.id === currentId);
       const isSelected = (idx === selectedIndex);
       const titleEsc = escapeHtml(nb.title || '未命名笔记本');
@@ -155,16 +188,10 @@ NLM.NotebookSwitcherModal = (() => {
       `;
     }).join('');
 
-    listEl.querySelectorAll('.nlm-switcher-item').forEach(item => {
-      const idx = parseInt(item.dataset.index, 10);
-      item.onmouseenter = () => {
-        selectedIndex = idx;
-        updateSelectedClass();
-      };
-      item.onclick = (e) => {
-        openNotebook(item.dataset.id, e.ctrlKey || e.metaKey);
-      };
-    });
+    const moreHtml = (!q && !isExpanded && filteredList.length > INITIAL_RENDER_LIMIT)
+      ? `<button type="button" id="nlm-switcher-expand-btn" style="margin:6px auto;padding:6px 14px;border:1px solid #dadce0;border-radius:14px;background:#f8f9fa;color:#1a73e8;font-size:12px;cursor:pointer;">展开剩余 ${filteredList.length - INITIAL_RENDER_LIMIT} 个笔记本</button>`
+      : '';
+    listEl.innerHTML = rowsHtml + moreHtml;
   }
 
   function openNotebook(notebookId, openInNewTab = false) {
@@ -245,18 +272,39 @@ NLM.NotebookSwitcherModal = (() => {
     }
   }
 
-  async function loadData() {
-    if (cachedNotebooks) {
-      renderList(activeOverlay?.querySelector('#nlm-switcher-search-input')?.value || '');
-      return;
+  async function loadData(forceRefresh = false) {
+    const getQuery = () => activeOverlay?.querySelector('#nlm-switcher-search-input')?.value || '';
+    if (!cachedNotebooks) {
+      const persisted = await readPersistedCache();
+      if (persisted?.list?.length) {
+        cachedNotebooks = persisted.list;
+        cachedUpdatedAt = persisted.updatedAt || 0;
+        renderList(getQuery());
+      }
+    } else {
+      renderList(getQuery());
     }
 
+    const isFresh = cachedNotebooks && (Date.now() - cachedUpdatedAt < CACHE_TTL_MS);
+    if (!forceRefresh && isFresh) return;
+    if (isRefreshing) return;
+
+    isRefreshing = true;
+    if (cachedNotebooks && activeOverlay) renderList(getQuery());
     try {
       const list = await NLM.Rpc.listNotebooks();
       cachedNotebooks = list || [];
-      renderList(activeOverlay?.querySelector('#nlm-switcher-search-input')?.value || '');
+      cachedUpdatedAt = Date.now();
+      writePersistedCache(cachedNotebooks, cachedUpdatedAt);
+      isRefreshing = false;
+      if (activeOverlay) renderList(getQuery());
     } catch (err) {
+      isRefreshing = false;
       console.error(LOG, '获取笔记本列表失败:', err);
+      if (cachedNotebooks && activeOverlay) {
+        renderList(getQuery());
+        return;
+      }
       if (activeOverlay) {
         const loadingEl = activeOverlay.querySelector('#nlm-switcher-loading');
         if (loadingEl) {
@@ -286,11 +334,33 @@ NLM.NotebookSwitcherModal = (() => {
     const searchInput = overlay.querySelector('#nlm-switcher-search-input');
     const clearBtn = overlay.querySelector('#nlm-switcher-clear-btn');
     const closeBtn = overlay.querySelector('#nlm-switcher-close-btn');
+    const refreshBtn = overlay.querySelector('#nlm-switcher-refresh-btn');
     const createBtn = overlay.querySelector('#nlm-switcher-create-btn');
     const emptyCreateBtn = overlay.querySelector('#nlm-switcher-empty-create');
+    const listEl = overlay.querySelector('#nlm-switcher-list');
 
     closeBtn.onclick = () => close();
     overlay.onclick = (e) => { if (e.target === overlay) close(); };
+    if (refreshBtn) refreshBtn.onclick = () => loadData(true);
+
+    listEl.addEventListener('mouseover', (e) => {
+      const item = e.target.closest('.nlm-switcher-item');
+      if (!item) return;
+      const idx = parseInt(item.dataset.index, 10);
+      if (!Number.isNaN(idx) && idx !== selectedIndex) {
+        selectedIndex = idx;
+        updateSelectedClass();
+      }
+    });
+    listEl.addEventListener('click', (e) => {
+      if (e.target.closest('#nlm-switcher-expand-btn')) {
+        isExpanded = true;
+        renderList(searchInput.value);
+        return;
+      }
+      const item = e.target.closest('.nlm-switcher-item');
+      if (item) openNotebook(item.dataset.id, e.ctrlKey || e.metaKey);
+    });
 
     searchInput.oninput = () => {
       const val = searchInput.value;
@@ -331,6 +401,7 @@ NLM.NotebookSwitcherModal = (() => {
     document.body.appendChild(overlay);
     activeOverlay = overlay;
     selectedIndex = 0;
+    isExpanded = false;
 
     bindModalEvents(overlay);
 
@@ -356,6 +427,9 @@ NLM.NotebookSwitcherModal = (() => {
     show,
     close,
     isOpen,
-    refresh: () => { cachedNotebooks = null; }
+    refresh: () => {
+      cachedUpdatedAt = 0;
+      if (cachedNotebooks) writePersistedCache(cachedNotebooks, 0);
+    }
   };
 })();

@@ -1423,9 +1423,7 @@ body.nlm-studio-expanded .nlm-chat-nav-toolbar {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-}
   line-clamp: 2;
-  -webkit-box-orient: vertical;
 }
 
 .nlm-search-empty {
@@ -4111,8 +4109,6 @@ body.nlm-bulk-deleting-in-progress .cdk-overlay-pane {
     color: #8ab4f8 !important;
   }
 }
-  color: #ffffff !important;
-}
 
 @media (prefers-color-scheme: dark) {
   .nlm-tag,
@@ -6185,58 +6181,202 @@ body.nlm-studio-expanded .nlm-mermaid-trigger {
  * 来源管理侧边栏就地增强 (Sidebar Enhancements)
  * ========================================== */
 
-/* 被过滤隐藏的卡片样式 */
-.single-source-container.nlm-source-hidden {
-  height: 0 !important;
+/* ==========================================================================
+   来源列表 2 行截断紧凑布局与悬停完整标题浮窗
+   ========================================================================== */
+body .scroll-area-desktop,
+body .cdk-virtual-scroll-content-wrapper {
+  grid-auto-rows: auto !important;
+}
+
+body single-source-container:not(.nlm-source-hidden),
+body .single-source-container:not(.nlm-source-hidden),
+body div.single-source-container[class]:not(.nlm-source-hidden),
+body .scroll-area-desktop .single-source-container:not(.nlm-source-hidden),
+body .scroll-area-desktop > *:not(.nlm-source-hidden):has(> .single-source-container),
+body .scroll-area-desktop > *:not(.nlm-source-hidden):has(> .nlm-source-card-item),
+body .cdk-virtual-scroll-content-wrapper > *:not(.nlm-source-hidden):has(> .single-source-container),
+body .cdk-virtual-scroll-content-wrapper > *:not(.nlm-source-hidden):has(> .nlm-source-card-item),
+body mat-list-item.single-source:not(.nlm-source-hidden),
+body .mat-mdc-list-item.single-source-container:not(.nlm-source-hidden),
+body .source-list-item:not(.nlm-source-hidden),
+body .source-card:not(.nlm-source-hidden),
+body .nlm-source-card-item:not(.nlm-source-hidden) {
+  height: auto !important;
+  block-size: auto !important;
+  min-height: 48px !important;
+  min-block-size: 48px !important;
+  max-height: none !important;
+  max-block-size: none !important;
+  flex: 0 0 auto !important;
+  flex-basis: auto !important;
+  contain: style !important;
+  content-visibility: visible !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+  padding-block: 4px !important;
+  margin-bottom: 4px !important;
+}
+
+body .single-source-container:not(.nlm-source-hidden) .source-title-column,
+body .nlm-source-card-item:not(.nlm-source-hidden) .source-title-column,
+body single-source-container:not(.nlm-source-hidden) > div,
+body .single-source-container:not(.nlm-source-hidden) > div,
+body .nlm-source-card-item:not(.nlm-source-hidden) > div,
+body single-source-container:not(.nlm-source-hidden) .source-card,
+body .single-source-container:not(.nlm-source-hidden) .source-card {
+  height: auto !important;
+  block-size: auto !important;
   min-height: 0 !important;
+  min-block-size: 0 !important;
+  max-height: none !important;
+  max-block-size: none !important;
+  flex-basis: auto !important;
+  overflow: visible !important;
+}
+
+body .single-source-container:not(.nlm-source-hidden) .source-title-column,
+body .nlm-source-card-item:not(.nlm-source-hidden) .source-title-column {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  padding-block: 4px !important;
+}
+
+body single-source-container .mat-mdc-list-item-line,
+body .single-source-container .mat-mdc-list-item-line,
+body .single-source-container .source-card-content,
+body .single-source-container .source-item-info,
+body .single-source-container .gemini-chat-group-title,
+body .single-source-container .source-title:not(:has(> span:not(.nlm-card-tag-dots-container):not(.source-title-lock-icon):not(.nlm-card-tag-dot))),
+body .nlm-source-card-item .source-title:not(:has(> span:not(.nlm-card-tag-dots-container):not(.source-title-lock-icon):not(.nlm-card-tag-dot))) {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  line-clamp: 2 !important;
+  height: auto !important;
+  block-size: auto !important;
+  min-height: 0 !important;
+  min-block-size: 0 !important;
+  max-height: calc(1.4em * 2 + 2px) !important;
+  max-block-size: calc(1.4em * 2 + 2px) !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  line-height: 1.4 !important;
+}
+
+body .single-source-container .source-title:has(> span:not(.nlm-card-tag-dots-container):not(.source-title-lock-icon):not(.nlm-card-tag-dot)),
+body .nlm-source-card-item .source-title:has(> span:not(.nlm-card-tag-dots-container):not(.source-title-lock-icon):not(.nlm-card-tag-dot)) {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  width: 100% !important;
+  height: auto !important;
+  block-size: auto !important;
+  min-height: 0 !important;
+  min-block-size: 0 !important;
+  max-height: calc(1.4em * 2 + 4px) !important;
+  max-block-size: calc(1.4em * 2 + 4px) !important;
+  overflow: hidden !important;
+  line-height: 1.4 !important;
+}
+
+body .single-source-container .source-title > span:not(.nlm-card-tag-dots-container):not(.source-title-lock-icon):not(.nlm-card-tag-dot),
+body .nlm-source-card-item .source-title > span:not(.nlm-card-tag-dots-container):not(.source-title-lock-icon):not(.nlm-card-tag-dot),
+body .single-source-container .nlm-card-clean-title,
+body .nlm-source-card-item .nlm-card-clean-title {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  line-clamp: 2 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  block-size: auto !important;
+  max-height: calc(1.4em * 2 + 2px) !important;
+  max-block-size: calc(1.4em * 2 + 2px) !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  line-height: 1.4 !important;
+}
+
+/* 来源长标题悬停完整展示浮窗 */
+.nlm-source-title-tooltip {
+  position: fixed;
+  z-index: 1000001;
+  pointer-events: none;
+  display: none;
+  box-sizing: border-box;
+  max-width: min(380px, calc(100vw - 24px));
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.98);
+  color: #1f2937;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.48;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nlm-source-title-tooltip[data-placement="bottom"] {
+  transform: translateY(-4px);
+}
+
+.nlm-source-title-tooltip[data-placement="top"] {
+  transform: translateY(4px);
+}
+
+.nlm-source-title-tooltip.nlm-show {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+.nlm-source-title-tooltip.nlm-dark {
+  background: rgba(32, 33, 36, 0.97);
+  color: #e8eaed;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  .nlm-source-title-tooltip {
+    background: rgba(32, 33, 36, 0.97);
+    color: #e8eaed;
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* 被过滤隐藏的卡片样式 */
+body .single-source-container.nlm-source-hidden,
+body .nlm-source-card-item.nlm-source-hidden {
+  height: 0 !important;
+  block-size: 0 !important;
+  min-height: 0 !important;
+  min-block-size: 0 !important;
+  max-height: 0 !important;
+  max-block-size: 0 !important;
+  flex: 0 0 0 !important;
   overflow: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
   margin: 0 !important;
   padding: 0 !important;
   border: none !important;
-}
-
-/* ==========================================================================
-   来源列表多行标题自适应高度与卡片防重叠修复
-   ========================================================================== */
-single-source-container,
-.single-source-container,
-mat-list-item.single-source,
-.mat-mdc-list-item.single-source-container,
-.source-list-item,
-.source-card {
-  height: auto !important;
-  min-height: 48px !important;
-  max-height: none !important;
-  overflow: visible !important;
-  margin-bottom: 4px !important;
-}
-
-single-source-container .mat-mdc-list-item-line,
-.single-source-container .mat-mdc-list-item-line,
-.single-source-container .source-title,
-.single-source-container .source-card-content,
-.single-source-container .source-item-info,
-.single-source-container .nlm-card-clean-title,
-.single-source-container .gemini-chat-group-title {
-  height: auto !important;
-  max-height: none !important;
-  white-space: normal !important;
-  word-break: break-word !important;
-  overflow: visible !important;
-  line-height: 1.4 !important;
-  display: inline-block !important;
-}
-
-single-source-container > div,
-.single-source-container > div,
-single-source-container .source-card,
-.single-source-container .source-card {
-  height: auto !important;
-  min-height: 44px !important;
-  padding-top: 4px !important;
-  padding-bottom: 4px !important;
 }
 
 /* 侧边栏搜索框容器 */
@@ -6651,7 +6791,7 @@ single-source-container .source-card,
   .nlm-sidebar-tag-bar::-webkit-scrollbar-thumb {
     background: rgba(255, 255, 255, 0.2);
   }
-}
+
   .nlm-sidebar-search-input {
     color: #e8eaed;
     background-color: rgba(255, 255, 255, 0.06);

@@ -104,6 +104,10 @@
       await safeInit('GeminiSourceJump', () => NLM.GeminiSourceJump.init());
     }
 
+    if (NLM.SourceTitleTooltip) {
+      await safeInit('SourceTitleTooltip', () => NLM.SourceTitleTooltip.init());
+    }
+
     if (settings.mermaidEnabled !== false) {
       await safeInit('MermaidRender', () => NLM.MermaidRender.init());
     }
@@ -362,7 +366,18 @@
       }
     });
 
+    function recordCurrentNotebook() {
+      const match = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
+      if (!match) return null;
+      const id = match[1];
+      const titleEl = document.querySelector('.notebook-title, input[aria-label*="笔记本标题"], input[aria-label*="Title"], h1');
+      const title = titleEl?.value?.trim() || titleEl?.textContent?.trim() || document.title.replace(/\s*[-–|]\s*NotebookLM.*$/i, '').trim() || '当前笔记本';
+      chrome.storage.local.set({ nlm_last_notebook_id: id, nlm_last_notebook_title: title });
+      return { id, title };
+    }
+
     function syncHomepageNotebooks() {
+      recordCurrentNotebook();
       setTimeout(() => {
         const isNotebookPage = window.location.pathname.includes('/notebook/');
         if (!isNotebookPage) {
@@ -382,12 +397,9 @@
             chrome.storage.local.set({ nlm_user_notebooks: list });
           }
         } else {
-          const match = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
-          if (match) {
-            const id = match[1];
-            chrome.storage.local.set({ nlm_last_notebook_id: id });
-            const titleEl = document.querySelector('.notebook-title, input[aria-label*="笔记本标题"], input[aria-label*="Title"], h1');
-            const title = titleEl?.value || titleEl?.textContent?.trim() || document.title.replace(/\s*[-–|]\s*NotebookLM.*$/i, '').trim() || '当前笔记本';
+          const current = recordCurrentNotebook();
+          if (current) {
+            const { id, title } = current;
             const sourceCards = document.querySelectorAll('.source-item, [class*="source-card"], mat-list-item');
             const sourceCount = sourceCards.length || 0;
             chrome.storage.local.get(['nlm_user_notebooks'], (res) => {
@@ -406,6 +418,10 @@
       }, 1800);
     }
     syncHomepageNotebooks();
+    window.addEventListener('focus', recordCurrentNotebook);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') recordCurrentNotebook();
+    });
 
     console.log(LOG, '✅ 全部模块初始化完成');
   } catch (err) {

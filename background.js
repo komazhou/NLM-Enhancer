@@ -54,44 +54,63 @@ function setupContextMenus() {
   });
 }
 
-function flashBadge(text, color) {
-  chrome.action.setBadgeBackgroundColor({ color });
-  chrome.action.setBadgeText({ text });
-  setTimeout(() => chrome.action.setBadgeText({ text: '' }), 2500);
-}
+let pickerWindowId = null;
 
-async function resolveTargetNotebookId() {
-  const store = await chrome.storage.local.get(['nlm_last_notebook_id']);
-  if (store.nlm_last_notebook_id) return store.nlm_last_notebook_id;
-  const nlmTabs = await chrome.tabs.query({ url: ['https://notebooklm.google.com/notebook/*', 'https://notebook.google.com/notebook/*'] });
-  for (const t of nlmTabs) {
-    const m = (t.url || '').match(/\/notebook\/([a-zA-Z0-9_-]+)/);
-    if (m) return m[1];
+async function openClipPicker(info, tab) {
+  const mode = info.menuItemId === 'nlm-send-selection'
+    ? 'selection'
+    : (info.menuItemId === 'nlm-send-link' ? 'link' : 'page');
+  const url = mode === 'link' ? info.linkUrl : (info.pageUrl || tab?.url || '');
+  const payload = {
+    mode,
+    url,
+    title: (tab?.title || '').trim(),
+    selectionText: info.selectionText || '',
+    createdAt: Date.now()
+  };
+
+  const storeApi = chrome.storage.session || chrome.storage.local;
+  await storeApi.set({ nlm_pending_clip_v1: payload });
+
+  if (pickerWindowId !== null) {
+    await chrome.windows.remove(pickerWindowId).catch(() => {});
+    pickerWindowId = null;
   }
-  const list = await NLM.Rpc?.listNotebooks?.();
-  return list?.[0]?.id || null;
+
+  const width = 480;
+  const height = 620;
+  const opts = {
+    url: chrome.runtime.getURL('picker/index.html'),
+    type: 'popup',
+    width,
+    height,
+    focused: true
+  };
+  try {
+    if (tab?.windowId) {
+      const parentWin = await chrome.windows.get(tab.windowId);
+      if (typeof parentWin.left === 'number' && typeof parentWin.width === 'number') {
+        opts.left = Math.max(0, Math.round(parentWin.left + (parentWin.width - width) / 2));
+        opts.top = Math.max(0, Math.round((parentWin.top || 0) + ((parentWin.height || height) - height) / 2));
+      }
+    }
+  } catch (_) {}
+
+  const win = await chrome.windows.create(opts);
+  pickerWindowId = win?.id ?? null;
 }
 
 if (chrome.contextMenus?.onClicked) {
-  chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-    try {
-      const nbId = await resolveTargetNotebookId();
-      if (!nbId) throw new Error('未找到可用笔记本');
-      if (info.menuItemId === 'nlm-send-selection' && info.selectionText) {
-        const title = (tab?.title ? `[摘录] ${tab.title}` : '网页划词摘录').slice(0, 120);
-        await NLM.Rpc.addTextSource(nbId, title, info.selectionText);
-      } else {
-        const targetUrl = info.menuItemId === 'nlm-send-link' ? info.linkUrl : (info.pageUrl || tab?.url);
-        if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) throw new Error('无效 URL');
-        await NLM.Rpc.addUrls(nbId, [targetUrl]);
-      }
-      flashBadge('✓', '#10b981');
-    } catch (err) {
-      console.error('[NLM BG] 右键发送失败:', err);
-      flashBadge('!', '#ef4444');
-    }
+  chrome.contextMenus.onClicked.addListener((info, tab) => {
+    openClipPicker(info, tab).catch((err) => {
+      console.error('[NLM BG] 打开剪藏选择器失败:', err);
+    });
   });
 }
+
+chrome.runtime.onStartup.addListener(() => {
+  setupContextMenus();
+});
 
 chrome.runtime.onInstalled.addListener((details) => {
   setupContextMenus();

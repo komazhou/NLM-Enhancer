@@ -309,6 +309,10 @@ NLM.GeminiNotebookHistory = (() => {
     else listCache.clear();
   }
 
+  function reposition() {
+    if (isOpen) positionPopover();
+  }
+
   function destroy() {
     close();
     if (popoverEl) {
@@ -322,6 +326,7 @@ NLM.GeminiNotebookHistory = (() => {
     open,
     close,
     toggle,
+    reposition,
     invalidateCache,
     destroy
   };

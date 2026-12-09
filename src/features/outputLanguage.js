@@ -73,16 +73,14 @@ NLM.OutputLanguage = (() => {
   }
 
   function findMountContainer() {
-    const container = document.querySelector('.chat-header-buttons');
-    if (!container || container.offsetParent === null) return null;
-    return container;
+    return NLM.DOM?.getOrCreateTopActionBar?.() || null;
   }
 
   function buildWidget() {
     if (rootEl) return;
     rootEl = document.createElement('div');
     rootEl.id = 'nlm-output-lang-root';
-    rootEl.style.cssText = 'position:relative;display:inline-flex;align-items:center;margin-right:4px;z-index:9990;font-family:system-ui,-apple-system,sans-serif;';
+    rootEl.style.cssText = 'position:relative;display:inline-flex;align-items:center;z-index:9990;font-family:system-ui,-apple-system,sans-serif;';
 
     triggerBtn = document.createElement('button');
     triggerBtn.type = 'button';

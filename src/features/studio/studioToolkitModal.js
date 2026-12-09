@@ -1,6 +1,6 @@
 /**
  * NLM Enhancer - Studio 工具箱模态窗 (NLM.StudioToolkitModal)
- * 职责：页内统一入口提供 Studio 产物下载/导出、整本 ZIP 打包、Fast/Deep 联网研究自动化
+ * 职责：页内统一入口提供 Studio 产物下载/导出与整本 ZIP 打包
  * 遵循 SRP / DRY / 内存防泄漏规范，单文件 < 300 行，单函数 < 60 行
  */
 
@@ -12,7 +12,6 @@ NLM.StudioToolkitModal = (() => {
 
   let triggerBtn = null;
   let observer = null;
-  let pollTimer = null;
   let isInitialized = false;
 
   const TYPE_LABELS = {
@@ -30,13 +29,6 @@ NLM.StudioToolkitModal = (() => {
   function getNotebookId() {
     const m = window.location.pathname.match(/\/notebook\/([a-zA-Z0-9_-]+)/);
     return m ? m[1] : null;
-  }
-
-  function stopPolling() {
-    if (pollTimer) {
-      clearInterval(pollTimer);
-      pollTimer = null;
-    }
   }
 
   function downloadTextFile(text, filename, mime = 'text/plain;charset=utf-8') {
@@ -140,10 +132,10 @@ NLM.StudioToolkitModal = (() => {
         const sources = await NLM.Rpc.exportAllSources(notebookId);
         sources.forEach((s, i) => entries.push({ name: `sources/${String(i + 1).padStart(2, '0')}_${(s.title || 'source').replace(/[\\/:*?"<>|]/g, '_')}.md`, content: `# ${s.title}\n\n${s.content || ''}` }));
       }
-      if (incChat && NLM.Rpc?.exportChatHistory) {
+      if (incChat && NLM.Rpc?.getChatHistory) {
         status.textContent = '正在拉取完整对话记录...';
-        const turns = await NLM.Rpc.exportChatHistory(notebookId);
-        const chatMd = (turns || []).map((t, i) => `## Turn ${i + 1}\n**Q:** ${t.query || ''}\n\n**A:**\n${t.answer || ''}\n`).join('\n---\n\n');
+        const msgs = await NLM.Rpc.getChatHistory(notebookId);
+        const chatMd = (msgs || []).map(m => `### ${m.role === 'user' ? '用户' : '助手'}\n\n${m.text || ''}\n`).join('\n---\n\n');
         entries.push({ name: 'chat_history.md', content: chatMd || '(暂无对话记录)' });
       }
       if (incStudio && NLM.Rpc?.listArtifacts) {
@@ -171,74 +163,6 @@ NLM.StudioToolkitModal = (() => {
     }
   }
 
-  function wireResearchPane(pane, notebookId) {
-    const startBtn = pane.querySelector('.nlm-res-go');
-    const status = pane.querySelector('.nlm-res-status');
-    const listEl = pane.querySelector('.nlm-res-list');
-    const importBtn = pane.querySelector('.nlm-res-import');
-    let currentTaskId = '';
-
-    startBtn.onclick = async () => {
-      const q = pane.querySelector('.nlm-res-query').value.trim();
-      if (!q) { status.textContent = '请输入研究主题或关键词。'; return; }
-      const mode = pane.querySelector('.nlm-res-mode').value;
-      const source = pane.querySelector('.nlm-res-source').value;
-      stopPolling();
-      startBtn.disabled = true;
-      importBtn.style.display = 'none';
-      listEl.innerHTML = '';
-      try {
-        status.textContent = '正在提交研究任务...';
-        const res = await NLM.Rpc.startResearch(notebookId, q, mode, source);
-        currentTaskId = res.taskId;
-        let polls = 0;
-        const tick = async () => {
-          polls++;
-          const tasks = await NLM.Rpc.pollResearch(notebookId);
-          const hit = tasks.find(t => t.taskId === currentTaskId) || tasks[0];
-          if (hit && hit.sources.length) {
-            stopPolling();
-            startBtn.disabled = false;
-            status.textContent = `✓ 发现 ${hit.sources.length} 篇候选来源`;
-            hit.sources.forEach(s => {
-              const row = document.createElement('label');
-              row.style.cssText = 'display:flex;align-items:center;gap:6px;padding:5px 8px;border-bottom:1px solid #f1f3f4;font-size:12px;cursor:pointer;';
-              row.innerHTML = `<input type="checkbox" checked data-url="${s.url}" data-title="${(s.title || '').replace(/"/g, '&quot;')}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${NLM.DOM?.escapeHtml ? NLM.DOM.escapeHtml(s.title || s.url) : (s.title || s.url)}</span>`;
-              listEl.appendChild(row);
-            });
-            importBtn.style.display = 'block';
-          } else if (polls >= 30) {
-            stopPolling();
-            startBtn.disabled = false;
-            status.textContent = '研究耗时较长，请稍后重试。';
-          } else {
-            status.textContent = `正在联网检索中... (${polls * 3}s)`;
-          }
-        };
-        pollTimer = setInterval(tick, 3000);
-        tick();
-      } catch (err) {
-        startBtn.disabled = false;
-        status.textContent = `启动失败: ${err.message || '请重试'}`;
-      }
-    };
-
-    importBtn.onclick = async () => {
-      const selected = Array.from(listEl.querySelectorAll('input:checked')).map(cb => ({ url: cb.dataset.url, title: cb.dataset.title }));
-      if (!selected.length) return;
-      importBtn.disabled = true;
-      try {
-        const res = await NLM.Rpc.importResearchSources(notebookId, currentTaskId, selected);
-        if (NLM.DOM?.showToast) NLM.DOM.showToast(`✓ 已导入 ${res.imported} 篇研究来源`, window.innerWidth / 2, 100, true);
-        status.textContent = `✓ 已成功导入 ${res.imported} 篇来源`;
-      } catch (err) {
-        status.textContent = `导入失败: ${err.message || '请重试'}`;
-      } finally {
-        importBtn.disabled = false;
-      }
-    };
-  }
-
   function show() {
     const notebookId = getNotebookId();
     if (!notebookId) { alert('请先进入具体笔记本页面后再打开工具箱。'); return; }
@@ -250,13 +174,12 @@ NLM.StudioToolkitModal = (() => {
     overlay.innerHTML = `
       <div style="width:560px;max-width:92vw;background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 12px 36px rgba(0,0,0,0.22);color:#202124;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong style="font-size:15px;">🧰 NLM Studio 与研究工具箱</strong>
+          <strong style="font-size:15px;">🧰 NLM Studio 工具箱</strong>
           <button type="button" class="nlm-tk-close" style="border:none;background:transparent;font-size:18px;cursor:pointer;color:#5f6368;">×</button>
         </div>
         <div style="display:flex;gap:8px;margin-bottom:12px;border-bottom:1px solid #e0e0e0;padding-bottom:8px;">
           <button type="button" class="nlm-tk-tab" data-tab="art" style="padding:5px 10px;border-radius:6px;border:none;background:#e8f0fe;color:#1a73e8;font-size:12px;font-weight:600;cursor:pointer;">Studio 产物</button>
           <button type="button" class="nlm-tk-tab" data-tab="zip" style="padding:5px 10px;border-radius:6px;border:none;background:#f1f3f4;color:#5f6368;font-size:12px;cursor:pointer;">整本打包 ZIP</button>
-          <button type="button" class="nlm-tk-tab" data-tab="res" style="padding:5px 10px;border-radius:6px;border:none;background:#f1f3f4;color:#5f6368;font-size:12px;cursor:pointer;">联网研究</button>
         </div>
         <div class="nlm-tk-pane-art" style="max-height:300px;overflow-y:auto;"></div>
         <div class="nlm-tk-pane-zip" style="display:none;font-size:12px;">
@@ -266,24 +189,13 @@ NLM.StudioToolkitModal = (() => {
           <div class="nlm-zip-status" style="min-height:18px;margin:8px 0;color:#5f6368;"></div>
           <button type="button" class="nlm-zip-go" style="width:100%;padding:8px;border:none;border-radius:8px;background:#1a73e8;color:#fff;font-size:13px;cursor:pointer;">生成并下载整本 ZIP</button>
         </div>
-        <div class="nlm-tk-pane-res" style="display:none;font-size:12px;">
-          <div style="display:flex;gap:6px;margin-bottom:8px;">
-            <input type="text" class="nlm-res-query" placeholder="输入研究主题或问题..." style="flex:1;padding:6px 10px;border:1px solid #dadce0;border-radius:6px;font-size:12px;">
-            <select class="nlm-res-mode" style="padding:6px;border:1px solid #dadce0;border-radius:6px;font-size:12px;"><option value="fast">Fast</option><option value="deep">Deep</option></select>
-            <select class="nlm-res-source" style="padding:6px;border:1px solid #dadce0;border-radius:6px;font-size:12px;"><option value="web">Web</option><option value="drive">Drive</option></select>
-            <button type="button" class="nlm-res-go" style="padding:6px 12px;border:none;border-radius:6px;background:#1a73e8;color:#fff;cursor:pointer;">研究</button>
-          </div>
-          <div class="nlm-res-status" style="min-height:18px;margin-bottom:6px;color:#5f6368;"></div>
-          <div class="nlm-res-list" style="max-height:190px;overflow-y:auto;border:1px solid #f1f3f4;border-radius:8px;margin-bottom:8px;"></div>
-          <button type="button" class="nlm-res-import" style="display:none;width:100%;padding:8px;border:none;border-radius:8px;background:#0d9488;color:#fff;font-size:13px;cursor:pointer;">导入已选研究来源</button>
-        </div>
       </div>`;
 
-    const closeFn = () => { stopPolling(); overlay.remove(); };
+    const closeFn = () => overlay.remove();
     overlay.querySelector('.nlm-tk-close').onclick = closeFn;
     overlay.onclick = (e) => { if (e.target === overlay) closeFn(); };
 
-    const panes = { art: overlay.querySelector('.nlm-tk-pane-art'), zip: overlay.querySelector('.nlm-tk-pane-zip'), res: overlay.querySelector('.nlm-tk-pane-res') };
+    const panes = { art: overlay.querySelector('.nlm-tk-pane-art'), zip: overlay.querySelector('.nlm-tk-pane-zip') };
     overlay.querySelectorAll('.nlm-tk-tab').forEach(btn => {
       btn.onclick = () => {
         Object.keys(panes).forEach(k => { panes[k].style.display = k === btn.dataset.tab ? 'block' : 'none'; });
@@ -296,24 +208,27 @@ NLM.StudioToolkitModal = (() => {
 
     renderArtifactsPane(panes.art, notebookId);
     panes.zip.querySelector('.nlm-zip-go').onclick = () => runZipExport(panes.zip, notebookId);
-    wireResearchPane(panes.res, notebookId);
     document.body.appendChild(overlay);
   }
 
   function syncButton() {
     if (!getNotebookId()) { if (triggerBtn) triggerBtn.style.display = 'none'; return; }
-    const container = document.querySelector('.chat-header-buttons');
-    if (!container || container.offsetParent === null) return;
+    const container = NLM.DOM?.getOrCreateTopActionBar?.();
+    if (!container) return;
     if (!triggerBtn) {
       triggerBtn = document.createElement('button');
       triggerBtn.type = 'button';
       triggerBtn.id = 'nlm-studio-toolkit-btn';
-      triggerBtn.title = '打开 Studio 产物导出、整本 ZIP 打包与联网研究工具箱';
+      triggerBtn.title = '打开 Studio 产物导出与整本 ZIP 打包工具箱';
       triggerBtn.innerHTML = '<span>🧰</span><span>工具箱</span>';
-      triggerBtn.style.cssText = 'display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 9px;margin-right:4px;border-radius:14px;border:1px solid rgba(128,128,128,0.28);background:rgba(255,255,255,0.88);color:#202124;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;';
-      triggerBtn.onclick = show;
+      triggerBtn.style.cssText = 'display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 9px;border-radius:14px;border:1px solid rgba(128,128,128,0.28);background:rgba(255,255,255,0.88);color:#202124;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;';
+      triggerBtn.onclick = (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        show();
+      };
     }
-    if (triggerBtn.parentElement !== container) container.insertBefore(triggerBtn, container.firstChild);
+    if (triggerBtn.parentElement !== container) container.appendChild(triggerBtn);
     triggerBtn.style.display = 'inline-flex';
   }
 
@@ -328,7 +243,6 @@ NLM.StudioToolkitModal = (() => {
 
   function destroy() {
     isInitialized = false;
-    stopPolling();
     if (observer) { observer.disconnect(); observer = null; }
     if (triggerBtn) { triggerBtn.remove(); triggerBtn = null; }
   }

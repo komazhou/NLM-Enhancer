@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.9.7.15",
+  "version": "1.9.7.24",
   "description": "__MSG_extDesc__",
   "default_locale": "en",
   "icons": {
@@ -13,6 +13,7 @@
     "storage",
     "clipboardWrite",
     "contextMenus",
+    "notifications",
     "declarativeNetRequest",
     "declarativeNetRequestWithHostAccess"
   ],
@@ -83,6 +84,7 @@
         "src/features/sources/sourceImporter.js",
         "src/features/sources/sourceDeleteModal.js",
         "src/features/sources/sourceCopyName.js",
+        "src/features/sources/sourceTitleTooltip.js",
         "src/features/sources/geminiSourceJump.js",
         "src/features/sources/batchImportModal.js",
         "src/features/batchDeleteSources.js",
@@ -97,6 +99,7 @@
         "src/features/notebooks/notebookMergeModal.js",
         "src/features/notebooks/notebookSwitcherModal.js",
         "src/features/notebooks/notebookCollections.js",
+        "src/features/notebooks/notebookCloneModal.js",
         "src/features/notebooks/notebookManager.js",
         "src/features/outputLanguage.js",
         "src/features/studio/studioToolkitModal.js",
@@ -123,6 +126,7 @@
         "src/utils/nlmRpcCore.js",
         "src/utils/nlmRpc.js",
         "src/utils/nlmRpcGemini.js",
+        "src/features/gemini/geminiTitleLayout.js",
         "src/features/gemini/geminiNotebookBadge.js",
         "src/features/gemini/geminiNotebookHistory.js",
         "src/features/gemini/geminiChatTitle.js",

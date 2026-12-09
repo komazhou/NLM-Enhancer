@@ -183,10 +183,49 @@ NLM.SaveChatAsSource = (() => {
     return md;
   }
 
+  function confirmSaveAndClearModal() {
+    return new Promise((resolve) => {
+      document.getElementById('nlm-save-chat-confirm-overlay')?.remove();
+      const overlay = document.createElement('div');
+      overlay.id = 'nlm-save-chat-confirm-overlay';
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:99999;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;';
+      overlay.innerHTML = `
+        <div style="width:400px;max-width:90vw;background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 12px 32px rgba(0,0,0,0.22);color:#202124;">
+          <div style="font-size:15px;font-weight:600;margin-bottom:8px;">沉淀整场对话为新来源</div>
+          <div style="font-size:13px;color:#5f6368;line-height:1.5;margin-bottom:16px;">将当前完整对话保存为左侧新来源后，是否同时清空当前对话框？</div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+            <button type="button" data-choice="cancel" style="padding:6px 12px;border:1px solid #dadce0;border-radius:6px;background:#fff;color:#5f6368;font-size:12px;cursor:pointer;">取消</button>
+            <button type="button" data-choice="save_only" style="padding:6px 12px;border:1px solid #1a73e8;border-radius:6px;background:#fff;color:#1a73e8;font-size:12px;font-weight:500;cursor:pointer;">仅存为来源</button>
+            <button type="button" data-choice="save_and_clear" style="padding:6px 12px;border:none;border-radius:6px;background:#1a73e8;color:#fff;font-size:12px;font-weight:500;cursor:pointer;">存为来源并清空对话</button>
+          </div>
+        </div>`;
+      const finish = (choice) => {
+        window.removeEventListener('keydown', onKey, true);
+        overlay.remove();
+        resolve(choice);
+      };
+      const onKey = (e) => {
+        if (e.key === 'Escape') { e.stopPropagation(); finish(null); }
+      };
+      overlay.onclick = (e) => { if (e.target === overlay) finish(null); };
+      overlay.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => finish(btn.dataset.choice === 'cancel' ? null : btn.dataset.choice);
+      });
+      window.addEventListener('keydown', onKey, true);
+      document.body.appendChild(overlay);
+    });
+  }
+
   /**
    * 保存整场对话为新来源（优先原生 RPC 全量穿透拉取，降级 DOM 兜底）
    */
-  async function saveFullConversation() {
+  async function saveFullConversation(options = {}) {
+    let choice = 'save_only';
+    if (options.askClear) {
+      choice = await confirmSaveAndClearModal();
+      if (!choice) return;
+    }
+
     if (NLM.DOM?.showToast) {
       NLM.DOM.showToast(i18n.get('savingChatAsSource') || '正在导出对话记录并沉淀为来源...', window.innerWidth / 2, 100, true);
     }
@@ -237,7 +276,25 @@ NLM.SaveChatAsSource = (() => {
       })();
 
       if (ok && NLM.DOM?.showToast) {
-        NLM.DOM.showToast(i18n.get('saveChatSuccess') || '✓ 整场对话已成功沉淀为新来源！', window.innerWidth / 2, 100, true);
+        if (choice === 'save_and_clear') {
+          let cleared = false;
+          if (currentNotebookId && NLM.Rpc?.deleteChatHistory) {
+            try {
+              const res = await NLM.Rpc.deleteChatHistory(currentNotebookId);
+              cleared = Boolean(res?.success);
+            } catch (clearErr) {
+              console.warn(LOG, '存为来源后清空对话失败:', clearErr);
+            }
+          }
+          NLM.DOM.showToast(
+            cleared ? '✓ 整场对话已沉淀为新来源并清空对话！' : '✓ 对话已沉淀为新来源，但清空对话失败，请手动清空',
+            window.innerWidth / 2,
+            100,
+            true
+          );
+        } else {
+          NLM.DOM.showToast(i18n.get('saveChatSuccess') || '✓ 整场对话已成功沉淀为新来源！', window.innerWidth / 2, 100, true);
+        }
       }
     } catch (err) {
       console.error(LOG, '保存整场对话失败:', err);

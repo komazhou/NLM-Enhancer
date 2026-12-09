@@ -603,8 +603,8 @@ NLM.BatchDelete = (() => {
     document.querySelectorAll('.nlm-card-tag-dots-container').forEach(el => el.remove());
     document.querySelectorAll('.nlm-global-tag-bubble').forEach(el => el.remove());
 
-    document.querySelectorAll('.single-source-container').forEach(card => {
-      card.classList.remove('nlm-source-hidden');
+    document.querySelectorAll('.single-source-container, .nlm-source-card-item').forEach(card => {
+      card.classList.remove('nlm-source-hidden', 'nlm-source-card-item');
       if (card.dataset && card.dataset.nlmRealTitle) {
         const titleContainer = card.querySelector('.source-title');
         if (titleContainer) {

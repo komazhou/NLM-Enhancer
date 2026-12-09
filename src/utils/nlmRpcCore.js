@@ -56,8 +56,26 @@ NLM.RpcCore = (() => {
     if (!forceRefresh && cachedTokens && (now - tokenTimestamp < TOKEN_TTL)) {
       return cachedTokens;
     }
+    if (isServiceWorker && !forceRefresh && !cachedTokens) {
+      try {
+        const stored = await chrome?.storage?.session?.get('nlm_rpc_tokens_v1');
+        const entry = stored?.nlm_rpc_tokens_v1;
+        if (entry?.buildToken && entry?.authToken && (now - (entry.ts || 0) < TOKEN_TTL)) {
+          cachedTokens = { buildToken: entry.buildToken, authToken: entry.authToken };
+          tokenTimestamp = entry.ts;
+          return cachedTokens;
+        }
+      } catch (_) {}
+    }
     cachedTokens = await fetchFreshTokens();
     tokenTimestamp = now;
+    if (isServiceWorker) {
+      try {
+        chrome?.storage?.session?.set({
+          nlm_rpc_tokens_v1: { buildToken: cachedTokens.buildToken, authToken: cachedTokens.authToken, ts: now }
+        });
+      } catch (_) {}
+    }
     return cachedTokens;
   }
 

@@ -961,6 +961,7 @@ NLM.SourceTagManager = (() => {
     const targetPanel = panel || NLM.SourceDOM.findPanelContainer();
     const cards = NLM.SourceDOM.findSourceItems(targetPanel);
     cards.forEach(card => {
+      card.classList.add('nlm-source-card-item');
       const fullTitle = NLM.SourceDOM.extractSourceTitle(card);
       const tags = extractAllTagsFromTitle(fullTitle);
       const titleContainer = card.querySelector('.source-title');
@@ -1013,7 +1014,7 @@ NLM.SourceTagManager = (() => {
         const cleanSpan = titleContainer.querySelector('.nlm-card-clean-title');
         if (cleanSpan) {
           cleanSpan.textContent = fullTitle;
-        } else {
+        } else if ((titleContainer.textContent || '').trim() !== fullTitle) {
           titleContainer.textContent = fullTitle;
         }
       }

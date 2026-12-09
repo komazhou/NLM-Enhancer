@@ -117,7 +117,7 @@ NLM.Export = (() => {
     exportBtn.querySelector('.nlm-btn-save-chat-source').onclick = (e) => {
       e.stopPropagation();
       if (NLM.SaveChatAsSource?.saveFullConversation) {
-        NLM.SaveChatAsSource.saveFullConversation();
+        NLM.SaveChatAsSource.saveFullConversation({ askClear: true });
       }
     };
 

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>添加到 NotebookLM</title>
+  <link rel="stylesheet" href="picker.css">
+</head>
+<body>
+  <div class="picker-shell">
+    <header class="picker-header">
+      <div class="picker-brand">
+        <span class="picker-logo">📎</span>
+        <h1>添加到 NotebookLM</h1>
+      </div>
+      <button type="button" id="nlm-picker-close-btn" class="picker-icon-btn" title="关闭 (Esc)">✕</button>
+    </header>
+
+    <section class="picker-preview" id="nlm-picker-preview">
+      <div class="picker-preview-meta">
+        <span class="picker-mode-badge" id="nlm-picker-mode-badge">当前网页</span>
+        <span class="picker-preview-sub" id="nlm-picker-preview-sub"></span>
+      </div>
+      <div class="picker-preview-title" id="nlm-picker-preview-title">正在读取页面信息...</div>
+      <div class="picker-selection-title-row" id="nlm-picker-selection-row" hidden>
+        <label for="nlm-picker-source-title">来源名称</label>
+        <input type="text" id="nlm-picker-source-title" placeholder="输入来源标题...">
+      </div>
+    </section>
+
+    <section class="picker-create-bar">
+      <div class="picker-create-row">
+        <input type="text" id="nlm-picker-new-title" placeholder="新笔记本名称...">
+        <button type="button" id="nlm-picker-create-btn" class="picker-primary-btn">
+          <span>+ 创建并添加</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="picker-search-bar">
+      <div class="picker-search-box">
+        <span class="picker-search-icon">🔍</span>
+        <input type="text" id="nlm-picker-search" placeholder="筛选笔记本（支持标题与来源名）..." autocomplete="off">
+        <button type="button" id="nlm-picker-search-clear" class="picker-clear-btn" hidden title="清空">✕</button>
+      </div>
+      <button type="button" id="nlm-picker-refresh-btn" class="picker-icon-btn" title="刷新笔记本列表">🔄</button>
+    </section>
+
+    <div id="nlm-picker-status" class="picker-status" hidden></div>
+
+    <main id="nlm-picker-list" class="picker-list" role="listbox"></main>
+
+    <footer class="picker-footer">
+      <div class="picker-hints">
+        <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+        <span><kbd>Enter</kbd> 添加</span>
+        <span><kbd>Esc</kbd> 关闭</span>
+      </div>
+      <div id="nlm-picker-count" class="picker-count">共 0 个笔记本</div>
+    </footer>
+  </div>
+
+  <script src="../src/utils/dom.js"></script>
+  <script src="picker.js"></script>
+</body>
+</html>

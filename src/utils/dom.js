@@ -602,6 +602,51 @@ NLM.DOM = (() => {
     return success;
   }
 
+  /**
+   * 获取或创建顶部导航栏右侧共享操作容器（避开对话区右上角，不遮挡原生按钮）
+   */
+  function getOrCreateTopActionBar() {
+    let bar = document.getElementById('nlm-top-action-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'nlm-top-action-bar';
+      bar.addEventListener('click', (e) => e.stopPropagation());
+      bar.addEventListener('mousedown', (e) => e.stopPropagation());
+    }
+    const candidates = Array.from(document.querySelectorAll('header button, mat-toolbar button, button'));
+    const anchor = candidates.find(btn => {
+      if (btn.closest('#nlm-top-action-bar') || btn.offsetParent === null) return false;
+      const rect = btn.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > 90 || rect.width <= 20) return false;
+      const cls = String(btn.className || '');
+      const label = `${btn.textContent || ''} ${btn.getAttribute('aria-label') || ''}`;
+      return /create-notebook|share-button/i.test(cls) || /创建笔记本|Create notebook|分享|Share/i.test(label);
+    });
+    if (anchor && anchor.parentElement) {
+      let insertRef = anchor;
+      while (insertRef.parentElement && insertRef.parentElement !== document.body) {
+        const p = insertRef.parentElement;
+        if (p.tagName === 'HEADER' || p.tagName === 'MAT-TOOLBAR') break;
+        const siblings = Array.from(p.children).filter(c => c.id !== 'nlm-top-action-bar');
+        if (siblings.length === 1) {
+          insertRef = p;
+        } else {
+          break;
+        }
+      }
+      bar.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin-right:8px;flex-shrink:0;position:relative;z-index:9990;font-family:system-ui,-apple-system,sans-serif;';
+      if (bar.parentElement !== insertRef.parentElement || bar.nextElementSibling !== insertRef) {
+        insertRef.parentElement.insertBefore(bar, insertRef);
+      }
+      return bar;
+    }
+    bar.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;z-index:9990;font-family:system-ui,-apple-system,sans-serif;';
+    if (bar.parentElement !== document.body) {
+      document.body.appendChild(bar);
+    }
+    return bar;
+  }
+
   return {
     findChatInput,
     getInputText,
@@ -618,6 +663,7 @@ NLM.DOM = (() => {
     escapeHtml,
     makeResizable,
     copyToClipboard,
+    getOrCreateTopActionBar,
   };
 })();
 
