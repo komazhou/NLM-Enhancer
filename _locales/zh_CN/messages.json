@@ -558,34 +558,34 @@
     }
   },
   "updateFeature1": {
-    "message": "Gemini 与 NotebookLM 双向笔记本联动"
+    "message": "NotebookLM + Gemini 双端深度联动"
   },
   "updateFeature1Desc": {
-    "message": "Gemini 顶部直观展示当前对话绑定的笔记本并支持一键跳转；移动对话弹窗新增即时搜索过滤。"
+    "message": "Gemini 顶部展示归属笔记本跳转胶囊与过往对话下拉浮层，支持移动弹窗即时搜索与标题栏自适应防遮挡。"
   },
   "updateFeature2": {
-    "message": "NotebookLM 来源卡片直达跳转"
+    "message": "网页剪藏直存选择器"
   },
   "updateFeature2Desc": {
-    "message": "侧边栏 Gemini 对话来源卡片追加直达按钮，无需展开抽屉即可一键在新标签页中打开对话。"
+    "message": "右键发送当前网页、链接或划词文本到 NotebookLM，弹出笔记本选择器一键直存或新建笔记本。"
   },
   "updateFeature3": {
-    "message": "双端底层原生 RPC 架构升级"
+    "message": "原生 RPC 与笔记本管理增强"
   },
   "updateFeature3Desc": {
-    "message": "依托 Google 原生 batchexecute RPC 体系，实现毫秒级纯后台静默同步与纯粹功能交互体验。"
+    "message": "新增云端合集、笔记本模板复制、跨本快速切换、整本合并与批量来源导入，后台毫秒级同步。"
   },
   "updateFeature4": {
-    "message": ""
+    "message": "Studio 工具箱与全量导出升级"
   },
   "updateFeature4Desc": {
-    "message": ""
+    "message": "支持 Studio 产物管理、整本 ZIP 打包导出，以及 Anki / Obsidian / Word 混合公式导出。"
   },
   "updateFeature5": {
-    "message": ""
+    "message": "阅读与侧边栏细节打磨"
   },
   "updateFeature5Desc": {
-    "message": ""
+    "message": "长来源标题悬停完整预览、对话一键存为来源，以及页内输出语言快捷切换。"
   },
   "updateBtn": {
     "message": "知道了"

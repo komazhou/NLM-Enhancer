@@ -1,5 +1,5 @@
 /**
- * NLM Enhancer Background Script (v1.9.7)
+ * NLM Enhancer Background Script (v1.9.8)
  */
 
 try {

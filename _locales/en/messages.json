@@ -560,34 +560,34 @@
     }
   },
   "updateFeature1": {
-    "message": "Gemini & NotebookLM Bidirectional Linking"
+    "message": "NotebookLM + Gemini Deep Dual-Platform Linking"
   },
   "updateFeature1Desc": {
-    "message": "Displays bound notebook in Gemini header with direct jump; adds real-time search to 'Move conversation' modal."
+    "message": "Displays bound notebook pill and past-chat dropdown in Gemini header, with real-time search in Move modal and adaptive title layout."
   },
   "updateFeature2": {
-    "message": "NotebookLM Source Quick Jump"
+    "message": "Web Clipper Notebook Picker"
   },
   "updateFeature2Desc": {
-    "message": "Adds instant jump button on sidebar Gemini chat source cards to open in new tab without opening drawer."
+    "message": "Right-click to send the current page, link, or selected text to NotebookLM via a fast notebook picker with one-click creation."
   },
   "updateFeature3": {
-    "message": "Native RPC Architecture Upgrade"
+    "message": "Native RPC & Notebook Management"
   },
   "updateFeature3Desc": {
-    "message": "Powered by native Google batchexecute RPC architecture for millisecond silent sync and seamless UX."
+    "message": "Adds cloud collections, notebook template cloning, fast cross-notebook switching, notebook merging, and batch source import."
   },
   "updateFeature4": {
-    "message": ""
+    "message": "Studio Toolkit & Full Export Upgrade"
   },
   "updateFeature4Desc": {
-    "message": ""
+    "message": "Manage Studio artifacts, export entire notebooks as ZIP packages, and export to Anki, Obsidian, or Word-ready hybrid formulas."
   },
   "updateFeature5": {
-    "message": ""
+    "message": "Reading & Sidebar Refinements"
   },
   "updateFeature5Desc": {
-    "message": ""
+    "message": "Full-title hover tooltip for long sources, one-click save chat as source, and quick in-page output language switching."
   },
   "updateBtn": {
     "message": "Got it"

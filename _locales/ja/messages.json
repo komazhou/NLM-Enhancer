@@ -537,34 +537,34 @@
     }
   },
   "updateFeature1": {
-    "message": "Gemini と NotebookLM の双方向連携"
+    "message": "NotebookLM + Gemini 双方向連携の強化"
   },
   "updateFeature1Desc": {
-    "message": "Gemini ヘッダーに所属ノートブックを表示しワンクリックで移動。移動モーダルに即時検索を追加。"
+    "message": "Gemini ヘッダーに所属ノートブックと過去チャット一覧を表示。移動モーダル検索とタイトル自動レイアウトに対応。"
   },
   "updateFeature2": {
-    "message": "NotebookLM ソースから直接開く"
+    "message": "Web クリップ用ノートブック選択ピッカー"
   },
   "updateFeature2Desc": {
-    "message": "サイドバーの Gemini ソースカードから直接新しいタブでチャットを開くボタンを追加。"
+    "message": "右クリックから現在のページ・リンク・選択テキストを NotebookLM へ送信し、保存先選択や新規作成が可能。"
   },
   "updateFeature3": {
-    "message": "ネイティブ RPC アーキテクチャの強化"
+    "message": "ネイティブ RPC とノートブック管理強化"
   },
   "updateFeature3Desc": {
-    "message": "Google ネイティブ batchexecute RPC 連携により、高速なサイレント同期と安定性を実現。"
+    "message": "クラウドコレクション、テンプレート複製、高速切り替え、ノート統合、一括ソースインポートを追加。"
   },
   "updateFeature4": {
-    "message": ""
+    "message": "Studio ツールキット＆一括エクスポート"
   },
   "updateFeature4Desc": {
-    "message": ""
+    "message": "Studio 生成物管理、ノートブック全体の ZIP 出力、Anki・Obsidian・Word 数式エクスポートに対応。"
   },
   "updateFeature5": {
-    "message": ""
+    "message": "閲覧・サイドバー体験の磨き込み"
   },
   "updateFeature5Desc": {
-    "message": ""
+    "message": "長いソース名のホバー全文表示、チャットのワンクリックソース保存、出力言語の即時切り替えを搭載。"
   },
   "updateBtn": {
     "message": "了解"

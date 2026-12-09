@@ -537,34 +537,34 @@
     }
   },
   "updateFeature1": {
-    "message": "Vinculación bidireccional Gemini y NotebookLM"
+    "message": "Vinculación dual NotebookLM + Gemini"
   },
   "updateFeature1Desc": {
-    "message": "Muestra el cuaderno vinculado en la cabecera de Gemini con acceso directo y búsqueda en tiempo real al mover chats."
+    "message": "Muestra el cuaderno vinculado y el historial de chats en la cabecera de Gemini, con búsqueda al mover chats y diseño adaptativo."
   },
   "updateFeature2": {
-    "message": "Acceso directo a fuentes en NotebookLM"
+    "message": "Selector de cuadernos para recortes web"
   },
   "updateFeature2Desc": {
-    "message": "Botón en las tarjetas de fuentes de Gemini en la barra lateral para abrir directamente en una nueva pestaña."
+    "message": "Envía páginas, enlaces o texto seleccionado a NotebookLM con clic derecho desde un selector rápido con creación en un clic."
   },
   "updateFeature3": {
-    "message": "Actualización de arquitectura RPC nativa"
+    "message": "RPC nativo y gestión avanzada de cuadernos"
   },
   "updateFeature3Desc": {
-    "message": "Sincronización silenciosa en milisegundos y experiencia de usuario fluida con Google RPC nativo."
+    "message": "Añade colecciones en la nube, clonación de plantillas, cambio rápido, fusión de cuadernos e importación masiva de fuentes."
   },
   "updateFeature4": {
-    "message": ""
+    "message": "Kit Studio y exportación completa mejorada"
   },
   "updateFeature4Desc": {
-    "message": ""
+    "message": "Gestiona artefactos de Studio, exporta cuadernos completos en ZIP y exporta fórmulas a Anki, Obsidian y Word."
   },
   "updateFeature5": {
-    "message": ""
+    "message": "Mejoras de lectura y barra lateral"
   },
   "updateFeature5Desc": {
-    "message": ""
+    "message": "Vista previa completa al pasar el cursor sobre títulos largos, guardar chat como fuente y cambio rápido de idioma de salida."
   },
   "updateBtn": {
     "message": "Entendido"

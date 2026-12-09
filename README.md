@@ -31,25 +31,29 @@ When you copy limits, integrals, or matrices from NotebookLM and paste them into
 
 ---
 
-## ✨ Core Features
+## ✨ Core Features (v1.9.8)
 
-### 📐 Perfect Math Extraction
-- **Click-to-Copy**: Click any formula in NotebookLM to instantly copy its source code.
-- **MathML (Word) Support**: Paste complex matrices and calculus directly into Microsoft Word without losing structure.
-- **Standard LaTeX**: Extract pure LaTeX equations for academic writing.
+### 📐 Lossless Formula Extraction & Mermaid Studio
+- **Click-to-Copy Equations**: Click any formula in NotebookLM to copy as standard LaTeX, Word-native MathML, or MathType hybrid format.
+- **Mermaid Studio**: Built-in offline Mermaid renderer and interactive editor with high-res SVG/PNG export.
 
-### 💾 Pure Markdown Export
-- Export entire chat histories into clean `.md` or `.pdf` files with one click.
-- Block formulas, bold text, and lists are perfectly preserved for tools like Obsidian and Typora.
+### 💾 Multi-Format Export & Full Notebook Packaging
+- **Clean Exports**: Export chat histories to Markdown, PDF, Obsidian notes, or Anki decks (`.apkg`) with one click.
+- **Full ZIP Packaging & Studio Toolkit**: Silently export entire notebook sources and Studio artifacts (Audio Overviews, flashcards, quizzes) via native RPC.
+- **Save Chat as Source**: Turn any conversation into a notebook source in one click.
 
-### 📍 Timeline Navigation & UI Control
-- **Chat Timeline**: Visual sidebar nodes allow you to jump between long messages instantly.
-- **Message Toggling**: Hide unwanted messages to keep your workspace focused.
-- **Video Watermark Removal**: Remove the Google NotebookLM brand watermark from generated video overviews and download them cleanly.
-- **Prevent Auto-Scroll**: Stop the annoying page jump when hitting "Enter" to send a new prompt.
+### 🔗 NotebookLM + Gemini Dual-Platform Linking
+- **Bound Notebook Pill & History**: View the linked NotebookLM notebook in Gemini's header, jump directly, and browse past conversations in the same notebook.
+- **Move Modal Search & Quote Reply**: Real-time search filter in Gemini's "Move conversation" modal, quote-reply support, and adaptive non-overlapping title layout.
+- **Source Quick Jump**: Open Gemini chat sources directly from NotebookLM's sidebar without opening the drawer.
 
-### 💡 Prompt Vault
-- Save and quickly insert your most frequently used research prompts.
+### 🗂️ Notebook & Source Management
+- **Cloud Collections & Template Cloning**: Organize with cloud collections, clone notebooks with custom names, switch notebooks fast, or merge notebooks.
+- **Batch Source Operations**: Batch delete, deduplicate, merge, tag, hover-preview long titles, batch import, and clip web pages/links/selections via right-click picker.
+
+### 📍 Timeline Navigation & Productivity Controls
+- **Chat Timeline & Full-Text Search**: Visual sidebar timeline nodes, Q&A preloaded search, pinned questions, and prevent auto-scroll.
+- **Prompt Vault & Language Switcher**: Trigger prompts via `#` / `/` / `$` / `!` autocomplete, switch output language in-page, and download watermark-free video overviews.
 
 ---
 

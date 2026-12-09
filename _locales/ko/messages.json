@@ -537,34 +537,34 @@
     }
   },
   "updateFeature1": {
-    "message": "Gemini와 NotebookLM 양방향 노트북 연동"
+    "message": "NotebookLM + Gemini 양방향 연동 강화"
   },
   "updateFeature1Desc": {
-    "message": "Gemini 상단에 연결된 노트북 표시 및 바로가기 지원. 대화 이동 모달에 실시간 검색 추가."
+    "message": "Gemini 상단에 연결된 노트북 배지와 이전 대화 드롭다운 표시, 이동 모달 실시간 검색 및 자동 제목 레이아웃 지원."
   },
   "updateFeature2": {
-    "message": "NotebookLM 소스 카드 바로가기"
+    "message": "웹 클리퍼 노트북 선택기"
   },
   "updateFeature2Desc": {
-    "message": "사이드바 Gemini 대화 소스 카드에서 서랍을 열지 않고 새 탭으로 바로 여는 버튼 추가."
+    "message": "우클릭으로 현재 웹페이지, 링크 또는 선택 텍스트를 NotebookLM으로 전송하고 노트북을 선택하거나 새로 생성."
   },
   "updateFeature3": {
-    "message": "네이티브 RPC 아키텍처 업그레이드"
+    "message": "네이티브 RPC 및 노트북 관리 강화"
   },
   "updateFeature3Desc": {
-    "message": "Google 네이티브 batchexecute RPC 기반으로 지연 없는 무음 동기화 및 안정성 제공."
+    "message": "클라우드 컬렉션, 노트북 템플릿 복제, 빠른 전환, 노트북 병합 및 일괄 소스 가져오기 추가."
   },
   "updateFeature4": {
-    "message": ""
+    "message": "Studio 툴킷 및 전체 내보내기 업그레이드"
   },
   "updateFeature4Desc": {
-    "message": ""
+    "message": "Studio 결과물 관리, 전체 노트북 ZIP 패키징, Anki·Obsidian·Word 혼합 수식 내보내기 지원."
   },
   "updateFeature5": {
-    "message": ""
+    "message": "읽기 및 사이드바 디테일 개선"
   },
   "updateFeature5Desc": {
-    "message": ""
+    "message": "긴 소스 제목 호버 전체 보기, 대화를 소스로 원클릭 저장, 페이지 내 출력 언어 빠른 전환 지원."
   },
   "updateBtn": {
     "message": "확인"
