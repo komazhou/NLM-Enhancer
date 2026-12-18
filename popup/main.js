@@ -203,6 +203,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  // === 初始化 Gemini 版面宽窄与字号滑块 ===
+  const geminiWidthSlider = document.getElementById('geminiChatWidthSlider');
+  const geminiWidthValue = document.getElementById('geminiWidthValue');
+  const geminiFontSlider = document.getElementById('geminiFontSizeSlider');
+  const geminiFontValue = document.getElementById('geminiFontValue');
+
+  if (geminiWidthSlider && geminiWidthValue) {
+    const initW = settings.geminiChatWidthPercent ?? 75;
+    geminiWidthSlider.value = initW;
+    geminiWidthValue.textContent = `${initW}%`;
+    geminiWidthSlider.addEventListener('input', () => {
+      const val = parseInt(geminiWidthSlider.value, 10);
+      geminiWidthValue.textContent = `${val}%`;
+      chrome.storage.sync.set({ geminiChatWidthPercent: val });
+    });
+  }
+
+  if (geminiFontSlider && geminiFontValue) {
+    const initF = settings.geminiFontSizePercent ?? 100;
+    geminiFontSlider.value = initF;
+    geminiFontValue.textContent = `${initF}%`;
+    geminiFontSlider.addEventListener('input', () => {
+      const val = parseInt(geminiFontSlider.value, 10);
+      geminiFontValue.textContent = `${val}%`;
+      chrome.storage.sync.set({ geminiFontSizePercent: val });
+    });
+  }
+
   // === 子设置组的联动显示/隐藏 ===
   function updateSubSettingVisibility() {
     // 引用格式组
@@ -246,6 +274,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (geminiSubGroup && geminiMasterToggle) {
       geminiSubGroup.style.display = geminiMasterToggle.checked ? 'flex' : 'none';
     }
+
+    const geminiLayoutGroup = document.getElementById('gemini-layout-tweaks-group');
+    const geminiLayoutToggle = document.querySelector('[data-key="geminiLayoutTweaksEnabled"]');
+    if (geminiLayoutGroup && geminiLayoutToggle) {
+      geminiLayoutGroup.style.display = geminiLayoutToggle.checked ? 'flex' : 'none';
+    }
   }
 
   // 初始化联动
@@ -255,6 +289,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   toggles.forEach((input) => {
     input.addEventListener('change', updateSubSettingVisibility);
   });
+
+  // === 预设提示词库勾选面板 ===
+  if (typeof window.NLM_InitPresetPicker === 'function') {
+    window.NLM_InitPresetPicker(settings);
+  }
 
   // === 工具箱：Mermaid Studio 独立画板入口 ===
   const mermaidStudioBtn = document.getElementById('btn-openMermaidStudio');

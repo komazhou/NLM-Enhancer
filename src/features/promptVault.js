@@ -15,7 +15,7 @@ NLM.PromptVault = (() => {
   }
 
   function getBuiltinPrompts() {
-    return [
+    const legacyBuiltins = [
       { id: 'b1', title: NLM.i18n.get('builtinPrompt1Title'), text: NLM.i18n.get('builtinPrompt1Text'), tags: ['📊'], isBuiltin: true },
       { id: 'b2', title: NLM.i18n.get('builtinPrompt2Title'), text: NLM.i18n.get('builtinPrompt2Text'), tags: ['🧠'], isBuiltin: true },
       { id: 'b3', title: NLM.i18n.get('builtinPrompt3Title'), text: NLM.i18n.get('builtinPrompt3Text'), tags: ['❓'], isBuiltin: true },
@@ -23,11 +23,16 @@ NLM.PromptVault = (() => {
       { id: 'b5', title: NLM.i18n.get('builtinPrompt5Title'), text: NLM.i18n.get('builtinPrompt5Text'), tags: ['🔍'], isBuiltin: true },
       { id: 'b6', title: NLM.i18n.get('builtinPrompt6Title'), text: NLM.i18n.get('builtinPrompt6Text'), tags: ['🎯'], isBuiltin: true },
     ];
+    const enabledPresets = NLM.PromptPresets
+      ? NLM.PromptPresets.getEnabledPresets(enabledPresetIds)
+      : [];
+    return [...enabledPresets, ...legacyBuiltins];
   }
 
   let triggerBtn = null;
   let panel = null;
   let userPrompts = [];
+  let enabledPresetIds = null;
   let pinnedIds = [];
   let posTimer = null;
   let searchQuery = '';
@@ -55,6 +60,9 @@ NLM.PromptVault = (() => {
         }
         return null;
       }).filter(Boolean);
+
+      const presetIdsData = await NLM.Storage.get('enabledPresetPromptIds');
+      enabledPresetIds = Array.isArray(presetIdsData) ? presetIdsData : null;
 
       const pinnedData = await NLM.Storage.get('promptVaultPinnedIds');
       pinnedIds = Array.isArray(pinnedData) ? pinnedData : (pinnedData ? JSON.parse(pinnedData) : []);
@@ -102,7 +110,17 @@ NLM.PromptVault = (() => {
       if (container) {
         const rect = container.getBoundingClientRect();
         if (rect.width > 0 && rect.top > 0) {
-          const left = Math.round(rect.left);
+          const isGemini = window.location.hostname.includes('gemini.google.com');
+          let left;
+          if (isGemini) {
+            const mermaidBtn = document.querySelector('.nlm-mermaid-trigger');
+            const mermaidW = (mermaidBtn && mermaidBtn.offsetWidth > 0 && mermaidBtn.style.display !== 'none')
+              ? mermaidBtn.offsetWidth + 6
+              : 0;
+            left = Math.max(8, Math.round(rect.right - 8 - mermaidW - triggerBtn.offsetWidth));
+          } else {
+            left = Math.round(rect.left);
+          }
           const top = Math.round(rect.top - triggerBtn.offsetHeight);
           if (lastDisplay !== '') { triggerBtn.style.display = ''; lastDisplay = ''; }
           if (lastLeft !== left) { triggerBtn.style.left = `${left}px`; lastLeft = left; }
@@ -131,7 +149,10 @@ NLM.PromptVault = (() => {
     if (triggerBtn) {
       const rect = triggerBtn.getBoundingClientRect();
       const bottomOffset = window.innerHeight - rect.top;
-      panel.style.left = `${rect.left}px`;
+      const isGemini = window.location.hostname.includes('gemini.google.com');
+      const preferredLeft = isGemini ? (rect.right - panelSize.width) : rect.left;
+      const clampedLeft = Math.max(12, Math.min(preferredLeft, window.innerWidth - panelSize.width - 12));
+      panel.style.left = `${Math.round(clampedLeft)}px`;
       panel.style.bottom = `${bottomOffset}px`;
       panel.style.width = `${panelSize.width}px`;
       panel.style.height = `${panelSize.height}px`;
@@ -563,7 +584,7 @@ NLM.PromptVault = (() => {
     window.addEventListener('resize', updateBtnPosition);
     NLM.PanelManager?.register('promptVault', { close: closePanel });
     NLM.Storage.onChange(async (changes, area) => {
-      if (area === 'sync' && (changes.promptVaultData || changes.promptVaultPinnedIds || changes.promptVaultViewMode || changes.promptVaultPanelSize || changes.promptVaultTriggerChar)) {
+      if (area === 'sync' && (changes.promptVaultData || changes.enabledPresetPromptIds || changes.promptVaultPinnedIds || changes.promptVaultViewMode || changes.promptVaultPanelSize || changes.promptVaultTriggerChar)) {
         await loadData(); if (panel) refreshList();
       }
     });

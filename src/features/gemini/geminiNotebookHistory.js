@@ -26,6 +26,7 @@ NLM.GeminiNotebookHistory = (() => {
   let activeNotebookTitle = '';
   let currentConvId = null;
   let extractTokensFn = null;
+  let showToastFn = null;
   let geminiNbUrl = '';
   let conversations = [];
   let searchQuery = '';
@@ -79,9 +80,24 @@ NLM.GeminiNotebookHistory = (() => {
     popoverEl.className = 'nlm-gemini-nb-history-popover';
     popoverEl.style.display = 'none';
     popoverEl.innerHTML = `
+      <div class="nlm-nb-popover-ops">
+        <a class="nlm-nb-op-btn nlm-nb-op-open" title="在 Gemini 中打开该笔记本主页（Ctrl+点击新标签页）">
+          <span class="nlm-nb-op-icon" aria-hidden="true">📖</span>
+          <span>打开笔记本（Gemini 页面）</span>
+        </a>
+        <button type="button" class="nlm-nb-op-btn nlm-nb-op-move">
+          <span class="nlm-nb-op-icon" aria-hidden="true">🔀</span>
+          <span>移至笔记本</span>
+        </button>
+        <button type="button" class="nlm-nb-op-btn nlm-nb-op-remove is-danger">
+          <span class="nlm-nb-op-icon" aria-hidden="true">⏏️</span>
+          <span>从笔记本中移除</span>
+        </button>
+      </div>
+      <div class="nlm-nb-popover-divider"></div>
       <div class="nlm-gemini-nb-history-header">
         <div class="nlm-gemini-nb-history-heading">
-          <span class="nlm-nb-history-title">过往对话</span>
+          <span class="nlm-nb-history-title">本笔记本下的其他对话</span>
           <span class="nlm-nb-history-count">0</span>
         </div>
         <div class="nlm-gemini-nb-history-actions">
@@ -102,11 +118,50 @@ NLM.GeminiNotebookHistory = (() => {
   }
 
   function bindPopoverEvents(root) {
+    const openNbLink = root.querySelector('.nlm-nb-op-open');
+    const moveNbBtn = root.querySelector('.nlm-nb-op-move');
+    const removeNbBtn = root.querySelector('.nlm-nb-op-remove');
     const searchInput = root.querySelector('.nlm-nb-history-search');
     const clearBtn = root.querySelector('.nlm-nb-history-clear');
     const refreshBtn = root.querySelector('.nlm-nb-history-refresh');
     const newChatLink = root.querySelector('.nlm-nb-history-new');
     const listEl = root.querySelector('.nlm-gemini-nb-history-list');
+
+    openNbLink?.addEventListener('click', (e) => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {
+        close();
+        return;
+      }
+      const sideLink = NLM.GeminiNotebookBadge?.findSidebarNotebookLink?.(activeNotebookId);
+      close();
+      if (sideLink) {
+        e.preventDefault();
+        sideLink.click();
+      }
+    });
+
+    moveNbBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const ctx = {
+        convId: currentConvId,
+        currentNb: { notebookId: activeNotebookId, notebookTitle: activeNotebookTitle },
+        extractPageTokenHints: extractTokensFn,
+        showToast: showToastFn
+      };
+      close();
+      NLM.GeminiNotebookActions?.openPickerModal?.(ctx, 'move');
+    });
+
+    removeNbBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const ctx = {
+        convId: currentConvId,
+        extractPageTokenHints: extractTokensFn,
+        showToast: showToastFn
+      };
+      close();
+      NLM.GeminiNotebookActions?.handleUnlink?.(ctx);
+    });
 
     searchInput.addEventListener('input', () => {
       searchQuery = searchInput.value;
@@ -254,7 +309,11 @@ NLM.GeminiNotebookHistory = (() => {
     activeNotebookTitle = params.notebookTitle || '';
     currentConvId = params.convId || null;
     extractTokensFn = params.extractPageTokenHints || null;
+    showToastFn = params.showToast || null;
     geminiNbUrl = params.geminiNotebookUrl || '';
+
+    const openNbLink = popoverEl.querySelector('.nlm-nb-op-open');
+    if (openNbLink) openNbLink.href = geminiNbUrl || '#';
 
     const newLink = popoverEl.querySelector('.nlm-nb-history-new');
     if (newLink) {
@@ -273,7 +332,7 @@ NLM.GeminiNotebookHistory = (() => {
     positionPopover();
 
     anchorEl.classList.add('is-history-open');
-    anchorEl.querySelector('.nlm-gemini-nb-badge-history-btn')?.setAttribute('aria-expanded', 'true');
+    anchorEl.querySelector('.nlm-gemini-nb-badge-main')?.setAttribute('aria-expanded', 'true');
 
     document.addEventListener('mousedown', handleDocMouseDown, true);
     document.addEventListener('keydown', handleKeyDown, true);
@@ -289,7 +348,7 @@ NLM.GeminiNotebookHistory = (() => {
     if (popoverEl) popoverEl.style.display = 'none';
     if (anchorEl) {
       anchorEl.classList.remove('is-history-open');
-      anchorEl.querySelector('.nlm-gemini-nb-badge-history-btn')?.setAttribute('aria-expanded', 'false');
+      anchorEl.querySelector('.nlm-gemini-nb-badge-main')?.setAttribute('aria-expanded', 'false');
     }
     document.removeEventListener('mousedown', handleDocMouseDown, true);
     document.removeEventListener('keydown', handleKeyDown, true);

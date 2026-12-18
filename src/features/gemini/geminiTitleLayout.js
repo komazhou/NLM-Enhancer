@@ -15,7 +15,10 @@ NLM.GeminiTitleLayout = (() => {
   const MIN_READABLE_W = 160;
   const NARROW_THRESHOLD = 170;
   const MAX_SAFE_W = 360;
+  const MAX_CUSTOM_W = 720;
   const FALLBACK_W = 300;
+  const CUSTOM_WIDTH_KEY = 'nlm_gemini_title_custom_width';
+  let customWidthPx = null;
 
   const CONTENT_SELECTORS = [
     'message-content',
@@ -135,19 +138,51 @@ NLM.GeminiTitleLayout = (() => {
     return { left, maxWidth, isNarrow };
   }
 
+  function setCustomWidth(px, persist = false) {
+    if (px === null || px === undefined || !Number.isFinite(px)) {
+      customWidthPx = null;
+      if (persist) {
+        try { chrome.storage?.local?.remove?.(CUSTOM_WIDTH_KEY); } catch (_) {}
+      }
+      return null;
+    }
+    customWidthPx = Math.max(MIN_READABLE_W, Math.min(MAX_CUSTOM_W, Math.round(px)));
+    if (persist) {
+      try { chrome.storage?.local?.set?.({ [CUSTOM_WIDTH_KEY]: customWidthPx }); } catch (_) {}
+    }
+    return customWidthPx;
+  }
+
+  function loadCustomWidth(onLoaded) {
+    try {
+      chrome.storage?.local?.get?.([CUSTOM_WIDTH_KEY], (res) => {
+        const saved = res?.[CUSTOM_WIDTH_KEY];
+        if (typeof saved === 'number' && Number.isFinite(saved) && saved >= MIN_READABLE_W) {
+          customWidthPx = Math.min(MAX_CUSTOM_W, Math.round(saved));
+          onLoaded?.(customWidthPx);
+        }
+      });
+    } catch (_) {}
+  }
+
   function applyBarGeometry(barEl) {
     if (!barEl) return null;
     const geom = computeBarGeometry();
+    const viewportAvail = Math.max(MIN_READABLE_W, Math.floor(window.innerWidth - geom.left - SAFE_GAP));
+    const effectiveW = customWidthPx !== null ? Math.min(customWidthPx, viewportAvail) : geom.maxWidth;
     barEl.style.left = `${geom.left}px`;
-    barEl.style.setProperty('--nlm-gemini-max-w', `${geom.maxWidth}px`);
-    barEl.classList.toggle('is-narrow-gutter', geom.isNarrow);
-    return geom;
+    barEl.style.setProperty('--nlm-gemini-max-w', `${effectiveW}px`);
+    barEl.classList.toggle('is-narrow-gutter', customWidthPx === null && geom.isNarrow);
+    barEl.classList.toggle('has-custom-width', customWidthPx !== null);
+    return { ...geom, maxWidth: effectiveW };
   }
 
   return {
     getRedLineX,
     getChatContentLeft,
     computeBarGeometry,
-    applyBarGeometry
+    applyBarGeometry,
+    setCustomWidth,
+    loadCustomWidth
   };
 })();

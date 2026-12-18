@@ -36,8 +36,9 @@ NLM.Storage = (() => {
     chatWidthPercent: 70,
     fontSizePercent: 100,
 
-    // 提示词库数据（JSON 字符串数组）
+    // 提示词库数据（JSON 字符串数组）与用户勾选的预设提示词 ID 列表（null 表示采用默认推荐集）
     promptVaultData: '[]',
+    enabledPresetPromptIds: null,
 
     // 官方用量进度条与对话健康度全局配置
     usageBarEnabled: true,
@@ -52,7 +53,23 @@ NLM.Storage = (() => {
     geminiTitleBarEnabled: true,
     geminiNotebookSearchEnabled: true,
     geminiQuoteReplyEnabled: true,
-    geminiSourceJumpEnabled: true
+    geminiSourceJumpEnabled: true,
+    geminiUsageBarEnabled: true,
+    geminiFormulaCopyEnabled: true,
+    geminiTimelineEnabled: true,
+    geminiPromptVaultEnabled: true,
+    geminiMermaidEnabled: true,
+    geminiDraftSaveEnabled: true,
+    geminiCtrlEnterSend: false,
+    geminiPreventScrollEnabled: false,
+    geminiPinnedQuestionEnabled: true,
+    geminiLayoutTweaksEnabled: false,
+    geminiChatWidthPercent: 75,
+    geminiFontSizePercent: 100,
+    geminiMarkdownFixEnabled: true,
+    geminiModelLockEnabled: false,
+    geminiPreferredModel: '',
+    geminiSidebarFoldersEnabled: true
   };
 
   /**

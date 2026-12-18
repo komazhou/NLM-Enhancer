@@ -526,9 +526,14 @@ NLM.MermaidRender = (() => {
 
     const rect = studioTriggerBtn.getBoundingClientRect();
     studioMenu.style.position = 'fixed';
-    studioMenu.style.left = `${Math.max(10, Math.round(rect.left))}px`;
     studioMenu.style.bottom = `${Math.round(window.innerHeight - rect.top + 8)}px`;
     studioMenu.style.zIndex = '99999';
+    const isGemini = window.location.hostname.includes('gemini.google.com');
+    if (isGemini) {
+      studioMenu.style.right = `${Math.max(10, Math.round(window.innerWidth - rect.right))}px`;
+    } else {
+      studioMenu.style.left = `${Math.max(10, Math.round(rect.left))}px`;
+    }
 
     studioMenu.querySelector('.nlm-item-studio').onclick = (ev) => {
       ev.stopPropagation();
@@ -592,22 +597,30 @@ NLM.MermaidRender = (() => {
       if (container) {
         const rect = container.getBoundingClientRect();
         if (rect.width > 0 && rect.top > 0) {
-          let offset = 0;
-          const promptBtn = document.querySelector('.nlm-prompt-trigger:not(.nlm-mermaid-trigger)');
-          const historyBtn = document.querySelector('.nlm-history-trigger');
-          const citationBtn = document.querySelector('.nlm-source-cite-trigger, .nlm-source-citation-trigger');
-          if (promptBtn && promptBtn.offsetWidth > 0) offset += promptBtn.offsetWidth + 6;
-          if (historyBtn && historyBtn.offsetWidth > 0) offset += historyBtn.offsetWidth + 6;
-          if (citationBtn && citationBtn.offsetWidth > 0) offset += citationBtn.offsetWidth + 6;
+          const isGemini = window.location.hostname.includes('gemini.google.com');
+          let calculatedLeft;
+          let canShow = true;
+          if (isGemini) {
+            calculatedLeft = Math.max(8, Math.round(rect.right - 8 - studioTriggerBtn.offsetWidth));
+          } else {
+            let offset = 0;
+            const promptBtn = document.querySelector('.nlm-prompt-trigger:not(.nlm-mermaid-trigger)');
+            const historyBtn = document.querySelector('.nlm-history-trigger');
+            const citationBtn = document.querySelector('.nlm-source-cite-trigger, .nlm-source-citation-trigger');
+            if (promptBtn && promptBtn.offsetWidth > 0) offset += promptBtn.offsetWidth + 6;
+            if (historyBtn && historyBtn.offsetWidth > 0) offset += historyBtn.offsetWidth + 6;
+            if (citationBtn && citationBtn.offsetWidth > 0) offset += citationBtn.offsetWidth + 6;
 
-          const exportGroup = document.querySelector('.nlm-export-btn-group');
-          let maxAllowedLeft = rect.right - studioTriggerBtn.offsetWidth;
-          if (exportGroup && exportGroup.offsetWidth > 0 && exportGroup.getBoundingClientRect().left > rect.left + 100) {
-            maxAllowedLeft = exportGroup.getBoundingClientRect().left - studioTriggerBtn.offsetWidth - 6;
+            const exportGroup = document.querySelector('.nlm-export-btn-group');
+            let maxAllowedLeft = rect.right - studioTriggerBtn.offsetWidth;
+            if (exportGroup && exportGroup.offsetWidth > 0 && exportGroup.getBoundingClientRect().left > rect.left + 100) {
+              maxAllowedLeft = exportGroup.getBoundingClientRect().left - studioTriggerBtn.offsetWidth - 6;
+            }
+            calculatedLeft = Math.round(rect.left + offset);
+            canShow = calculatedLeft <= maxAllowedLeft + 10;
           }
 
-          const calculatedLeft = Math.round(rect.left + offset);
-          if (calculatedLeft <= maxAllowedLeft + 10) {
+          if (canShow) {
             const top = Math.round(rect.top - studioTriggerBtn.offsetHeight);
             if (lastStudioDisplay !== '') { studioTriggerBtn.style.display = ''; lastStudioDisplay = ''; }
             if (lastStudioLeft !== calculatedLeft) { studioTriggerBtn.style.left = `${calculatedLeft}px`; lastStudioLeft = calculatedLeft; }

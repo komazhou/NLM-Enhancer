@@ -558,34 +558,34 @@
     }
   },
   "updateFeature1": {
-    "message": "NotebookLM + Gemini 双端深度联动"
+    "message": "Gemini 全功能套件与新版 Neon 界面适配"
   },
   "updateFeature1Desc": {
-    "message": "Gemini 顶部展示归属笔记本跳转胶囊与过往对话下拉浮层，支持移动弹窗即时搜索与标题栏自适应防遮挡。"
+    "message": "全面适配 Gemini 新版 Neon 界面与 Canvas 场景，底部优先精准定位输入框，非对话页自动隐藏全部悬浮挂件。"
   },
   "updateFeature2": {
-    "message": "网页剪藏直存选择器"
+    "message": "侧边栏动态自动分组与双侧用量胶囊"
   },
   "updateFeature2Desc": {
-    "message": "右键发送当前网页、链接或划词文本到 NotebookLM，弹出笔记本选择器一键直存或新建笔记本。"
+    "message": "通用默认分类 + 任意「模块|主题」前缀自动归组，支持自定义默认显示数量与收缩；输入框下方双侧静默同步 5h 与周限额。"
   },
   "updateFeature3": {
-    "message": "原生 RPC 与笔记本管理增强"
+    "message": "顶部标题栏拖拽调宽与一键添加到笔记本"
   },
   "updateFeature3Desc": {
-    "message": "新增云端合集、笔记本模板复制、跨本快速切换、整本合并与批量来源导入，后台毫秒级同步。"
+    "message": "标题胶囊右缘支持自由拖拽调宽并持久化（双击恢复），重命名弹窗内置快捷状态/模块标签，未归属对话可直接点「+」归入笔记本。"
   },
   "updateFeature4": {
-    "message": "Studio 工具箱与全量导出升级"
+    "message": "划词引用一击写入与时间轴全面可用"
   },
   "updateFeature4Desc": {
-    "message": "支持 Studio 产物管理、整本 ZIP 打包导出，以及 Anki / Obsidian / Word 混合公式导出。"
+    "message": "原生适配 Lexical 编辑器一次点击写入并保留换行，默认 Markdown「>」引用块且浮条一键切样式；右侧时间轴与到顶/到底全面生效。"
   },
   "updateFeature5": {
-    "message": "阅读与侧边栏细节打磨"
+    "message": "精选通用提示词预设库"
   },
   "updateFeature5Desc": {
-    "message": "长来源标题悬停完整预览、对话一键存为来源，以及页内输出语言快捷切换。"
+    "message": "内置高复用通用提示词库（含「定制对话命名与自动分组规则」预设），支持按需勾选与输入框快捷唤起。"
   },
   "updateBtn": {
     "message": "知道了"
@@ -1354,5 +1354,47 @@
   },
   "tabGemini": {
     "message": "Gemini"
+  },
+  "featureGeminiUsageBar": {
+    "message": "账号用量指示条 (5h / 周)"
+  },
+  "featureGeminiUsageBarDesc": {
+    "message": "在输入框下方展示 5 小时与每周配额进度及重置倒计时"
+  },
+  "featureGeminiPinnedQuestion": {
+    "message": "长回答吸顶提问条"
+  },
+  "featureGeminiPinnedQuestionDesc": {
+    "message": "滚动阅读长回答时，顶部自动吸顶显示当前提问"
+  },
+  "featureGeminiMarkdownFix": {
+    "message": "Markdown 粗体修复"
+  },
+  "featureGeminiMarkdownFixDesc": {
+    "message": "自动修复 Gemini 回复中偶发的 **加粗** 未渲染问题"
+  },
+  "featureGeminiModelLock": {
+    "message": "默认模型锁定"
+  },
+  "featureGeminiModelLockDesc": {
+    "message": "记住上次手动选择的模型，新建对话时自动切换"
+  },
+  "featureGeminiLayoutTweaks": {
+    "message": "对话宽度与阅读字号"
+  },
+  "featureGeminiLayoutTweaksDesc": {
+    "message": "自定义 Gemini 对话区宽度与正文/代码块字号"
+  },
+  "geminiChatWidthLabel": {
+    "message": "对话区宽度"
+  },
+  "geminiFontSizeLabel": {
+    "message": "阅读字号"
+  },
+  "featureGeminiSidebarFolders": {
+    "message": "侧边栏自动分组与文件夹"
+  },
+  "featureGeminiSidebarFoldersDesc": {
+    "message": "非侵入式侧边栏分组：自动按前缀归组，支持自定义本地文件夹与 JSON 备份"
   }
 }

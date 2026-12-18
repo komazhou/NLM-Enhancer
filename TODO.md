@@ -1,27 +1,28 @@
 # 🚀 NLM Enhancer 轻量化演进路线图
 
-基于 4 款竞品（Ultra Exporter / Notebook Clipper / NLM Tools / Kortex）深度对比与 `/grill-me` 决策收敛，本项目坚持**纯原生 JS、零构建、零重库、页内增强为主**的轻量化架构演进：
+坚持**纯原生 JS、零构建、零重库、SRP/DRY、原生 RPC 优先、页内增强为主**的架构底线，构建覆盖 **NotebookLM + Gemini** 的统一轻量化增强套件。
 
 ---
 
-## ✅ 阶段 1：SRP 拆分 RPC 底座 + 高频原生 RPC 直通（已完成 `v1.9.7.10`）
-- [x] **RPC 底座 SRP 解耦**：将 `src/utils/nlmRpc.js` 拆分为底层引擎 [nlmRpcCore.js](file:///d:/Dev_Git/NLM-Enhancer/src/utils/nlmRpcCore.js) 与业务客户端 [nlmRpc.js](file:///d:/Dev_Git/NLM-Enhancer/src/utils/nlmRpc.js)。
-- [x] **一键清空对话 RPC (`J7Gthc`)**：接入 [contextHealth.js](file:///d:/Dev_Git/NLM-Enhancer/src/features/contextHealth.js)，替代脆弱 DOM 模拟（保留 DOM 兜底）。
-- [x] **首页笔记本重命名 (`s0tc2d`)**：接入 [notebookManager.js](file:///d:/Dev_Git/NLM-Enhancer/src/features/notebooks/notebookManager.js)，支持卡片内一键改名。
-- [x] **Drive 过期检测 (`yR9Yof`) + 精准同步 (`FLmJqe`)**：接入 [batchDeleteSources.js](file:///d:/Dev_Git/NLM-Enhancer/src/features/batchDeleteSources.js)，同步前自动检测过期状态。
-- [x] **AI 输出语言快切 (`hT54vc`)**：新增 [outputLanguage.js](file:///d:/Dev_Git/NLM-Enhancer/src/features/outputLanguage.js) 悬浮胶囊，一键切换输出语言。
+## ✅ 历史里程碑（v1.9.7 ~ v1.9.8.1 已完成）
+- [x] **阶段 1–3（NotebookLM 深度治理）**：SRP 拆分 RPC 底座、一键清空对话/重命名/Drive 过期检测/输出语言快切、Google 原生云端合集、网页右键剪藏与批量 URL 导入、Studio 工具箱、整本 ZIP 打包（`miniZip.js`）、Fast/Deep Research 自动化。
+- [x] **Gemini 联动首发**：顶部会话标题与原生 RPC 重命名（`MUAZcd`）、归属笔记本双端跳转胶囊与过往对话浮层（`MaZiqc`）、移动对话即时搜索、Gemini 划词引用回复。
 
-## ✅ 阶段 2：云端原生合集与轻量输入增强（已完成 `v1.9.7.12`）
-- [x] **Google 原生云端标签/合集同步**：新增 [nlmRpcCollections.js](file:///d:/Dev_Git/NLM-Enhancer/src/utils/nlmRpcCollections.js) 与 [notebookCollections.js](file:///d:/Dev_Git/NLM-Enhancer/src/features/notebooks/notebookCollections.js)，接入 `I3xc3c` / `agX4Bc` / `le8sX` / `GyzE7e`，首页笔记本分类随 Google 账号跨设备同步，向下兼容标题前缀标签。
-- [x] **轻量可选权限剪藏增强**：在 [manifest.json](file:///d:/Dev_Git/NLM-Enhancer/manifest.json) 申请 `contextMenus` 与 `optional_permissions: ["tabs"]`，新增 [batchImportModal.js](file:///d:/Dev_Git/NLM-Enhancer/src/features/sources/batchImportModal.js)，支持网页右键发送当前页/链接/划词到 NLM，以及页内一键导入当前窗口已打开标签页与批量 URL / Sitemap。
+---
 
-## ✅ 阶段 3：Studio 产物全量 RPC 化 + 轻量打包 + 研究自动化（已完成 `v1.9.7.13`）
-- [x] **Studio 产物原生 RPC 读取与管理**：新增 [nlmRpcStudio.js](file:///d:/Dev_Git/NLM-Enhancer/src/utils/nlmRpcStudio.js)，接入 `gArtLc` / `v9rmvd` / `rc3d8d` / `V5N4be`。
-- [x] **零依赖产物导出**：新增 [studioToolkitModal.js](file:///d:/Dev_Git/NLM-Enhancer/src/features/studio/studioToolkitModal.js)，支持音频概览一键离线下载、测验导出为 CSV/Markdown、闪卡导出为 TSV/Markdown。
-- [x] **轻量整本打包 ZIP**：新增零依赖纯原生 [miniZip.js](file:///d:/Dev_Git/NLM-Enhancer/src/utils/miniZip.js)（~73 行），实现整本来源 + 对话记录 + Studio 产物一键打包下载。
-- [x] **Fast / Deep Research 自动化**：接入 `Ljjv0c` / `QA9ei` / `e3bVqc` / `LBwxtb`，支持页内快捷发起联网研究并自动入库。
+## 🚧 Phase 1：站点适配层 + 存量核心引擎双端复用（替代 Voyager 日常高频能力）
+- [x] **新增轻量站点适配层 `NLM.Site`**：新建 `src/utils/siteAdapter.js`、`src/utils/adapters/nlmAdapter.js`、`src/utils/adapters/geminiAdapter.js`，并由 `NLM.DOM` 在 Gemini 端自动委派，实现 DOM 选择器与业务引擎解耦。
+- [x] **双端复用 8 大核心模块**：将 `FormulaCopy`、`Timeline + TimelineSearch`、`PromptVault`（双端共享词库 + JSON 导入导出兼容 Voyager）、`MermaidRender`、`DraftSave`、`SendBehavior`、`PreventScroll`、`PinnedQuestion` 接入 `gemini.google.com`。
+- [x] **Popup Gemini 独立开关面板**：在 Gemini Tab 中提供独立模块开关，保持与 NotebookLM 端隔离且偏好共享。
 
-## ⏸️ 已剥离暂缓的重型能力（避免体积膨胀与架构变重）
-- Chrome SidePanel / 独立 React Dashboard 工作台。
-- 重型二进制生成库（原生 `.docx` / `.pptx` / `pdf-lib` / `sql.js` 真 `.apkg`）。
-- 将 `clipper/` 全网 15 站点脚本合并进主扩展、多 Google 账号切换（`cookies` 敏感权限）与第三方云端后端（托管分享/播客 RSS/Notion·MCP）。
+## 🚧 Phase 2：Gemini 独有高频刚需补齐
+- [x] **Gemini 用量指示条（5h + 周配额）**：升级 `usageTracker.js` 实现双端复用（NLM 显示 `日 / 周`，Gemini 显示 `5h / 周` + 重置倒计时 + 75%/90% 阈值告警），支持点击同步官方用量面板与跨标签页本地缓存。
+- [x] **版面宽窄与字号调节（`geminiLayoutTweaks.js`）**：纯 CSS 变量注入，支持对话宽度（40%–100%）与正文/代码字号（80%–150%）实时调节。
+- [x] **Markdown 粗体渲染修复（`geminiMarkdownFix.js`）**：自动修复 Gemini 偶发的 `**加粗**` 未渲染问题。
+- [x] **默认模型锁定（`geminiModelLock.js`）**：支持记忆并在新对话自动切换至常用模型。
+- [ ] **Gemini 对话导出增强**：复用 `src/features/export/`，补充 Gemini 专用解析器与 Deep Research 思考过程/参考链接提取。
+
+## ⏸️ 明确暂缓 / 不做的范围
+- AI 生成图去水印（官方已原生提供选项，不再重复建设）。
+- 侧边栏多级文件夹 / 批量删除对话（暂缓，优先依托原生 Notebook + 归属胶囊与过往对话浮层）。
+- 跨平台（ChatGPT / Claude / DeepSeek / Kimi）、JSON 插件引擎、飘雪/樱花特效、Google Drive OAuth 同步。

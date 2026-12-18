@@ -419,11 +419,16 @@ NLM.TimelineSearch = (() => {
       }
     }
 
-    const chatArea = document.querySelector('.chat-panel-content, section.chat-panel, .chat-panel, chat-panel');
-    const isInNotebook = window.location.pathname.includes('/notebook/');
+    const isGemini = window.location.hostname.includes('gemini.google.com');
+    const chatArea = isGemini
+      ? (document.querySelector('chat-window, main') || document.body)
+      : document.querySelector('.chat-panel-content, section.chat-panel, .chat-panel, chat-panel');
+    const isChat = isGemini
+      ? (NLM.Adapters?.Gemini?.isChatPage ? NLM.Adapters.Gemini.isChatPage() : true)
+      : window.location.pathname.includes('/notebook/');
     const hasDialog = NLM.DOM.isDialogOrModalVisible && NLM.DOM.isDialogOrModalVisible();
 
-    if (!chatArea || !isInNotebook || hasDialog) {
+    if (!chatArea || !isChat || hasDialog) {
       if (lastTlDisplay !== 'none') {
         toolbar.style.display = 'none';
         lastTlDisplay = 'none';

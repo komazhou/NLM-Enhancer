@@ -26,18 +26,27 @@ NLM.GeminiQuoteReply = (() => {
 
   let quoteBtn = null;
   let currentRange = null;
+  let lastSelectedText = '';
   let isInternalClick = false;
   let scrollRafId = null;
   let debounceTimer = null;
   let lastMousePos = null;
-  let quoteFormatConfig = 'codeblock';
+  let quoteFormatConfig = 'markdown';
   let storageListener = null;
+
+  const FORMAT_ORDER = ['markdown', 'corner', 'quotes', 'codeblock'];
+  const FORMAT_META = {
+    markdown: { badge: '>', tip: '当前样式：Markdown 引用块 (> )，点击切换' },
+    corner: { badge: '「」', tip: '当前样式：直角引号 (「…」)，点击切换' },
+    quotes: { badge: '“”', tip: '当前样式：中文双引号 (“…”)，点击切换' },
+    codeblock: { badge: '```', tip: '当前样式：代码块 (```)，点击切换' }
+  };
 
   function formatQuoteText(text) {
     if (!text) return '';
     switch (quoteFormatConfig) {
       case 'markdown':
-        return text.split('\n').map(line => `> ${line}`).join('\n');
+        return text.split('\n').map((line) => (line.trim() ? `> ${line}` : '>')).join('\n');
       case 'corner':
         return `「${text}」`;
       case 'quotes':
@@ -46,6 +55,14 @@ NLM.GeminiQuoteReply = (() => {
       default:
         return `\`\`\`\n${text}\n\`\`\``;
     }
+  }
+
+  function syncFormatBadge() {
+    const btn = quoteBtn?.querySelector('.btn-format');
+    if (!btn) return;
+    const meta = FORMAT_META[quoteFormatConfig] || FORMAT_META.markdown;
+    btn.textContent = meta.badge;
+    btn.title = meta.tip;
   }
 
   function createButton() {
@@ -60,6 +77,7 @@ NLM.GeminiQuoteReply = (() => {
       <button class="nlm-gemini-selection-item btn-quote" title="引用此文本到提问输入框">
         ${ICONS.quote}<span>${quoteLabel}</span>
       </button>
+      <button class="nlm-gemini-selection-item btn-format" title="切换引用格式">></button>
       <button class="nlm-gemini-selection-item btn-copy" title="复制此文本到剪贴板">
         ${ICONS.copy}<span>${copyLabel}</span>
       </button>
@@ -72,6 +90,16 @@ NLM.GeminiQuoteReply = (() => {
       handleQuote();
     });
 
+    quoteBtn.querySelector('.btn-format').addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      isInternalClick = true;
+      const idx = FORMAT_ORDER.indexOf(quoteFormatConfig);
+      quoteFormatConfig = FORMAT_ORDER[(idx + 1) % FORMAT_ORDER.length];
+      syncFormatBadge();
+      try { chrome.storage?.sync?.set?.({ geminiQuoteFormat: quoteFormatConfig }); } catch (_) {}
+    });
+
     quoteBtn.querySelector('.btn-copy').addEventListener('mousedown', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -79,6 +107,7 @@ NLM.GeminiQuoteReply = (() => {
       handleCopy();
     });
 
+    syncFormatBadge();
     document.body.appendChild(quoteBtn);
   }
 
@@ -150,8 +179,7 @@ NLM.GeminiQuoteReply = (() => {
   }
 
   function handleQuote() {
-    if (!currentRange) return;
-    const selectedText = currentRange.toString().trim();
+    const selectedText = (currentRange?.toString() || lastSelectedText || '').trim();
     if (!selectedText) return;
 
     const input = NLM.DOM.findChatInput();
@@ -162,20 +190,22 @@ NLM.GeminiQuoteReply = (() => {
     }
 
     const quoteBody = formatQuoteText(selectedText);
-
-    setTimeout(() => {
-      NLM.DOM.appendToInput(input, quoteBody + '\n', '\n');
-      input.focus();
-    }, 100);
+    const trailing = '\n';
 
     hideButton();
     currentRange = null;
+    lastSelectedText = '';
     window.getSelection()?.removeAllRanges();
+
+    input.focus();
+    requestAnimationFrame(() => {
+      NLM.DOM.appendToInput(input, quoteBody + trailing, '\n');
+      input.focus();
+    });
   }
 
   async function handleCopy() {
-    if (!currentRange) return;
-    const selectedText = currentRange.toString();
+    const selectedText = currentRange?.toString() || lastSelectedText || '';
     if (!selectedText) return;
 
     const successMsg = NLM.i18n.get('toastCopied') || '✓ 已复制到剪贴板';
@@ -186,6 +216,7 @@ NLM.GeminiQuoteReply = (() => {
 
     hideButton();
     currentRange = null;
+    lastSelectedText = '';
     window.getSelection()?.removeAllRanges();
   }
 
@@ -235,6 +266,7 @@ NLM.GeminiQuoteReply = (() => {
       if (rect.width === 0 && rect.height === 0) return;
 
       currentRange = range;
+      lastSelectedText = text;
       showButton();
     }, 180);
   }
@@ -262,13 +294,18 @@ NLM.GeminiQuoteReply = (() => {
   async function init() {
     createButton();
     try {
-      const savedFormat = await NLM.Storage.get('quoteReplyFormat');
-      if (savedFormat) quoteFormatConfig = savedFormat;
+      const savedFormat = await NLM.Storage.get('geminiQuoteFormat');
+      if (savedFormat && FORMAT_META[savedFormat]) {
+        quoteFormatConfig = savedFormat;
+        syncFormatBadge();
+      }
     } catch {}
 
     storageListener = (changes, area) => {
-      if (area === 'sync' && changes.quoteReplyFormat) {
-        quoteFormatConfig = changes.quoteReplyFormat.newValue || 'codeblock';
+      if (area === 'sync' && changes.geminiQuoteFormat) {
+        const next = changes.geminiQuoteFormat.newValue;
+        quoteFormatConfig = FORMAT_META[next] ? next : 'markdown';
+        syncFormatBadge();
       }
     };
     NLM.Storage.onChange(storageListener);

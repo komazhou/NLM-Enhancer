@@ -418,7 +418,200 @@ body {
 }
 
 
-/* === 工具卡片 === */
+/* === 预设提示词库勾选面板 === */
+.preset-section {
+  padding: 10px 12px 14px;
+}
+
+.preset-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.preset-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e8eaed;
+  font-size: 12px;
+  outline: none;
+}
+
+.preset-search-input:focus {
+  border-color: #8ab4f8;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.preset-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.preset-selected-count {
+  font-size: 11px;
+  color: #8ab4f8;
+  font-weight: 500;
+}
+
+.preset-batch-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.preset-mini-btn {
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #bdc1c6;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.preset-mini-btn:hover {
+  background: rgba(138, 180, 248, 0.18);
+  color: #fff;
+  border-color: rgba(138, 180, 248, 0.4);
+}
+
+.preset-cat-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.preset-cat-chip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #bdc1c6;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.preset-cat-chip.active,
+.preset-cat-chip:hover {
+  background: rgba(138, 180, 248, 0.22);
+  border-color: rgba(138, 180, 248, 0.5);
+  color: #fff;
+}
+
+.preset-prompt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.preset-card {
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.preset-card.is-checked {
+  border-color: rgba(138, 180, 248, 0.36);
+  background: rgba(138, 180, 248, 0.08);
+}
+
+.preset-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.preset-checkbox {
+  margin-top: 2px;
+  accent-color: #8ab4f8;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.preset-card-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.preset-card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.preset-card-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #e8eaed;
+}
+
+.preset-card-cat {
+  font-size: 10px;
+  color: #9aa0a6;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.preset-card-desc {
+  margin-top: 2px;
+  font-size: 11px;
+  color: #9aa0a6;
+  line-height: 1.35;
+}
+
+.preset-preview-btn {
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #9aa0a6;
+  font-size: 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.preset-preview-btn:hover {
+  color: #fff;
+  border-color: rgba(138, 180, 248, 0.45);
+}
+
+.preset-card-body {
+  display: none;
+  padding: 0 10px 9px 30px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+  word-break: break-word;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  padding-top: 7px;
+}
+
+.preset-card.is-expanded .preset-card-body {
+  display: block;
+}
+
+.preset-empty {
+  text-align: center;
+  padding: 24px 8px;
+  font-size: 12px;
+  color: #9aa0a6;
+}
+
 .tools-section {
   padding-bottom: 20px;
 }

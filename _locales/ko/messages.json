@@ -537,34 +537,34 @@
     }
   },
   "updateFeature1": {
-    "message": "NotebookLM + Gemini 양방향 연동 강화"
+    "message": "Gemini 전체 강화 및 Neon UI 완벽 지원"
   },
   "updateFeature1Desc": {
-    "message": "Gemini 상단에 연결된 노트북 배지와 이전 대화 드롭다운 표시, 이동 모달 실시간 검색 및 자동 제목 레이아웃 지원."
+    "message": "새로운 Gemini Neon UI와 Canvas 환경에 완벽 대응하며, 비대화 페이지에서는 위젯을 자동 숨김 처리합니다."
   },
   "updateFeature2": {
-    "message": "웹 클리퍼 노트북 선택기"
+    "message": "사이드바 동적 자동 분류 및 사용량 표시"
   },
   "updateFeature2Desc": {
-    "message": "우클릭으로 현재 웹페이지, 링크 또는 선택 텍스트를 NotebookLM으로 전송하고 노트북을 선택하거나 새로 생성."
+    "message": "범용 기본 분류 + 임의의 \"모듈|주제\" 접두사 자동 그룹화와 표시 개수 조절을 지원하며 5시간/주간 한도를 실시간 동기화합니다."
   },
   "updateFeature3": {
-    "message": "네이티브 RPC 및 노트북 관리 강화"
+    "message": "상단 제목 너비 조절 및 원클릭 노트북 추가"
   },
   "updateFeature3Desc": {
-    "message": "클라우드 컬렉션, 노트북 템플릿 복제, 빠른 전환, 노트북 병합 및 일괄 소스 가져오기 추가."
+    "message": "제목 캡슐 드래그 너비 조절·저장, 이름 변경 빠른 상태/모듈 태그, 미연결 대화의 \"+\" 노트북 추가 버튼을 제공합니다."
   },
   "updateFeature4": {
-    "message": "Studio 툴킷 및 전체 내보내기 업그레이드"
+    "message": "Lexical 인용 답장 및 타임라인 업그레이드"
   },
   "updateFeature4Desc": {
-    "message": "Studio 결과물 관리, 전체 노트북 ZIP 패키징, Anki·Obsidian·Word 혼합 수식 내보내기 지원."
+    "message": "Lexical 편집기 원클릭 줄바꿈 유지 인용과 기본 Markdown(>) 인용 및 빠른 서식 전환, 타임라인/맨위·맨아래 이동을 지원합니다."
   },
   "updateFeature5": {
-    "message": "읽기 및 사이드바 디테일 개선"
+    "message": "엄선된 범용 프롬프트 프리셋"
   },
   "updateFeature5Desc": {
-    "message": "긴 소스 제목 호버 전체 보기, 대화를 소스로 원클릭 저장, 페이지 내 출력 언어 빠른 전환 지원."
+    "message": "대화 이름 지정·자동 분류 규칙 맞춤 프롬프트 등 실전용 프롬프트 프리셋을 기본 탑재했습니다."
   },
   "updateBtn": {
     "message": "확인"
@@ -1139,5 +1139,56 @@
   },
   "tabGemini": {
     "message": "Gemini"
+  },
+  "toolMermaidStudio": {
+    "message": "Mermaid 스튜디오"
+  },
+  "toolMermaidStudioDesc": {
+    "message": "전체 화면 다이어그램 캔버스: 플로우차트/시퀀스 다이어그램 편집, 템플릿 및 2x 고화질 내보내기"
+  },
+  "btnOpenMermaidStudio": {
+    "message": "스튜디오 열기"
+  },
+  "featureGeminiUsageBar": {
+    "message": "5시간/주간 사용량 바"
+  },
+  "featureGeminiUsageBarDesc": {
+    "message": "입력창 하단 양쪽에 5시간 및 주간 한도를 표시하고 백그라운드에서 자동 동기화"
+  },
+  "featureGeminiPinnedQuestion": {
+    "message": "질문 상단 고정 바"
+  },
+  "featureGeminiPinnedQuestionDesc": {
+    "message": "긴 답변을 읽을 때 현재 질문을 상단에 고정 표시"
+  },
+  "featureGeminiSidebarFolders": {
+    "message": "사이드바 자동 그룹 및 폴더"
+  },
+  "featureGeminiSidebarFoldersDesc": {
+    "message": "제목 접두사 자동 분류, 로컬 폴더 관리 및 기본 표시 개수 조절 지원"
+  },
+  "featureGeminiMarkdownFix": {
+    "message": "Markdown 렌더링 수정"
+  },
+  "featureGeminiMarkdownFixDesc": {
+    "message": "Gemini 응답의 굵은 글씨와 문장부호 렌더링 오류 수정"
+  },
+  "featureGeminiModelLock": {
+    "message": "기본 모델 자동 고정"
+  },
+  "featureGeminiModelLockDesc": {
+    "message": "마지막 선택한 모델을 기억해 새 대화 시 자동 전환"
+  },
+  "featureGeminiLayoutTweaks": {
+    "message": "레이아웃 너비 및 글꼴 조정"
+  },
+  "featureGeminiLayoutTweaksDesc": {
+    "message": "Gemini 대화 영역 최대 너비와 본문 글꼴 크기 사용자 지정"
+  },
+  "geminiChatWidthLabel": {
+    "message": "대화 영역 너비"
+  },
+  "geminiFontSizeLabel": {
+    "message": "본문 글꼴 크기"
   }
 }

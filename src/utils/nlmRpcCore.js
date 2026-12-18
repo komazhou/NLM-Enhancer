@@ -250,6 +250,7 @@ NLM.RpcCore = (() => {
     RPC_PAGE_SIZE,
     executeDirectRpc,
     executeGeminiRpc,
+    getGeminiTokens,
     dispatchToBackground
   };
 })();

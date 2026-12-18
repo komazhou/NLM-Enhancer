@@ -40,6 +40,10 @@
         <span class="tab-icon">✨</span>
         <span data-i18n="tabGemini">Gemini</span>
       </button>
+      <button class="platform-tab" data-tab="presets" role="tab" aria-selected="false">
+        <span class="tab-icon">⚡</span>
+        <span>预设词库</span>
+      </button>
     </div>
 
     <!-- NotebookLM 设置面板 -->
@@ -400,9 +404,223 @@
               <span class="toggle-slider"></span>
             </label>
           </div>
+
+          <div class="setting-item" id="setting-geminiUsageBar">
+            <div class="setting-info">
+              <span class="setting-icon">⚡</span>
+              <div>
+                <div class="setting-name" data-i18n="featureGeminiUsageBar"></div>
+                <div class="setting-desc" data-i18n="featureGeminiUsageBarDesc"></div>
+              </div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="geminiUsageBarEnabled">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item" id="setting-geminiFormulaCopy">
+            <div class="setting-info">
+              <span class="setting-icon">📐</span>
+              <div>
+                <div class="setting-name" data-i18n="featureFormulaCopy"></div>
+                <div class="setting-desc" data-i18n="featureFormulaCopyDesc"></div>
+              </div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="geminiFormulaCopyEnabled">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item" id="setting-geminiTimeline">
+            <div class="setting-info">
+              <span class="setting-icon">🔘</span>
+              <div>
+                <div class="setting-name" data-i18n="featureTimeline"></div>
+                <div class="setting-desc" data-i18n="featureTimelineDesc"></div>
+              </div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="geminiTimelineEnabled">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item" id="setting-geminiPromptVault">
+            <div class="setting-info">
+              <span class="setting-icon">📚</span>
+              <div>
+                <div class="setting-name" data-i18n="featurePromptVault"></div>
+                <div class="setting-desc" data-i18n="featurePromptVaultDesc"></div>
+              </div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="geminiPromptVaultEnabled">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item" id="setting-geminiMermaid">
+            <div class="setting-info">
+              <span class="setting-icon">📊</span>
+              <div>
+                <div class="setting-name" data-i18n="featureMermaid"></div>
+                <div class="setting-desc" data-i18n="featureMermaidDesc"></div>
+              </div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="geminiMermaidEnabled">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item" id="setting-geminiPinnedQuestion">
+            <div class="setting-info">
+              <span class="setting-icon">📍</span>
+              <div>
+                <div class="setting-name" data-i18n="featureGeminiPinnedQuestion"></div>
+                <div class="setting-desc" data-i18n="featureGeminiPinnedQuestionDesc"></div>
+              </div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="geminiPinnedQuestionEnabled">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item" id="setting-geminiSidebarFolders">
+            <div class="setting-info">
+              <span class="setting-icon">📂</span>
+              <div>
+                <div class="setting-name" data-i18n="featureGeminiSidebarFolders"></div>
+                <div class="setting-desc" data-i18n="featureGeminiSidebarFoldersDesc"></div>
+              </div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="geminiSidebarFoldersEnabled">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item" id="setting-geminiDraftSave">
+            <div class="setting-info">
+              <span class="setting-icon">💾</span>
+              <div>
+                <div class="setting-name" data-i18n="featureDraftSave"></div>
+                <div class="setting-desc" data-i18n="featureDraftSaveDesc"></div>
+              </div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="geminiDraftSaveEnabled">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item" id="setting-geminiCtrlEnterSend">
+            <div class="setting-info">
+              <span class="setting-icon">⌨️</span>
+              <div>
+                <div class="setting-name" data-i18n="featureCtrlEnterSend"></div>
+                <div class="setting-desc" data-i18n="featureCtrlEnterSendDesc"></div>
+              </div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="geminiCtrlEnterSend">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item" id="setting-geminiPreventScroll">
+            <div class="setting-info">
+              <span class="setting-icon">🔒</span>
+              <div>
+                <div class="setting-name" data-i18n="featurePreventScroll"></div>
+                <div class="setting-desc" data-i18n="featurePreventScrollDesc"></div>
+              </div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="geminiPreventScrollEnabled">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item" id="setting-geminiMarkdownFix">
+            <div class="setting-info">
+              <span class="setting-icon">📝</span>
+              <div>
+                <div class="setting-name" data-i18n="featureGeminiMarkdownFix"></div>
+                <div class="setting-desc" data-i18n="featureGeminiMarkdownFixDesc"></div>
+              </div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="geminiMarkdownFixEnabled">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item" id="setting-geminiModelLock">
+            <div class="setting-info">
+              <span class="setting-icon">🎯</span>
+              <div>
+                <div class="setting-name" data-i18n="featureGeminiModelLock"></div>
+                <div class="setting-desc" data-i18n="featureGeminiModelLockDesc"></div>
+              </div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="geminiModelLockEnabled">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item" id="setting-geminiLayoutTweaks">
+            <div class="setting-info">
+              <span class="setting-icon">↔️</span>
+              <div>
+                <div class="setting-name" data-i18n="featureGeminiLayoutTweaks"></div>
+                <div class="setting-desc" data-i18n="featureGeminiLayoutTweaksDesc"></div>
+              </div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="geminiLayoutTweaksEnabled">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="sub-setting" id="gemini-layout-tweaks-group" style="display: none; flex-direction: column; gap: 8px; padding-left: 36px; padding-bottom: 10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+              <span data-i18n="geminiChatWidthLabel"></span>
+              <span id="geminiWidthValue">75%</span>
+            </div>
+            <input type="range" id="geminiChatWidthSlider" min="40" max="100" step="5" value="75" style="width:100%;">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+              <span data-i18n="geminiFontSizeLabel"></span>
+              <span id="geminiFontValue">100%</span>
+            </div>
+            <input type="range" id="geminiFontSizeSlider" min="80" max="150" step="5" value="100" style="width:100%;">
+          </div>
         </div>
       </div>
     </div> <!-- /#tab-panel-gemini -->
+
+    <!-- 预设提示词库管理面板 (NotebookLM & Gemini 通用) -->
+    <div class="tab-panel" id="tab-panel-presets" role="tabpanel">
+      <div class="settings-section preset-section">
+        <div class="preset-toolbar">
+          <input type="search" id="presetSearchInput" class="preset-search-input" placeholder="搜索 32 条通用精选提示词（标题/场景/正文）...">
+          <div class="preset-meta-row">
+            <span id="presetSelectedCount" class="preset-selected-count">已勾选 0 条</span>
+            <div class="preset-batch-actions">
+              <button type="button" id="btnPresetSelectAll" class="preset-mini-btn">全选当前</button>
+              <button type="button" id="btnPresetClearCat" class="preset-mini-btn">清空当前</button>
+              <button type="button" id="btnPresetResetDefault" class="preset-mini-btn">恢复推荐</button>
+            </div>
+          </div>
+          <div id="presetCategoryTabs" class="preset-cat-tabs"></div>
+        </div>
+        <div id="presetPromptList" class="preset-prompt-list"></div>
+      </div>
+    </div> <!-- /#tab-panel-presets -->
 
 
 
@@ -415,6 +633,8 @@
 
   <script src="../src/utils/i18n.js"></script>
   <script src="../src/utils/storage.js"></script>
+  <script src="../src/utils/promptPresets.js"></script>
+  <script src="presetPicker.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

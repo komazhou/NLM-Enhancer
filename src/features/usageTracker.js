@@ -15,7 +15,10 @@ NLM.UsageTracker = (() => {
     return { init() {}, destroy() {}, refresh() {} };
   }
 
-  const STORAGE_KEY = 'nlmCachedUsageData';
+  const isGeminiSite = () => window.location.hostname.includes('gemini.google.com');
+  const STORAGE_KEY = isGeminiSite() ? 'geminiCachedUsageData' : 'nlmCachedUsageData';
+  const PRIMARY_LABEL = isGeminiSite() ? '5h' : '日';
+  const PRIMARY_DEFAULT_RESET = isGeminiSite() ? '5小时重置' : '每日重置';
 
   let barContainer = null;
   let posTimer = null;
@@ -83,7 +86,7 @@ NLM.UsageTracker = (() => {
     barContainer.innerHTML = `
       <div class="nlm-usage-capsule" role="button" tabindex="0" title="点击查看账号用量和限额">
         <div class="nlm-usage-pill-icon">⚡</div>
-        <span class="nlm-usage-label">日</span>
+        <span class="nlm-usage-label">${PRIMARY_LABEL}</span>
         <span class="nlm-usage-value">--%</span>
         <div class="nlm-usage-mini-track">
           <div class="nlm-usage-mini-indicator" style="width: 0%;"></div>
@@ -125,7 +128,7 @@ NLM.UsageTracker = (() => {
     if (!usageData.hasLoaded) {
       if (valEl && valEl.textContent !== '点此查询') valEl.textContent = '点此查询';
       if (indEl && indEl.style.width !== '0%') indEl.style.width = '0%';
-      if (resetEl && resetEl.textContent !== '每日重置') resetEl.textContent = '每日重置';
+      if (resetEl && resetEl.textContent !== PRIMARY_DEFAULT_RESET) resetEl.textContent = PRIMARY_DEFAULT_RESET;
       if (weeklyValEl && weeklyValEl.textContent !== '--%') weeklyValEl.textContent = '--%';
       if (weeklyIndEl && weeklyIndEl.style.width !== '0%') weeklyIndEl.style.width = '0%';
       if (weeklyResetEl && weeklyResetEl.textContent !== '每周重置') weeklyResetEl.textContent = '每周重置';
@@ -171,7 +174,7 @@ NLM.UsageTracker = (() => {
     // 3. 更新悬停详细浮标提示
     const capsuleEl = barContainer.querySelector('.nlm-usage-capsule');
     if (capsuleEl) {
-      capsuleEl.title = `账号用量监控\n• 日用量: ${cur}% (${resetEl?.textContent || '每日重置'})\n• 周用量: ${weekly}% (${weeklyResetEl?.textContent || '每周重置'})\n点击打开用量与限额面板`;
+      capsuleEl.title = `账号用量监控\n• ${PRIMARY_LABEL}用量: ${cur}% (${resetEl?.textContent || PRIMARY_DEFAULT_RESET})\n• 周用量: ${weekly}% (${weeklyResetEl?.textContent || '每周重置'})\n点击打开用量与限额面板`;
     }
   }
 
@@ -221,12 +224,12 @@ NLM.UsageTracker = (() => {
    * 精确查找顶部导航栏中的“设置”按钮
    */
   function findSettingsButton() {
-    const candidates = Array.from(document.querySelectorAll('header button, .header button, nav button, button, [role="button"]'));
+    const candidates = Array.from(document.querySelectorAll('header button, .header button, nav button, side-navigation-v2 button, button, [role="button"]'));
     for (const btn of candidates) {
       if (btn.offsetWidth === 0 || btn.offsetHeight === 0) continue;
       const rect = btn.getBoundingClientRect();
-      // 必须位于页面顶部工具栏区域（y < 120），排除正文与底部按钮
-      if (rect.top > 120 || rect.bottom <= 0) continue;
+      // NLM 在顶部导航栏 (y < 120)，Gemini 设置按钮常在侧边栏底部或顶部
+      if (!isGeminiSite() && (rect.top > 120 || rect.bottom <= 0)) continue;
 
       const text = (btn.textContent || '').trim();
       const aria = (btn.getAttribute('aria-label') || '').toLowerCase();
@@ -371,6 +374,30 @@ NLM.UsageTracker = (() => {
         if (resetEl) {
           newWeeklyReset = resetEl.textContent.trim();
           foundAny = true;
+        }
+      }
+
+      if (!foundAny && isGeminiSite()) {
+        // Gemini 通用启发式回退：匹配用量面板中两个带百分比与进度条的卡片（5小时 / 每周）
+        const bars = Array.from(dialogEl.querySelectorAll('[role="progressbar"], mat-progress-bar'));
+        const pcts = [];
+        bars.forEach((bar) => {
+          const val = parseInt(bar.getAttribute('aria-valuenow') || '', 10);
+          if (!isNaN(val)) {
+            const card = bar.closest('section, .usage-card, .limit-item, div') || bar.parentElement;
+            const txt = (card?.textContent || '').trim();
+            const resetMatch = txt.match(/(?:重置时间|Resets?|重置)[：:\s]*([^\n·]+)/i);
+            pcts.push({ pct: val, reset: resetMatch ? resetMatch[1].trim() : '' });
+          }
+        });
+        if (pcts.length >= 1) {
+          newCurrentPercent = pcts[0].pct;
+          if (pcts[0].reset) newCurrentReset = pcts[0].reset;
+          foundAny = true;
+        }
+        if (pcts.length >= 2) {
+          newWeeklyPercent = pcts[1].pct;
+          if (pcts[1].reset) newWeeklyReset = pcts[1].reset;
         }
       }
 

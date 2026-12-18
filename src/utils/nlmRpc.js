@@ -431,7 +431,8 @@ NLM.Rpc = (() => {
     let localTitle = null;
     try {
       const stored = await chrome.storage.local.get('nlm_gemini_notebook_bindings');
-      const localBinding = stored?.nlm_gemini_notebook_bindings?.[cleanId];
+      const bindings = stored?.nlm_gemini_notebook_bindings || {};
+      const localBinding = bindings[cleanId] || bindings[`c_${cleanId}`];
       if (localBinding?.notebookId) {
         return { success: true, convId: cleanId, notebookId: localBinding.notebookId, notebookTitle: localBinding.notebookTitle || null };
       }

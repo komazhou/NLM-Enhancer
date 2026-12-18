@@ -37,6 +37,10 @@ NLM.PinnedQuestion = (() => {
    * 获取所有问答轮次列表
    */
   function getTurns() {
+    if (NLM.Site && typeof NLM.Site.findTurns === 'function') {
+      const siteTurns = NLM.Site.findTurns();
+      if (siteTurns && siteTurns.length > 0) return siteTurns;
+    }
     const turns = [];
     const pairs = Array.from(document.querySelectorAll('.chat-message-pair'));
 

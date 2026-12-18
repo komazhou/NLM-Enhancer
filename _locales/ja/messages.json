@@ -537,34 +537,34 @@
     }
   },
   "updateFeature1": {
-    "message": "NotebookLM + Gemini 双方向連携の強化"
+    "message": "Gemini 強化スイート＆Neon UI 完全対応"
   },
   "updateFeature1Desc": {
-    "message": "Gemini ヘッダーに所属ノートブックと過去チャット一覧を表示。移動モーダル検索とタイトル自動レイアウトに対応。"
+    "message": "新しい Gemini Neon UI と Canvas に完全対応し、チャット入力欄を正確に認識・非チャット画面では自動非表示。"
   },
   "updateFeature2": {
-    "message": "Web クリップ用ノートブック選択ピッカー"
+    "message": "サイドバー自動分類＆使用量ピル"
   },
   "updateFeature2Desc": {
-    "message": "右クリックから現在のページ・リンク・選択テキストを NotebookLM へ送信し、保存先選択や新規作成が可能。"
+    "message": "汎用カテゴリと任意の「モジュール|テーマ」接頭辞で自動グループ化し表示件数も調整可能。5時間・週間クォータも自動同期。"
   },
   "updateFeature3": {
-    "message": "ネイティブ RPC とノートブック管理強化"
+    "message": "タイトルバー幅調整＆ワンクリックノート追加"
   },
   "updateFeature3Desc": {
-    "message": "クラウドコレクション、テンプレート複製、高速切り替え、ノート統合、一括ソースインポートを追加。"
+    "message": "タイトルピルのドラッグ幅調整と記憶、リネーム時の状態/カテゴリタグ、未紐付けチャットの「+」ノート追加に対応。"
   },
   "updateFeature4": {
-    "message": "Studio ツールキット＆一括エクスポート"
+    "message": "Lexical 引用返信＆タイムライン対応"
   },
   "updateFeature4Desc": {
-    "message": "Studio 生成物管理、ノートブック全体の ZIP 出力、Anki・Obsidian・Word 数式エクスポートに対応。"
+    "message": "Lexical エディタに1クリックで改行保持引用。Markdown「>」を標準にし、ツールバーで形式切替可能。タイムラインも完全対応。"
   },
   "updateFeature5": {
-    "message": "閲覧・サイドバー体験の磨き込み"
+    "message": "厳選プロンプトプリセット集"
   },
   "updateFeature5Desc": {
-    "message": "長いソース名のホバー全文表示、チャットのワンクリックソース保存、出力言語の即時切り替えを搭載。"
+    "message": "会話命名・自動分類ルール作成を含む高汎用プロンプトプリセットを内蔵。"
   },
   "updateBtn": {
     "message": "了解"
@@ -1139,5 +1139,56 @@
   },
   "tabGemini": {
     "message": "Gemini"
+  },
+  "toolMermaidStudio": {
+    "message": "Mermaid スタジオ"
+  },
+  "toolMermaidStudioDesc": {
+    "message": "フルスクリーン図表キャンバス：フロー図・シーケンス図の編集、テンプレート、2x高解像度書き出し"
+  },
+  "btnOpenMermaidStudio": {
+    "message": "スタジオを開く"
+  },
+  "featureGeminiUsageBar": {
+    "message": "5時間・週間使用量バー"
+  },
+  "featureGeminiUsageBarDesc": {
+    "message": "入力欄の下に5時間および週間クォータを表示し、バックグラウンドで自動同期"
+  },
+  "featureGeminiPinnedQuestion": {
+    "message": "質問のピン留めバー"
+  },
+  "featureGeminiPinnedQuestionDesc": {
+    "message": "長い回答を読む際に現在の質問を上部に固定表示"
+  },
+  "featureGeminiSidebarFolders": {
+    "message": "サイドバー自動グループ＆フォルダ"
+  },
+  "featureGeminiSidebarFoldersDesc": {
+    "message": "タイトル接頭辞による自動分類、ローカルフォルダ作成、表示件数の調整に対応"
+  },
+  "featureGeminiMarkdownFix": {
+    "message": "Markdown 表示修正"
+  },
+  "featureGeminiMarkdownFixDesc": {
+    "message": "Gemini の回答における太字と句読点の描画崩れを修正"
+  },
+  "featureGeminiModelLock": {
+    "message": "デフォルトモデル固定"
+  },
+  "featureGeminiModelLockDesc": {
+    "message": "選択したモデルを記憶し、新しいチャット作成時に自動切替"
+  },
+  "featureGeminiLayoutTweaks": {
+    "message": "レイアウト幅・文字サイズ調整"
+  },
+  "featureGeminiLayoutTweaksDesc": {
+    "message": "Gemini チャット欄の最大幅とフォントサイズをカスタマイズ"
+  },
+  "geminiChatWidthLabel": {
+    "message": "チャット幅"
+  },
+  "geminiFontSizeLabel": {
+    "message": "フォントサイズ"
   }
 }

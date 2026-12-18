@@ -17,7 +17,10 @@ NLM.DOM = (() => {
       '.mat-mdc-dialog-container',
       '.nlm-delete-sources-modal-overlay',
       '.nlm-merge-wizard-overlay',
-      'div.dialog-container[role="dialog"]'
+      'div.dialog-container[role="dialog"]',
+      'search-dialog',
+      '.search-dialog-container',
+      '.cdk-overlay-backdrop.cdk-overlay-dark-backdrop.cdk-overlay-backdrop-showing'
     ];
     for (const sel of dialogSelectors) {
       const els = document.querySelectorAll(sel);
@@ -25,6 +28,15 @@ NLM.DOM = (() => {
         if (el.offsetWidth > 0 && el.offsetHeight > 0) {
           return true;
         }
+      }
+    }
+    // 兼容 Gemini 搜索浮层及其他无特定类名的模态对话框（排除插件自身弹窗与小气泡）
+    const genericOverlays = document.querySelectorAll('[role="dialog"], [aria-modal="true"], .cdk-overlay-pane > *');
+    for (const el of genericOverlays) {
+      if (el.closest('[class*="nlm-"]')) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width >= 300 && rect.height >= 200) {
+        return true;
       }
     }
     return false;
@@ -68,6 +80,9 @@ NLM.DOM = (() => {
       return null;
     }
     if (isGemini) {
+      if (NLM.Adapters?.Gemini?.findChatInput) {
+        return NLM.Adapters.Gemini.findChatInput();
+      }
       return findGeminiChatInput();
     }
 
@@ -150,10 +165,13 @@ NLM.DOM = (() => {
    * @returns {HTMLElement|null}
    */
   function findChatInputContainer() {
-    if (!window.location.pathname.includes('/notebook/')) {
+    if (isDialogOrModalVisible()) {
       return null;
     }
-    if (isDialogOrModalVisible()) {
+    if (window.location.hostname.includes('gemini.google.com') && NLM.Adapters?.Gemini) {
+      return NLM.Adapters.Gemini.findChatInputContainer();
+    }
+    if (!window.location.pathname.includes('/notebook/')) {
       return null;
     }
 
@@ -234,11 +252,12 @@ NLM.DOM = (() => {
       input.selectionStart = input.selectionEnd = input.value.length;
       input.dispatchEvent(new Event('input', { bubbles: true }));
     } else {
-      // contenteditable
+      // contenteditable（兼容 Gemini Neon Lexical 编辑器、Quill 及 ProseMirror）
       input.focus();
       const sel = window.getSelection();
       const range = document.createRange();
-      range.selectNodeContents(input);
+      const lastChild = input.lastElementChild || input;
+      range.selectNodeContents(lastChild);
       range.collapse(false);
       sel.removeAllRanges();
       sel.addRange(range);
@@ -252,11 +271,36 @@ NLM.DOM = (() => {
           prefix = separator;
         }
       }
-      try {
-        document.execCommand('insertText', false, prefix + text);
-      } catch {
-        input.appendChild(document.createTextNode(prefix + text));
+      const payload = prefix + text;
+      const beforeLen = (input.innerText ?? '').length;
+      let inserted = false;
+
+      // 优先通过原生 ClipboardEvent('paste') 写入 Lexical 编辑器，首击即生效且 100% 保留换行
+      if (input.dataset?.lexicalEditor === 'true') {
+        try {
+          const dt = new DataTransfer();
+          dt.setData('text/plain', payload);
+          const pasteEvt = new ClipboardEvent('paste', {
+            bubbles: true,
+            cancelable: true,
+            clipboardData: dt
+          });
+          input.dispatchEvent(pasteEvt);
+          inserted = (input.innerText ?? '').length > beforeLen;
+        } catch (_) {}
       }
+
+      if (!inserted) {
+        try {
+          document.execCommand('insertText', false, payload);
+          inserted = (input.innerText ?? '').length > beforeLen;
+        } catch (_) {}
+      }
+
+      if (!inserted) {
+        input.appendChild(document.createTextNode(payload));
+      }
+
       if (input.classList) {
         input.classList.remove('ql-blank');
       }
@@ -270,6 +314,9 @@ NLM.DOM = (() => {
    * @returns {HTMLElement|null}
    */
   function findSendButton() {
+    if (window.location.hostname.includes('gemini.google.com') && NLM.Adapters?.Gemini) {
+      return NLM.Adapters.Gemini.findSendButton();
+    }
     const selectors = [
       'omnibar button[aria-label*="Send"]',
       'omnibar button[aria-label*="send"]',
@@ -342,6 +389,9 @@ NLM.DOM = (() => {
    * @returns {Array<{type: 'user'|'model', element: HTMLElement, text: string}>}
    */
   function findAllMessages() {
+    if (window.location.hostname.includes('gemini.google.com') && NLM.Adapters?.Gemini) {
+      return NLM.Adapters.Gemini.findAllMessages();
+    }
     const messages = [];
     const chatArea = document.querySelector('.chat-panel-content, .chat-panel, section.chat-panel, main') || document.body;
 
@@ -483,6 +533,9 @@ NLM.DOM = (() => {
    * @returns {HTMLElement}
    */
   function findChatScrollContainer() {
+    if (window.location.hostname.includes('gemini.google.com') && NLM.Adapters?.Gemini) {
+      return NLM.Adapters.Gemini.findChatScrollContainer();
+    }
     const msg = document.querySelector('.individual-message, .chat-message-pair, mat-mdc-card.from-user-message-card-content, mat-mdc-card.to-user-message-card-content');
     if (msg) {
       let parent = msg.parentElement;

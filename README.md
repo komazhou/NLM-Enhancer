@@ -31,7 +31,7 @@ When you copy limits, integrals, or matrices from NotebookLM and paste them into
 
 ---
 
-## ✨ Core Features (v1.9.8)
+## ✨ Core Features (v1.9.9)
 
 ### 📐 Lossless Formula Extraction & Mermaid Studio
 - **Click-to-Copy Equations**: Click any formula in NotebookLM to copy as standard LaTeX, Word-native MathML, or MathType hybrid format.
@@ -42,9 +42,10 @@ When you copy limits, integrals, or matrices from NotebookLM and paste them into
 - **Full ZIP Packaging & Studio Toolkit**: Silently export entire notebook sources and Studio artifacts (Audio Overviews, flashcards, quizzes) via native RPC.
 - **Save Chat as Source**: Turn any conversation into a notebook source in one click.
 
-### 🔗 NotebookLM + Gemini Dual-Platform Linking
-- **Bound Notebook Pill & History**: View the linked NotebookLM notebook in Gemini's header, jump directly, and browse past conversations in the same notebook.
-- **Move Modal Search & Quote Reply**: Real-time search filter in Gemini's "Move conversation" modal, quote-reply support, and adaptive non-overlapping title layout.
+### 🔗 NotebookLM + Gemini Dual-Platform Enhancement Suite
+- **Header Pill, Resizable Title & Quick Add to Notebook**: View bound NotebookLM notebooks and past chats in Gemini's header, click `+` to trigger native "Add to notebook", drag the title pill to resize (persisted), and use one-click status/module tags in the rename modal.
+- **Sidebar Auto-Grouping & Dual-Side Usage Bar**: General-purpose default groups + dynamic auto-grouping by any `Module|Topic` title prefix with configurable visible count; dual-side 5h/weekly quota pills below the chat input with silent background sync.
+- **Full Cross-Platform Productivity**: Full Gemini (including Neon UI & Canvas) support for Lexical-native quote reply (default `>` Markdown blockquote with inline style toggle), timeline navigation & search, Prompt Vault (with curated presets), Mermaid Studio, formula copy, draft auto-save, default model lock, and layout tweaks.
 - **Source Quick Jump**: Open Gemini chat sources directly from NotebookLM's sidebar without opening the drawer.
 
 ### 🗂️ Notebook & Source Management

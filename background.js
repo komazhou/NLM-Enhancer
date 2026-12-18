@@ -1,5 +1,5 @@
 /**
- * NLM Enhancer Background Script (v1.9.8)
+ * NLM Enhancer Background Script (v1.9.9)
  */
 
 try {
@@ -274,6 +274,44 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         sendResponse({ success: false, error: err.message });
       }
     })();
+    return true;
+  }
+
+  if (msg.action === 'NLM_SYNC_GEMINI_USAGE') {
+    (async () => {
+      try {
+        if (globalThis.__nlmGeminiUsageSyncTabId) {
+          sendResponse({ success: true, alreadyRunning: true });
+          return;
+        }
+        const prefix = typeof msg.accountPrefix === 'string' && /^\/u\/\d+$/.test(msg.accountPrefix)
+          ? msg.accountPrefix : '';
+        const tab = await chrome.tabs.create({
+          url: `https://gemini.google.com${prefix}/usage`,
+          active: false
+        });
+        globalThis.__nlmGeminiUsageSyncTabId = tab.id;
+        globalThis.__nlmGeminiUsageSyncTimer = setTimeout(() => {
+          const tid = globalThis.__nlmGeminiUsageSyncTabId;
+          globalThis.__nlmGeminiUsageSyncTabId = null;
+          if (tid) chrome.tabs.remove(tid).catch(() => {});
+        }, 15000);
+        sendResponse({ success: true, tabId: tab.id });
+      } catch (err) {
+        sendResponse({ success: false, error: err.message });
+      }
+    })();
+    return true;
+  }
+
+  if (msg.action === 'NLM_GEMINI_USAGE_SYNCED') {
+    const tid = globalThis.__nlmGeminiUsageSyncTabId;
+    if (tid && sender?.tab?.id === tid) {
+      clearTimeout(globalThis.__nlmGeminiUsageSyncTimer);
+      globalThis.__nlmGeminiUsageSyncTabId = null;
+      chrome.tabs.remove(tid).catch(() => {});
+    }
+    sendResponse({ success: true });
     return true;
   }
 

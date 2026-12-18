@@ -560,34 +560,34 @@
     }
   },
   "updateFeature1": {
-    "message": "NotebookLM + Gemini Deep Dual-Platform Linking"
+    "message": "Full Gemini Suite & Neon UI Support"
   },
   "updateFeature1Desc": {
-    "message": "Displays bound notebook pill and past-chat dropdown in Gemini header, with real-time search in Move modal and adaptive title layout."
+    "message": "Full support for Gemini Neon UI and Canvas, with bottom-first chat input anchoring and automatic hiding on non-chat pages."
   },
   "updateFeature2": {
-    "message": "Web Clipper Notebook Picker"
+    "message": "Dynamic Sidebar Auto-Grouping & Quota Bar"
   },
   "updateFeature2Desc": {
-    "message": "Right-click to send the current page, link, or selected text to NotebookLM via a fast notebook picker with one-click creation."
+    "message": "General default groups plus dynamic auto-grouping by any \"Module|Topic\" prefix with configurable visible count, alongside dual-side 5h/weekly quota pills."
   },
   "updateFeature3": {
-    "message": "Native RPC & Notebook Management"
+    "message": "Resizable Title Pill & Quick Add to Notebook"
   },
   "updateFeature3Desc": {
-    "message": "Adds cloud collections, notebook template cloning, fast cross-notebook switching, notebook merging, and batch source import."
+    "message": "Drag the header title pill to resize and persist width, pick status/module tags in the rename modal, and click \"+\" to trigger native Add to Notebook."
   },
   "updateFeature4": {
-    "message": "Studio Toolkit & Full Export Upgrade"
+    "message": "Lexical Quote Reply & Timeline Upgrade"
   },
   "updateFeature4Desc": {
-    "message": "Manage Studio artifacts, export entire notebooks as ZIP packages, and export to Anki, Obsidian, or Word-ready hybrid formulas."
+    "message": "One-click Lexical-native quote insertion with preserved line breaks, default Markdown \">\" style with inline format toggle, and full Gemini timeline/scroll support."
   },
   "updateFeature5": {
-    "message": "Reading & Sidebar Refinements"
+    "message": "Curated Prompt Presets Catalog"
   },
   "updateFeature5Desc": {
-    "message": "Full-title hover tooltip for long sources, one-click save chat as source, and quick in-page output language switching."
+    "message": "Built-in high-utility prompt presets including a guided chat-naming & auto-grouping setup prompt."
   },
   "updateBtn": {
     "message": "Got it"
@@ -1368,5 +1368,47 @@
   },
   "tabGemini": {
     "message": "Gemini"
+  },
+  "featureGeminiUsageBar": {
+    "message": "Account Usage Bar (5h / Weekly)"
+  },
+  "featureGeminiUsageBarDesc": {
+    "message": "Display 5-hour and weekly quota progress with reset countdown below the input box"
+  },
+  "featureGeminiPinnedQuestion": {
+    "message": "Pinned Question Header"
+  },
+  "featureGeminiPinnedQuestionDesc": {
+    "message": "Pin the current prompt at the top while scrolling through long replies"
+  },
+  "featureGeminiMarkdownFix": {
+    "message": "Markdown Bold Fix"
+  },
+  "featureGeminiMarkdownFixDesc": {
+    "message": "Automatically fix unrendered **bold** text in Gemini responses"
+  },
+  "featureGeminiModelLock": {
+    "message": "Default Model Lock"
+  },
+  "featureGeminiModelLockDesc": {
+    "message": "Remember your selected model and auto-switch on new chats"
+  },
+  "featureGeminiLayoutTweaks": {
+    "message": "Chat Width & Font Size"
+  },
+  "featureGeminiLayoutTweaksDesc": {
+    "message": "Customize Gemini conversation width and text/code font size"
+  },
+  "geminiChatWidthLabel": {
+    "message": "Conversation Width"
+  },
+  "geminiFontSizeLabel": {
+    "message": "Reading Font Size"
+  },
+  "featureGeminiSidebarFolders": {
+    "message": "Sidebar Auto-Groups & Folders"
+  },
+  "featureGeminiSidebarFoldersDesc": {
+    "message": "Non-invasive sidebar grouping by title prefix with local custom folders & JSON backup"
   }
 }

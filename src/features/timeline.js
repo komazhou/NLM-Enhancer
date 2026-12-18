@@ -129,13 +129,25 @@ NLM.Timeline = (() => {
     }
   }
 
+  function isSupportedChatPage() {
+    if (window.location.hostname.includes('gemini.google.com')) {
+      return NLM.Adapters?.Gemini?.isChatPage ? NLM.Adapters.Gemini.isChatPage() : true;
+    }
+    return window.location.pathname.includes('/notebook/');
+  }
+
   /**
    * 精确获取官方分界线 X 坐标与容器几何数据
    */
   function getDividerGeometry() {
-    const chatArea = document.querySelector('section.chat-panel, .chat-panel, chat-panel, .chat-panel-content') || document.body;
-    const studio = document.querySelector('section.studio-panel, .studio-panel, studio-panel, .studio-panel-content');
-    let splitX = 0;
+    const isGemini = window.location.hostname.includes('gemini.google.com');
+    const chatArea = isGemini
+      ? (document.querySelector('chat-window') || document.body)
+      : (document.querySelector('section.chat-panel, .chat-panel, chat-panel, .chat-panel-content') || document.body);
+    const studio = isGemini
+      ? null
+      : document.querySelector('section.studio-panel, .studio-panel, studio-panel, .studio-panel-content');
+    let splitX = isGemini ? window.innerWidth : 0;
     let top = 56;
     let height = window.innerHeight - 120;
 
@@ -172,10 +184,10 @@ NLM.Timeline = (() => {
   function updatePosition() {
     if (!timelineBar) return;
 
-    const isInNotebook = window.location.pathname.includes('/notebook/');
+    const isChat = isSupportedChatPage();
     const hasDialog = NLM.DOM.isDialogOrModalVisible && NLM.DOM.isDialogOrModalVisible();
 
-    if (!isInNotebook || hasDialog) {
+    if (!isChat || hasDialog) {
       timelineBar.style.display = 'none';
       if (NLM.TimelineSearch && typeof NLM.TimelineSearch.updatePosition === 'function') {
         NLM.TimelineSearch.updatePosition(-1);
@@ -198,7 +210,7 @@ NLM.Timeline = (() => {
       timelineBar.style.height = 'auto';
       timelineBar.style.maxHeight = `${Math.max(160, height - 30)}px`;
       timelineBar.style.transform = 'translateY(-50%)';
-      timelineBar.style.display = 'flex';
+      timelineBar.style.display = timelineBar.children.length > 0 ? 'flex' : 'none';
 
       // 实时驱动微型导航工具栏同步更新（位于圆点左侧 6px 间隙处，共享相同 centerY）
       if (NLM.TimelineSearch && typeof NLM.TimelineSearch.updatePosition === 'function') {
@@ -277,10 +289,10 @@ NLM.Timeline = (() => {
     const turns = findConversationTurns();
     timelineBar.innerHTML = '';
 
-    const isInNotebook = window.location.pathname.includes('/notebook/');
+    const isChat = isSupportedChatPage();
     const hasDialog = NLM.DOM.isDialogOrModalVisible && NLM.DOM.isDialogOrModalVisible();
 
-    if (turns.length === 0 || !isInNotebook || hasDialog) {
+    if (turns.length === 0 || !isChat || hasDialog) {
       timelineBar.style.display = 'none';
       return;
     }
@@ -343,6 +355,7 @@ NLM.Timeline = (() => {
       timelineBar.appendChild(dot);
     });
 
+    updatePosition();
     updateActiveDot();
   }
 
@@ -390,12 +403,12 @@ NLM.Timeline = (() => {
 
     observer.observe(document.body, { childList: true, subtree: true });
 
-    // 滚动时更新活跃圆点
+    // 滚动时更新活跃圆点（capture: true 兼容嵌套滚动容器，如 Gemini Neon 聊天区）
     let scrollTimer = null;
     window.addEventListener('scroll', () => {
       if (scrollTimer) cancelAnimationFrame(scrollTimer);
       scrollTimer = requestAnimationFrame(updateActiveDot);
-    }, { passive: true });
+    }, { passive: true, capture: true });
 
     window.addEventListener('resize', () => {
       if (scrollTimer) cancelAnimationFrame(scrollTimer);

@@ -555,34 +555,34 @@
     }
   },
   "updateFeature1": {
-    "message": "NotebookLM + Gemini 雙端深度連動"
+    "message": "Gemini 全功能增強與新版介面適配"
   },
   "updateFeature1Desc": {
-    "message": "Gemini 頂部展示歸屬筆記本跳轉膠囊與過往對話下拉浮層，支援移動彈窗即時搜尋與標題欄自適應防遮擋。"
+    "message": "全面適配 Gemini Neon 新版介面與 Canvas 場景，精準鎖定底部聊天框並於非對話頁自動隱藏掛件。"
   },
   "updateFeature2": {
-    "message": "網頁剪藏直存選擇器"
+    "message": "側邊欄動態分組與雙側用量膠囊"
   },
   "updateFeature2Desc": {
-    "message": "右鍵發送當前網頁、連結或選取文字到 NotebookLM，彈出筆記本選擇器一鍵直存或新建筆記本。"
+    "message": "支援通用預設分類與任意「模組|主題」自動歸組、可調顯示數量，輸入框下方即時同步 5h 與每週限額。"
   },
   "updateFeature3": {
-    "message": "原生 RPC 與筆記本管理增強"
+    "message": "頂部標題欄拖拽調寬與一鍵歸入筆記本"
   },
   "updateFeature3Desc": {
-    "message": "新增雲端合集、筆記本範本複製、跨本快速切換、整本合併與批次來源匯入，背景毫秒級同步。"
+    "message": "標題膠囊支援右緣拖拽調寬並記憶、重新命名彈窗內建快捷狀態/模組標籤，未歸屬對話可直接點「+」加入筆記本。"
   },
   "updateFeature4": {
-    "message": "Studio 工具箱與全量匯出升級"
+    "message": "Gemini 劃詞引用與時間軸全面升級"
   },
   "updateFeature4Desc": {
-    "message": "支援 Studio 產物管理、整本 ZIP 打包匯出，以及 Anki / Obsidian / Word 混合公式匯出。"
+    "message": "原生相容 Lexical 編輯器一鍵寫入與換行，預設 Markdown「>」引用並可於浮條一鍵切換樣式；時間軸與到頂/到底全面可用。"
   },
   "updateFeature5": {
-    "message": "閱讀與側邊欄細節打磨"
+    "message": "精選通用提示詞預設庫"
   },
   "updateFeature5Desc": {
-    "message": "長來源標題懸停完整預覽、對話一鍵存為來源，以及頁內輸出語言快捷切換。"
+    "message": "內建高複用提示詞預設（含對話命名與自動分組規則定制），支援按需勾選與快捷鍵聯想。"
   },
   "updateBtn": {
     "message": "知道了"
@@ -1219,5 +1219,56 @@
   },
   "tabGemini": {
     "message": "Gemini"
+  },
+  "toolMermaidStudio": {
+    "message": "Mermaid 圖表工作台"
+  },
+  "toolMermaidStudioDesc": {
+    "message": "全螢幕獨立畫板：架構圖/時序圖/流程圖視覺化微調、預設範本庫與 2x 向量高畫質匯出"
+  },
+  "btnOpenMermaidStudio": {
+    "message": "開啟工作台"
+  },
+  "featureGeminiUsageBar": {
+    "message": "5h / 每週用量雙側膠囊"
+  },
+  "featureGeminiUsageBarDesc": {
+    "message": "於輸入框下方左右兩側顯示 5 小時與每週額度，並支援背景靜默同步"
+  },
+  "featureGeminiPinnedQuestion": {
+    "message": "置頂問題預覽條"
+  },
+  "featureGeminiPinnedQuestionDesc": {
+    "message": "閱讀長回覆時於頂部固定顯示目前提問，支援點擊返回定位"
+  },
+  "featureGeminiSidebarFolders": {
+    "message": "側邊欄對話分組與資料夾"
+  },
+  "featureGeminiSidebarFoldersDesc": {
+    "message": "依標題前綴自動分組、自訂本地資料夾與可調預設顯示數量"
+  },
+  "featureGeminiMarkdownFix": {
+    "message": "Markdown 排版修正"
+  },
+  "featureGeminiMarkdownFixDesc": {
+    "message": "修正 Gemini 回覆中的加粗與標點相鄰渲染異常"
+  },
+  "featureGeminiModelLock": {
+    "message": "新對話預設模型鎖定"
+  },
+  "featureGeminiModelLockDesc": {
+    "message": "記住上次手動選擇的模型並於新建對話時自動切換"
+  },
+  "featureGeminiLayoutTweaks": {
+    "message": "版面寬度與字體微調"
+  },
+  "featureGeminiLayoutTweaksDesc": {
+    "message": "自訂 Gemini 對話區最大寬度與正文字體大小"
+  },
+  "geminiChatWidthLabel": {
+    "message": "對話區寬度"
+  },
+  "geminiFontSizeLabel": {
+    "message": "正文字體大小"
   }
 }

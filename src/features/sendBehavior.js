@@ -134,14 +134,19 @@ NLM.SendBehavior = (() => {
     if (observer) { observer.disconnect(); observer = null; }
   }
 
+  function getSettingKey() {
+    return NLM.Site?.isGemini?.() ? 'geminiCtrlEnterSend' : 'ctrlEnterSend';
+  }
+
   // === 公开 API ===
   async function init() {
-    isEnabled = await NLM.Storage.get('ctrlEnterSend');
+    const key = getSettingKey();
+    isEnabled = (await NLM.Storage.get(key)) === true;
     if (isEnabled) activateListeners();
 
     NLM.Storage.onChange((changes, area) => {
-      if (area === 'sync' && changes.ctrlEnterSend) {
-        isEnabled = changes.ctrlEnterSend.newValue === true;
+      if (area === 'sync' && changes[key]) {
+        isEnabled = changes[key].newValue === true;
         if (isEnabled) activateListeners();
         else deactivateListeners();
         console.log(LOG, isEnabled ? '已启用 Ctrl+Enter 发送' : '已恢复 Enter 发送');

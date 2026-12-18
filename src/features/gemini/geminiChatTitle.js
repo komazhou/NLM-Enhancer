@@ -15,6 +15,7 @@ NLM.GeminiChatTitle = (() => {
   let titlePillEl = null;
   let iconBtnEl = null;
   let titleTextEl = null;
+  let addNbBtnEl = null;
   let renameBtnEl = null;
   let collapseBtnEl = null;
   let nbBadgeEl = null;
@@ -30,6 +31,7 @@ NLM.GeminiChatTitle = (() => {
 
   const ICONS = {
     chat: `<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>`,
+    addNb: `<svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>`,
     edit: `<svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>`,
     collapse: `<svg viewBox="0 0 24 24"><path d="M18.41 16.59L13.82 12l4.59-4.59L17 6l-6 6 6 6 1.41-1.41zM6 6h2v12H6V6z"/></svg>`,
     book: `<svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>`,
@@ -37,8 +39,28 @@ NLM.GeminiChatTitle = (() => {
     jump: `<svg viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>`
   };
 
+  const QUICK_STATUSES = ['🔥', '🚧', '⏳', '✅'];
+  const DEFAULT_QUICK_MODULES = ['工作', '学习', '开发', '创作', '生活'];
+
+  function getQuickModules() {
+    const dynamic = NLM.GeminiSidebarFolders?.getQuickModules?.();
+    return Array.isArray(dynamic) && dynamic.length > 0 ? dynamic : DEFAULT_QUICK_MODULES;
+  }
+
+  function parseTitleParts(raw) {
+    const m = String(raw || '').trim().match(/^(?:(🔥|🚧|⏳|✅)\s*)?(?:([\u4e00-\u9fa5A-Za-z0-9_]{1,8})\|)?(.*)$/);
+    return { status: m?.[1] || '', mod: m?.[2] || '', rest: (m?.[3] || '').trim() };
+  }
+
+  function composeTitle(status, mod, rest) {
+    return `${status ? `${status} ` : ''}${mod ? `${mod}|` : ''}${rest}`;
+  }
+
   function getConversationId() {
-    const match = location.pathname.match(/\/app\/([a-zA-Z0-9_-]+)/);
+    if (NLM.Adapters?.Gemini?.getConversationId) {
+      return NLM.Adapters.Gemini.getConversationId();
+    }
+    const match = location.pathname.match(/\/(?:app|gem\/[^/]+)\/([a-zA-Z0-9_-]+)/);
     return match ? match[1] : null;
   }
 
@@ -52,13 +74,32 @@ NLM.GeminiChatTitle = (() => {
     return cleaned && cleaned.toLowerCase() !== 'gemini' ? cleaned : null;
   }
 
-  function showToast(message) {
+  function showToast(message, opts = null) {
     document.querySelector('.nlm-gemini-toast')?.remove();
     const toast = document.createElement('div');
     toast.className = 'nlm-gemini-toast';
-    toast.textContent = message;
+    const hasAction = Boolean(opts?.actionLabel && typeof opts?.onAction === 'function');
+    if (hasAction) {
+      toast.classList.add('has-action');
+      const msgSpan = document.createElement('span');
+      msgSpan.textContent = message;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nlm-gemini-toast-action';
+      btn.textContent = opts.actionLabel;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toast.remove();
+        opts.onAction();
+      });
+      toast.appendChild(msgSpan);
+      toast.appendChild(btn);
+    } else {
+      toast.textContent = message;
+    }
     document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), 2200);
+    const duration = typeof opts?.duration === 'number' ? opts.duration : (hasAction ? 5500 : 2200);
+    setTimeout(() => toast.remove(), duration);
   }
 
   /**
@@ -221,11 +262,19 @@ NLM.GeminiChatTitle = (() => {
     const existingModal = document.querySelector('.nlm-gemini-modal-overlay');
     if (existingModal) existingModal.remove();
 
+    const statusHtml = QUICK_STATUSES.map((s) => `<button type="button" class="nlm-rename-chip" data-status="${s}">${s}</button>`).join('');
+    const modHtml = getQuickModules().map((m) => `<button type="button" class="nlm-rename-chip" data-mod="${m}">${m}</button>`).join('');
+
     const overlay = document.createElement('div');
     overlay.className = 'nlm-gemini-modal-overlay';
     overlay.innerHTML = `
       <div class="nlm-gemini-rename-box" role="dialog" aria-modal="true" aria-labelledby="nlm-dialog-title">
         <h3 class="nlm-gemini-rename-title" id="nlm-dialog-title">重命名此对话</h3>
+        <div class="nlm-rename-chips-row" aria-label="快捷状态与模块标签">
+          <div class="nlm-rename-chip-group">${statusHtml}</div>
+          <span class="nlm-rename-chip-sep"></span>
+          <div class="nlm-rename-chip-group">${modHtml}</div>
+        </div>
         <input type="text" class="nlm-gemini-rename-input" maxlength="200" value="${currentTitle.replace(/"/g, '&quot;')}" />
         <div class="nlm-gemini-rename-actions">
           <button type="button" class="nlm-gemini-btn nlm-gemini-btn-secondary nlm-modal-cancel">取消</button>
@@ -239,6 +288,24 @@ NLM.GeminiChatTitle = (() => {
     const input = overlay.querySelector('.nlm-gemini-rename-input');
     const cancelBtn = overlay.querySelector('.nlm-modal-cancel');
     const confirmBtn = overlay.querySelector('.nlm-modal-confirm');
+
+    const syncActiveChips = () => {
+      const { status, mod } = parseTitleParts(input.value);
+      overlay.querySelectorAll('.nlm-rename-chip[data-status]').forEach((b) => b.classList.toggle('is-active', b.dataset.status === status));
+      overlay.querySelectorAll('.nlm-rename-chip[data-mod]').forEach((b) => b.classList.toggle('is-active', b.dataset.mod === mod));
+    };
+    overlay.querySelectorAll('.nlm-rename-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const parts = parseTitleParts(input.value);
+        if (btn.dataset.status) parts.status = parts.status === btn.dataset.status ? '' : btn.dataset.status;
+        if (btn.dataset.mod) parts.mod = parts.mod === btn.dataset.mod ? '' : btn.dataset.mod;
+        input.value = composeTitle(parts.status, parts.mod, parts.rest);
+        syncActiveChips();
+        input.focus();
+      });
+    });
+    input.addEventListener('input', syncActiveChips);
+    syncActiveChips();
 
     input.focus(); input.select();
     cancelBtn.onclick = () => overlay.remove();
@@ -254,6 +321,12 @@ NLM.GeminiChatTitle = (() => {
     if (!barContainer || !iconBtnEl) return;
     const hasNb = Boolean(nbBadgeEl && nbBadgeEl.style.display !== 'none');
     barContainer.classList.toggle('has-notebook', hasNb);
+    if (addNbBtnEl) {
+      addNbBtnEl.style.display = hasNb ? 'none' : 'inline-flex';
+      addNbBtnEl.classList.remove('is-linked');
+      addNbBtnEl.innerHTML = ICONS.addNb;
+      addNbBtnEl.title = '添加至笔记本';
+    }
     if (isCollapsed) {
       const title = titleTextEl?.textContent || '当前对话';
       const nbTitle = hasNb ? (nbBadgeEl?.dataset?.notebookTitle || '') : '';
@@ -286,9 +359,11 @@ NLM.GeminiChatTitle = (() => {
         </button>
         <span class="nlm-gemini-title-text" title="双击或点击铅笔重命名"></span>
         <div class="nlm-gemini-title-actions">
+          <button type="button" class="nlm-gemini-title-btn nlm-btn-add-notebook" title="添加到笔记本">${ICONS.addNb}</button>
           <button type="button" class="nlm-gemini-title-btn nlm-btn-rename" title="重命名此对话">${ICONS.edit}</button>
           <button type="button" class="nlm-gemini-title-btn nlm-btn-collapse" aria-expanded="true" title="收起为迷你图标">${ICONS.collapse}</button>
         </div>
+        <span class="nlm-gemini-title-resizer" title="拖拽调整标题栏宽度（双击恢复自动宽度）" aria-hidden="true"></span>
       </div>
       ${NLM.GeminiNotebookBadge ? NLM.GeminiNotebookBadge.buildMarkup(ICONS) : ''}
     `;
@@ -297,12 +372,28 @@ NLM.GeminiChatTitle = (() => {
     titlePillEl = barContainer.querySelector('.nlm-gemini-title-pill');
     iconBtnEl = barContainer.querySelector('.nlm-gemini-title-icon');
     titleTextEl = barContainer.querySelector('.nlm-gemini-title-text');
+    addNbBtnEl = barContainer.querySelector('.nlm-btn-add-notebook');
     renameBtnEl = barContainer.querySelector('.nlm-btn-rename');
     collapseBtnEl = barContainer.querySelector('.nlm-btn-collapse');
     nbBadgeEl = barContainer.querySelector('.nlm-gemini-nb-badge');
-    NLM.GeminiNotebookBadge?.bindEvents(nbBadgeEl, { extractPageTokenHints, getConversationId });
+    NLM.GeminiNotebookBadge?.bindEvents(nbBadgeEl, { extractPageTokenHints, getConversationId, showToast });
 
     const triggerRename = (e) => { e.stopPropagation(); openRenameModal(); };
+    addNbBtnEl?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const convId = getConversationId();
+      if (!convId) return;
+      if (NLM.GeminiNotebookActions?.openPickerModal) {
+        NLM.GeminiNotebookActions.openPickerModal({
+          convId,
+          currentNb: null,
+          extractPageTokenHints,
+          showToast
+        }, 'add');
+      } else {
+        NLM.GeminiNotebookBadge?.triggerNativeAddToNotebook?.(convId, showToast);
+      }
+    });
     renameBtnEl.addEventListener('click', triggerRename);
     titleTextEl.addEventListener('dblclick', triggerRename);
     collapseBtnEl.addEventListener('click', (e) => { e.stopPropagation(); setCollapsed(true); });
@@ -311,8 +402,43 @@ NLM.GeminiChatTitle = (() => {
       e.stopPropagation();
       setCollapsed(false);
     });
+    bindTitleResizer(barContainer.querySelector('.nlm-gemini-title-resizer'));
+    NLM.GeminiTitleLayout?.loadCustomWidth?.(() => updatePosition());
     syncMiniStateTooltip();
     updatePosition();
+  }
+
+  function bindTitleResizer(resizerEl) {
+    if (!resizerEl) return;
+    resizerEl.addEventListener('dblclick', (e) => {
+      e.stopPropagation();
+      NLM.GeminiTitleLayout?.setCustomWidth?.(null, true);
+      updatePosition();
+      showToast('标题栏已恢复自动宽度');
+    });
+    resizerEl.addEventListener('mousedown', (e) => {
+      if (isCollapsed || e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const startX = e.clientX;
+      const startW = titlePillEl ? titlePillEl.getBoundingClientRect().width : 260;
+      let latestW = startW;
+      resizerEl.classList.add('is-dragging');
+      const onMove = (ev) => {
+        latestW = startW + (ev.clientX - startX);
+        NLM.GeminiTitleLayout?.setCustomWidth?.(latestW, false);
+        updatePosition();
+      };
+      const onUp = () => {
+        resizerEl.classList.remove('is-dragging');
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+        NLM.GeminiTitleLayout?.setCustomWidth?.(latestW, true);
+        updatePosition();
+      };
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    });
   }
 
   /**
@@ -341,6 +467,7 @@ NLM.GeminiChatTitle = (() => {
     }
     if (!convId) {
       if (barContainer) barContainer.classList.add('nlm-gemini-hidden');
+      NLM.GeminiChatExporter?.consumePendingPrefill?.(showToast);
       return;
     }
     mountBar();
@@ -400,9 +527,11 @@ NLM.GeminiChatTitle = (() => {
   }
 
   function handleMenuNotebookClick(e) {
-    const target = e.target.closest('button, [role="menuitem"], div, span');
+    if (e.target.closest?.('.nlm-gemini-title-bar, .nlm-gemini-nb-menu, .nlm-arch-overlay, .nlm-nbp-overlay')) return;
+    const target = e.target.closest('[role="menuitem"], .mat-mdc-menu-item');
     if (!target) return;
-    const txt = target.textContent || '';
+    const txt = (target.textContent || '').trim();
+    if (!txt || txt.length > 40) return;
     const convId = getConversationId();
     if (!convId) return;
 
@@ -412,11 +541,6 @@ NLM.GeminiChatTitle = (() => {
       NLM.GeminiNotebookHistory?.close?.();
       updateNotebookBadge(convId, { convId, notebookId: null, notebookTitle: null });
       showToast('已从笔记本中移除');
-    } else if (/(添加到笔记本|Add\s+to\s+notebook)/i.test(txt)) {
-      clearBindingStorage(convId);
-      NLM.GeminiNotebookHistory?.invalidateCache?.();
-      NLM.GeminiNotebookHistory?.close?.();
-      updateNotebookBadge(convId, { convId, notebookId: null, notebookTitle: null });
     }
   }
 
@@ -434,6 +558,8 @@ NLM.GeminiChatTitle = (() => {
   }
 
   function destroy() {
+    NLM.GeminiArchiveModal?.close?.();
+    NLM.GeminiNotebookActions?.destroy?.();
     NLM.GeminiNotebookHistory?.destroy?.();
     if (pollIntervalId) clearInterval(pollIntervalId);
     if (animFrameId) cancelAnimationFrame(animFrameId);
@@ -449,12 +575,42 @@ NLM.GeminiChatTitle = (() => {
     }
   }
 
+  /**
+   * 供归档弹窗等外部模块调用的静默/同步云端重命名接口
+   */
+  async function renameCurrentConversation(newTitle, { silent = false } = {}) {
+    const convId = getConversationId();
+    const clean = String(newTitle || '').trim();
+    if (!convId || !clean) return false;
+    const prev = detectCurrentTitle();
+    if (titleTextEl) {
+      titleTextEl.textContent = clean;
+      titleTextEl.setAttribute('title', `${clean}\n(双击或点击铅笔重命名)`);
+    }
+    document.title = `${clean} - Gemini`;
+    updateDomSidebarTitle(convId, clean);
+    try {
+      await executeDirectPageRpc(convId, clean, extractPageTokenHints());
+      NLM.GeminiNotebookHistory?.invalidateCache?.();
+      if (!silent) showToast('已重命名（云端已同步）');
+      return true;
+    } catch (err) {
+      console.error('[NLM Gemini] 同步重命名失败:', err);
+      if (titleTextEl) titleTextEl.textContent = prev;
+      updateDomSidebarTitle(convId, prev);
+      return false;
+    }
+  }
+
   return {
     init,
     destroy,
     refreshTitle,
     updatePosition,
     startFollowTracking,
-    openRenameModal
+    openRenameModal,
+    detectCurrentTitle,
+    showToast,
+    renameCurrentConversation
   };
 })();

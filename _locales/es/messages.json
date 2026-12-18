@@ -537,34 +537,34 @@
     }
   },
   "updateFeature1": {
-    "message": "Vinculación dual NotebookLM + Gemini"
+    "message": "Suite completa para Gemini y soporte Neon UI"
   },
   "updateFeature1Desc": {
-    "message": "Muestra el cuaderno vinculado y el historial de chats en la cabecera de Gemini, con búsqueda al mover chats y diseño adaptativo."
+    "message": "Compatibilidad total con la nueva interfaz Neon y Canvas de Gemini, con detección precisa del cuadro de entrada y ocultación en páginas no de chat."
   },
   "updateFeature2": {
-    "message": "Selector de cuadernos para recortes web"
+    "message": "Agrupación dinámica y píldoras de cuota"
   },
   "updateFeature2Desc": {
-    "message": "Envía páginas, enlaces o texto seleccionado a NotebookLM con clic derecho desde un selector rápido con creación en un clic."
+    "message": "Grupos generales + agrupación automática por cualquier prefijo \"Módulo|Tema\" con límite configurable, más cuotas de 5h y semanales sincronizadas."
   },
   "updateFeature3": {
-    "message": "RPC nativo y gestión avanzada de cuadernos"
+    "message": "Título redimensionable y añadir rápido a cuaderno"
   },
   "updateFeature3Desc": {
-    "message": "Añade colecciones en la nube, clonación de plantillas, cambio rápido, fusión de cuadernos e importación masiva de fuentes."
+    "message": "Arrastra la píldora de título para ajustar y guardar su ancho, usa etiquetas rápidas al renombrar y pulsa \"+\" para añadir chats al cuaderno."
   },
   "updateFeature4": {
-    "message": "Kit Studio y exportación completa mejorada"
+    "message": "Citas nativas para Lexical y línea de tiempo"
   },
   "updateFeature4Desc": {
-    "message": "Gestiona artefactos de Studio, exporta cuadernos completos en ZIP y exporta fórmulas a Anki, Obsidian y Word."
+    "message": "Inserción fiable en un clic con saltos de línea, formato Markdown (>) por defecto con cambio rápido en línea, más navegación de línea de tiempo."
   },
   "updateFeature5": {
-    "message": "Mejoras de lectura y barra lateral"
+    "message": "Catálogo de prompts predefinidos"
   },
   "updateFeature5Desc": {
-    "message": "Vista previa completa al pasar el cursor sobre títulos largos, guardar chat como fuente y cambio rápido de idioma de salida."
+    "message": "Incluye prompts reutilizables de alta calidad, incluyendo configuración guiada de nomenclatura y autoagrupación de chats."
   },
   "updateBtn": {
     "message": "Entendido"
@@ -1139,5 +1139,56 @@
   },
   "tabGemini": {
     "message": "Gemini"
+  },
+  "toolMermaidStudio": {
+    "message": "Mermaid Studio"
+  },
+  "toolMermaidStudioDesc": {
+    "message": "Lienzo visual de diagramas: edición de flujos y secuencias, plantillas y exportación HD 2x"
+  },
+  "btnOpenMermaidStudio": {
+    "message": "Abrir Studio"
+  },
+  "featureGeminiUsageBar": {
+    "message": "Barra de uso 5h / semanal"
+  },
+  "featureGeminiUsageBarDesc": {
+    "message": "Muestra la cuota de 5 horas y semanal bajo el cuadro de entrada con sincronización silenciosa"
+  },
+  "featureGeminiPinnedQuestion": {
+    "message": "Pregunta fijada arriba"
+  },
+  "featureGeminiPinnedQuestionDesc": {
+    "message": "Mantiene visible tu pregunta actual al desplazarte por respuestas largas"
+  },
+  "featureGeminiSidebarFolders": {
+    "message": "Grupos y carpetas en barra lateral"
+  },
+  "featureGeminiSidebarFoldersDesc": {
+    "message": "Agrupación automática por prefijo de título, carpetas locales y límite visible configurable"
+  },
+  "featureGeminiMarkdownFix": {
+    "message": "Corrección de Markdown"
+  },
+  "featureGeminiMarkdownFixDesc": {
+    "message": "Corrige fallos de negritas y signos de puntuación en las respuestas de Gemini"
+  },
+  "featureGeminiModelLock": {
+    "message": "Bloqueo de modelo predeterminado"
+  },
+  "featureGeminiModelLockDesc": {
+    "message": "Recuerda tu modelo elegido y lo selecciona automáticamente en nuevos chats"
+  },
+  "featureGeminiLayoutTweaks": {
+    "message": "Ajustes de ancho y fuente"
+  },
+  "featureGeminiLayoutTweaksDesc": {
+    "message": "Personaliza el ancho máximo del chat y el tamaño de texto en Gemini"
+  },
+  "geminiChatWidthLabel": {
+    "message": "Ancho del chat"
+  },
+  "geminiFontSizeLabel": {
+    "message": "Tamaño de fuente"
   }
 }

@@ -30,6 +30,9 @@ NLM.PreventScroll = (() => {
    * 通过查找"停止生成"按钮或加载指示器来判断
    */
   function checkAIGenerating() {
+    if (NLM.Site && typeof NLM.Site.isAIGenerating === 'function') {
+      return NLM.Site.isAIGenerating();
+    }
     const indicators = [
       'button[aria-label*="Stop"]',
       'button[aria-label*="stop"]',
@@ -127,9 +130,14 @@ NLM.PreventScroll = (() => {
     }
   }
 
+  function getSettingKey() {
+    return NLM.Site?.isGemini?.() ? 'geminiPreventScrollEnabled' : 'preventScrollEnabled';
+  }
+
   // === 公开 API ===
   async function init() {
-    isEnabled = await NLM.Storage.get('preventScrollEnabled');
+    const key = getSettingKey();
+    isEnabled = (await NLM.Storage.get(key)) === true;
 
     if (isEnabled) {
       patchScrollMethods();
@@ -141,8 +149,8 @@ NLM.PreventScroll = (() => {
     window.addEventListener('scroll', scrollListener, { capture: true, passive: true });
 
     NLM.Storage.onChange((changes, area) => {
-      if (area === 'sync' && changes.preventScrollEnabled) {
-        isEnabled = changes.preventScrollEnabled.newValue === true;
+      if (area === 'sync' && changes[key]) {
+        isEnabled = changes[key].newValue === true;
         if (isEnabled) {
           patchScrollMethods();
           startGeneratingDetection();
